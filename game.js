@@ -195,6 +195,8 @@
     offsetX: 0,
     offsetY: 0,
     rafId: 0,
+    resizeObserver: null,
+    listenersBound: false,
     lastFrameTime: 0,
     ambientTime: 0,
     stars: [],
@@ -203,6 +205,8 @@
     particles: [],
     waves: [],
     toasts: [],
+    gradientCache: {},
+    textWidthCache: {},
     initialized: false
   };
 
@@ -508,6 +512,7 @@
     ctx: null,
     compressor: null,
     activeVoices: [],
+    pendingTimers: [],
     maxVoices: 3,
     muted: false,
 
@@ -534,6 +539,34 @@
         this.ctx.resume().catch(function () {});
       }
       return this.ctx;
+    },
+
+    clearPendingTimers: function () {
+      for (let i = 0; i < this.pendingTimers.length; i++) {
+        clearTimeout(this.pendingTimers[i]);
+      }
+      this.pendingTimers = [];
+    },
+
+    stopAllVoices: function () {
+      this.clearPendingTimers();
+      for (let i = 0; i < this.activeVoices.length; i++) {
+        this.fadeOutVoice(this.activeVoices[i], 0.04);
+      }
+      this.activeVoices = [];
+    },
+
+    suspend: function () {
+      this.clearPendingTimers();
+      if (this.ctx && this.ctx.state === 'running' && typeof this.ctx.suspend === 'function') {
+        this.ctx.suspend().catch(function () {});
+      }
+    },
+
+    resume: function () {
+      if (!this.muted && this.ctx && this.ctx.state === 'suspended' && typeof this.ctx.resume === 'function') {
+        this.ctx.resume().catch(function () {});
+      }
     },
 
     fadeOutVoice: function (voice, fadeSeconds) {
@@ -697,7 +730,7 @@
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.compressor || ctx.destination);
       osc.start(now);
       osc.stop(now + 0.35);
     },
@@ -816,9 +849,14 @@
       const chord = ['C4', 'E4', 'G4', 'C5'];
       for (let i = 0; i < chord.length; i++) {
         (function (idx) {
-          setTimeout(function () {
-            self.playBellNote(chord[idx], 1.25);
+          const timerId = setTimeout(function () {
+            const pos = self.pendingTimers.indexOf(timerId);
+            if (pos !== -1) self.pendingTimers.splice(pos, 1);
+            if (!self.muted && gameStatus.mode !== 'paused') {
+              self.playBellNote(chord[idx], 1.25);
+            }
           }, idx * 95);
+          self.pendingTimers.push(timerId);
         })(i);
       }
     }
@@ -1271,6 +1309,7 @@
     runtime.particles = [];
     runtime.waves = [];
     runtime.toasts = [];
+    audioEngine.stopAllVoices();
     gameStatus.levelCompleted = false;
     gameStatus.puzzleState = 'active';
     gameStatus.gateState = 'sealed';
@@ -1332,10 +1371,12 @@
       gameStatus.prePauseTimerRunning = timer.isRunning;
       transitionGameMode('paused');
       timer.isRunning = false;
+      audioEngine.suspend();
     } else if (gameStatus.mode === 'paused') {
       const targetMode = gameStatus.previousMode || 'playing';
       transitionGameMode(targetMode);
       timer.isRunning = gameStatus.prePauseTimerRunning !== false;
+      audioEngine.resume();
     }
     syncOverlays();
     updateHud();
@@ -1343,6 +1384,7 @@
 
   function returnToTitle() {
     clearInputs();
+    audioEngine.stopAllVoices();
     transitionGameMode('title', true);
     timer.isRunning = false;
     loadLevel(0, false);
@@ -1426,6 +1468,8 @@
   // 6. PUZZLE, BELL ACTIVATION & VISUAL EFFECTS
   // =========================================================================
 
+  const MAX_PARTICLES = 160;
+
   function spawnSparkles(x, y, color, count) {
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
@@ -1440,6 +1484,9 @@
         size: 2 + Math.random() * 2.5,
         color: color
       });
+    }
+    if (runtime.particles.length > MAX_PARTICLES) {
+      runtime.particles.splice(0, runtime.particles.length - MAX_PARTICLES);
     }
   }
 
@@ -2438,16 +2485,40 @@
     ctx.restore();
   }
 
+  function getCachedGradient(ctx, key, factory) {
+    if (runtime.gradientCache.ctx !== ctx) {
+      runtime.gradientCache = { ctx: ctx };
+    }
+    if (!runtime.gradientCache[key]) {
+      runtime.gradientCache[key] = factory(ctx);
+    }
+    return runtime.gradientCache[key];
+  }
+
+  function measureTextCached(ctx, font, text) {
+    ctx.font = font;
+    const key = font + '|' + text;
+    if (runtime.textWidthCache[key] === undefined) {
+      if (Object.keys(runtime.textWidthCache).length > 64) {
+        runtime.textWidthCache = {};
+      }
+      runtime.textWidthCache[key] = ctx.measureText(text).width;
+    }
+    return runtime.textWidthCache[key];
+  }
+
   function renderBackdrop(ctx) {
     const isStorm = stormState.enabled;
 
-    // Evening coastal sky gradient (deeper overcast tones during Level 2 storm)
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 525);
-    skyGrad.addColorStop(0, isStorm ? '#030812' : PALETTE.skyTop);
-    skyGrad.addColorStop(0.5, isStorm ? '#081526' : PALETTE.skyMid);
-    skyGrad.addColorStop(0.84, isStorm ? '#0f253c' : PALETTE.skyBottom);
-    skyGrad.addColorStop(1, isStorm ? '#17344d' : PALETTE.skyHorizon);
-    ctx.fillStyle = skyGrad;
+    // Evening coastal sky gradient (cached per calm/storm theme)
+    ctx.fillStyle = getCachedGradient(ctx, isStorm ? 'skyStorm' : 'skyCalm', function (c) {
+      const grad = c.createLinearGradient(0, 0, 0, 525);
+      grad.addColorStop(0, isStorm ? '#030812' : PALETTE.skyTop);
+      grad.addColorStop(0.5, isStorm ? '#081526' : PALETTE.skyMid);
+      grad.addColorStop(0.84, isStorm ? '#0f253c' : PALETTE.skyBottom);
+      grad.addColorStop(1, isStorm ? '#17344d' : PALETTE.skyHorizon);
+      return grad;
+    });
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     if (isStorm && stormState.lightning.flash > 0.02) {
@@ -2466,15 +2537,17 @@
       ctx.fill();
     }
 
-    // Moon & soft atmospheric halo
+    // Moon & cached atmospheric halo
     const moonX = 1045;
     const moonY = 112;
     const moonAlpha = isStorm ? 0.36 : 0.92;
-    const outerMoonGlow = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 150);
-    outerMoonGlow.addColorStop(0, 'rgba(233, 241, 250, ' + (isStorm ? '0.11' : '0.22') + ')');
-    outerMoonGlow.addColorStop(0.45, 'rgba(130, 178, 204, ' + (isStorm ? '0.04' : '0.08') + ')');
-    outerMoonGlow.addColorStop(1, 'rgba(19, 53, 79, 0)');
-    ctx.fillStyle = outerMoonGlow;
+    ctx.fillStyle = getCachedGradient(ctx, isStorm ? 'moonStorm' : 'moonCalm', function (c) {
+      const halo = c.createRadialGradient(moonX, moonY, 16, moonX, moonY, 150);
+      halo.addColorStop(0, 'rgba(233, 241, 250, ' + (isStorm ? '0.11' : '0.22') + ')');
+      halo.addColorStop(0.45, 'rgba(130, 178, 204, ' + (isStorm ? '0.04' : '0.08') + ')');
+      halo.addColorStop(1, 'rgba(19, 53, 79, 0)');
+      return halo;
+    });
     ctx.beginPath();
     ctx.arc(moonX, moonY, 150, 0, Math.PI * 2);
     ctx.fill();
@@ -2739,11 +2812,13 @@
 
   function renderOcean(ctx, moonX) {
     const seaY = 516;
-    const seaGrad = ctx.createLinearGradient(0, seaY, 0, WORLD_HEIGHT);
-    seaGrad.addColorStop(0, PALETTE.seaTop);
-    seaGrad.addColorStop(0.45, PALETTE.seaMid);
-    seaGrad.addColorStop(1, PALETTE.seaBottom);
-    ctx.fillStyle = seaGrad;
+    ctx.fillStyle = getCachedGradient(ctx, 'seaBase', function (c) {
+      const seaGrad = c.createLinearGradient(0, seaY, 0, WORLD_HEIGHT);
+      seaGrad.addColorStop(0, PALETTE.seaTop);
+      seaGrad.addColorStop(0.45, PALETTE.seaMid);
+      seaGrad.addColorStop(1, PALETTE.seaBottom);
+      return seaGrad;
+    });
     ctx.fillRect(0, seaY, WORLD_WIDTH, WORLD_HEIGHT - seaY);
 
     // Moonlight reflection shimmer column on dark water
@@ -4161,8 +4236,8 @@
         guidanceState.bellsDiscovered.length + '/5 bells explored).';
     }
 
-    ctx.font = '600 12.5px Segoe UI, sans-serif';
-    const boxW = Math.min(760, ctx.measureText(hint).width + 32);
+    const hintWidth = measureTextCached(ctx, '600 12.5px Segoe UI, sans-serif', hint);
+    const boxW = Math.min(760, hintWidth + 32);
     const boxH = 28;
     const rx = WORLD_WIDTH * 0.5 - boxW * 0.5;
     const ry = 648;
@@ -4180,17 +4255,19 @@
   }
 
   function renderAtmosphericVignette(ctx) {
-    const vignette = ctx.createRadialGradient(
-      WORLD_WIDTH * 0.5,
-      WORLD_HEIGHT * 0.45,
-      WORLD_HEIGHT * 0.35,
-      WORLD_WIDTH * 0.5,
-      WORLD_HEIGHT * 0.5,
-      WORLD_WIDTH * 0.72
-    );
-    vignette.addColorStop(0, 'rgba(5, 12, 24, 0)');
-    vignette.addColorStop(1, 'rgba(4, 9, 19, 0.55)');
-    ctx.fillStyle = vignette;
+    ctx.fillStyle = getCachedGradient(ctx, 'vignette', function (c) {
+      const v = c.createRadialGradient(
+        WORLD_WIDTH * 0.5,
+        WORLD_HEIGHT * 0.45,
+        WORLD_HEIGHT * 0.35,
+        WORLD_WIDTH * 0.5,
+        WORLD_HEIGHT * 0.5,
+        WORLD_WIDTH * 0.72
+      );
+      v.addColorStop(0, 'rgba(5, 12, 24, 0)');
+      v.addColorStop(1, 'rgba(4, 9, 19, 0.55)');
+      return v;
+    });
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
   }
 
@@ -4220,13 +4297,34 @@
       : 'Play C Major (C4 · E4 · G4)';
   }
 
+  const hudCache = {};
+
+  function setHudText(el, key, value) {
+    if (!el || hudCache[key] === value) return;
+    hudCache[key] = value;
+    el.textContent = value;
+  }
+
+  function setHudClass(el, key, className, active) {
+    const flag = Boolean(active);
+    if (!el || hudCache[key] === flag) return;
+    hudCache[key] = flag;
+    el.classList.toggle(className, flag);
+  }
+
+  function setHudAttr(el, key, attrName, value) {
+    if (!el || hudCache[key] === value) return;
+    hudCache[key] = value;
+    el.setAttribute(attrName, value);
+  }
+
   function updateHud() {
     if (!uiElements.hud) return;
 
     syncGamePhase();
 
     const shortLevelName = currentLevel.name.replace(/^[IVX]+\s*·\s*/, '');
-    uiElements.hudLevel.textContent = 'Level ' + currentLevel.id + ' · ' + shortLevelName;
+    setHudText(uiElements.hudLevel, 'level', 'Level ' + currentLevel.id + ' · ' + shortLevelName);
 
     const phaseLabels = {
       title: 'Standby',
@@ -4241,83 +4339,81 @@
       timeout: 'Expired',
       victory: 'Illuminated'
     };
-    uiElements.hudStatus.textContent = phaseLabels[gameStatus.phase] || 'Playing';
-    uiElements.hudStatus.classList.toggle('is-paused', gameStatus.phase === 'paused');
-    uiElements.hudStatus.classList.toggle('is-cyan', gameStatus.phase === 'puzzle_solved');
-    uiElements.hudStatus.classList.toggle('is-gold', gameStatus.phase === 'gate_unlocked' || gameStatus.phase === 'completing' || gameStatus.phase === 'completed');
-    uiElements.hudStatus.classList.toggle('is-danger', gameStatus.phase === 'gameover' || gameStatus.phase === 'timeout');
+    setHudText(uiElements.hudStatus, 'status', phaseLabels[gameStatus.phase] || 'Playing');
+    setHudClass(uiElements.hudStatus, 'statusPaused', 'is-paused', gameStatus.phase === 'paused');
+    setHudClass(uiElements.hudStatus, 'statusCyan', 'is-cyan', gameStatus.phase === 'puzzle_solved');
+    setHudClass(uiElements.hudStatus, 'statusGold', 'is-gold', gameStatus.phase === 'gate_unlocked' || gameStatus.phase === 'completing' || gameStatus.phase === 'completed');
+    setHudClass(uiElements.hudStatus, 'statusDanger', 'is-danger', gameStatus.phase === 'gameover' || gameStatus.phase === 'timeout');
 
     // Player health bar & damage/heal visual flash
     const hp = Math.max(0, Math.round(playerStatus.health));
     const maxHp = Math.max(1, Math.round(playerStatus.maxHealth));
     const hpPct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
-    if (uiElements.hudHealth) {
-      uiElements.hudHealth.textContent = hp + ' / ' + maxHp;
-    }
+    setHudText(uiElements.hudHealth, 'healthText', hp + ' / ' + maxHp);
     if (uiElements.hudHealthFill) {
-      uiElements.hudHealthFill.style.width = hpPct + '%';
-      uiElements.hudHealthFill.classList.toggle('is-low', hpPct <= 30);
-      const bar = uiElements.hudHealthFill.parentElement;
-      if (bar) bar.setAttribute('aria-valuenow', String(hp));
+      const widthStr = hpPct + '%';
+      if (hudCache.healthWidth !== widthStr) {
+        hudCache.healthWidth = widthStr;
+        uiElements.hudHealthFill.style.width = widthStr;
+      }
+      setHudClass(uiElements.hudHealthFill, 'healthLow', 'is-low', hpPct <= 30);
+      setHudAttr(uiElements.hudHealthFill.parentElement, 'healthAria', 'aria-valuenow', String(hp));
     }
-    if (uiElements.hudHealthChip) {
-      uiElements.hudHealthChip.classList.toggle('is-damaged', playerStatus.damageFlashTimer > 0);
-      uiElements.hudHealthChip.classList.toggle('is-healed', playerStatus.healFlashTimer > 0);
-    }
+    setHudClass(uiElements.hudHealthChip, 'healthDamaged', 'is-damaged', playerStatus.damageFlashTimer > 0);
+    setHudClass(uiElements.hudHealthChip, 'healthHealed', 'is-healed', playerStatus.healFlashTimer > 0);
 
-    if (uiElements.hudObjective) {
-      uiElements.hudObjective.textContent = getCurrentObjectiveText();
-    }
+    const objectiveText = getCurrentObjectiveText();
+    setHudText(uiElements.hudObjective, 'objective', objectiveText);
 
     // Level-adaptive Puzzle & Interaction telemetry
     if (chordState.enabled) {
-      if (uiElements.hudPuzzleLabel) uiElements.hudPuzzleLabel.textContent = 'Carillon Chord';
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Carillon Chord');
       if (chordState.isSolved) {
-        uiElements.hudPuzzle.textContent = chordState.chordName + ' · Solved ✓';
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', chordState.chordName + ' · Solved ✓');
       } else if (chordState.isActive) {
-        uiElements.hudPuzzle.textContent =
-          chordState.registeredNotes.length + ' / ' + chordState.requiredNotes.length + ' · ' + chordState.windowRemaining.toFixed(1) + 's';
+        setHudText(uiElements.hudPuzzle, 'puzzleVal',
+          chordState.registeredNotes.length + ' / ' + chordState.requiredNotes.length + ' · ' + chordState.windowRemaining.toFixed(1) + 's');
       } else {
-        uiElements.hudPuzzle.textContent = '0 / ' + chordState.requiredNotes.length + ' · C4 E4 G4';
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', '0 / ' + chordState.requiredNotes.length + ' · C4 E4 G4');
       }
     } else if (refractionState.enabled) {
-      if (uiElements.hudPuzzleLabel) uiElements.hudPuzzleLabel.textContent = 'Prism Refraction';
-      uiElements.hudPuzzle.textContent = refractionState.isSolved
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Prism Refraction');
+      setHudText(uiElements.hudPuzzle, 'puzzleVal', refractionState.isSolved
         ? refractionState.crystals.length + ' / ' + refractionState.crystals.length + ' · Aligned ✓'
-        : refractionState.alignedCount + ' / ' + refractionState.crystals.length + ' Prisms';
+        : refractionState.alignedCount + ' / ' + refractionState.crystals.length + ' Prisms');
     } else {
-      if (uiElements.hudPuzzleLabel) uiElements.hudPuzzleLabel.textContent = 'Puzzle';
-      uiElements.hudPuzzle.textContent = puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps;
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Puzzle');
+      setHudText(uiElements.hudPuzzle, 'puzzleVal', puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps);
     }
 
     if (uiElements.hudNote) {
       if (refractionState.enabled) {
-        if (uiElements.hudNoteLabel) uiElements.hudNoteLabel.textContent = 'Selected Prism';
+        setHudText(uiElements.hudNoteLabel, 'noteLabel', 'Selected Prism');
         const displayCrystal = refractionState.crystals.find(function (c) {
           return c.id === (carillonState.hoveredCrystalId || playerStatus.nearbyCrystalId);
         });
         if (displayCrystal) {
           const isAligned = displayCrystal.angleIndex === displayCrystal.targetAngleIndex;
-          uiElements.hudNote.textContent = displayCrystal.label + (isAligned ? ' · Aligned' : ' · Aim');
-          uiElements.hudNote.classList.toggle('is-gold', isAligned);
+          setHudText(uiElements.hudNote, 'noteVal', displayCrystal.label + (isAligned ? ' · Aligned' : ' · Aim'));
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', isAligned);
         } else {
-          uiElements.hudNote.textContent = refractionState.isSolved ? 'Receiver Lit' : 'Refraction';
-          uiElements.hudNote.classList.toggle('is-gold', refractionState.isSolved);
+          setHudText(uiElements.hudNote, 'noteVal', refractionState.isSolved ? 'Receiver Lit' : 'Refraction');
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', refractionState.isSolved);
         }
       } else {
-        if (uiElements.hudNoteLabel) uiElements.hudNoteLabel.textContent = 'Active Note';
+        setHudText(uiElements.hudNoteLabel, 'noteLabel', 'Active Note');
         const displayBell = bellStates.find(function (b) {
           return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
         });
         if (carillonState.activeNote.timer > 0 && carillonState.activeNote.note) {
-          uiElements.hudNote.textContent = carillonState.activeNote.note + ' · ' + Math.round(carillonState.activeNote.frequency) + ' Hz';
-          uiElements.hudNote.classList.add('is-gold');
+          setHudText(uiElements.hudNote, 'noteVal', carillonState.activeNote.note + ' · ' + Math.round(carillonState.activeNote.frequency) + ' Hz');
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', true);
         } else if (displayBell) {
-          uiElements.hudNote.textContent = displayBell.label + ' · ' + displayBell.note;
-          uiElements.hudNote.classList.remove('is-gold');
+          setHudText(uiElements.hudNote, 'noteVal', displayBell.label + ' · ' + displayBell.note);
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', false);
         } else {
-          uiElements.hudNote.textContent = '—';
-          uiElements.hudNote.classList.remove('is-gold');
+          setHudText(uiElements.hudNote, 'noteVal', '—');
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', false);
         }
       }
     }
@@ -4327,35 +4423,34 @@
       resonating: 'RESONATING',
       unlocked: 'UNLOCKED'
     };
-    uiElements.hudGate.textContent = gateLabels[gateStatus.lockState] || 'SEALED';
-    uiElements.hudGate.classList.toggle('is-gold', gateStatus.lockState === 'unlocked');
-    uiElements.hudGate.classList.toggle('is-cyan', gateStatus.lockState === 'resonating');
+    setHudText(uiElements.hudGate, 'gateVal', gateLabels[gateStatus.lockState] || 'SEALED');
+    setHudClass(uiElements.hudGate, 'gateGold', 'is-gold', gateStatus.lockState === 'unlocked');
+    setHudClass(uiElements.hudGate, 'gateCyan', 'is-cyan', gateStatus.lockState === 'resonating');
 
-    if (uiElements.hudProgress) {
-      uiElements.hudProgress.textContent = campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS;
-    }
+    setHudText(uiElements.hudProgress, 'progressVal', campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS);
 
-    if (timer.limit > 0) {
-      uiElements.hudTimer.textContent = formatTime(timer.remaining);
-    } else {
-      uiElements.hudTimer.textContent = timer.elapsed > 0 ? formatTime(timer.elapsed) + ' · Untimed' : 'Untimed';
-    }
+    const timeText = timer.limit > 0
+      ? formatTime(timer.remaining)
+      : (timer.elapsed > 0 ? formatTime(timer.elapsed) + ' · Untimed' : 'Untimed');
+    setHudText(uiElements.hudTimer, 'timerVal', timeText);
+    setHudText(uiElements.hudScore, 'scoreVal', String(score.total));
 
-    uiElements.hudScore.textContent = String(score.total);
+    const isPaused = gameStatus.mode === 'paused';
+    setHudText(uiElements.pauseBtn, 'pauseLabel', isPaused ? 'Resume' : 'Pause');
+    setHudAttr(uiElements.pauseBtn, 'pausePressed', 'aria-pressed', String(isPaused));
 
-    if (uiElements.pauseBtn) {
-      const isPaused = gameStatus.mode === 'paused';
-      uiElements.pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
-      uiElements.pauseBtn.setAttribute('aria-pressed', String(isPaused));
-    }
+    setHudText(uiElements.pauseLevelInfo, 'pauseInfo', 'Level ' + currentLevel.id + ' · ' + shortLevelName + ' — ' + objectiveText);
+    setHudText(
+      uiElements.titleProgress,
+      'titleProgress',
+      'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' Chambers Completed'
+    );
 
-    if (uiElements.pauseLevelInfo) {
-      uiElements.pauseLevelInfo.textContent = 'Level ' + currentLevel.id + ' · ' + shortLevelName + ' — ' + getCurrentObjectiveText();
-    }
-
-    if (uiElements.titleProgress) {
-      uiElements.titleProgress.textContent =
-        'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' Chambers Completed';
+    if (uiElements.touchInteract) {
+      const touchLabel = (gateStatus.isOpen && playerStatus.atGate)
+        ? 'Gate'
+        : (refractionState.enabled ? 'Prism' : 'Ring');
+      setHudText(uiElements.touchInteract, 'touchInteract', touchLabel);
     }
   }
 
@@ -4460,6 +4555,7 @@
   }
 
   function bindInputs() {
+    if (runtime.listenersBound) return;
     window.addEventListener('keydown', function (e) {
       const code = e.code;
       const targetTag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
@@ -4586,9 +4682,11 @@
     });
 
     window.addEventListener('resize', resizeCanvas);
-    if (typeof ResizeObserver !== 'undefined' && runtime.stageEl) {
-      new ResizeObserver(resizeCanvas).observe(runtime.stageEl);
+    if (typeof ResizeObserver !== 'undefined' && runtime.stageEl && !runtime.resizeObserver) {
+      runtime.resizeObserver = new ResizeObserver(resizeCanvas);
+      runtime.resizeObserver.observe(runtime.stageEl);
     }
+    window.addEventListener('pagehide', cleanupGame);
 
     // Touch controls
     bindHoldButton('touch-left', function (down) { inputState.left = down; });
@@ -4601,6 +4699,7 @@
     if (touchInteract) {
       touchInteract.addEventListener('pointerdown', function (e) {
         e.preventDefault();
+        audioEngine.ensureContext();
         inputState.interactPressed = true;
       });
     }
@@ -4611,6 +4710,7 @@
     if (!el) return;
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
+      audioEngine.ensureContext();
       handler(true);
     });
     el.addEventListener('pointerup', function () { handler(false); });
@@ -4620,6 +4720,12 @@
 
   function toggleMute() {
     audioEngine.muted = !audioEngine.muted;
+    if (audioEngine.muted) {
+      audioEngine.stopAllVoices();
+      audioEngine.suspend();
+    } else if (gameStatus.mode !== 'paused') {
+      audioEngine.resume();
+    }
     const label = audioEngine.muted ? 'Audio: Off' : 'Audio: On';
     const pressed = String(audioEngine.muted);
     if (uiElements.muteBtn) {
@@ -4678,7 +4784,9 @@
     uiElements.nextLevelBtn = document.getElementById('next-level-btn');
     uiElements.completeReplayBtn = document.getElementById('complete-replay-btn');
     uiElements.completeTitleBtn = document.getElementById('complete-title-btn');
+    uiElements.touchInteract = document.getElementById('touch-interact');
 
+    if (runtime.listenersBound) return;
     uiElements.startBtn.addEventListener('click', startGame);
     if (uiElements.continueLevel2Btn) {
       uiElements.continueLevel2Btn.addEventListener('click', continueFromTitle);
@@ -4710,6 +4818,22 @@
     }
   }
 
+  function cleanupGame() {
+    if (runtime.rafId) {
+      window.cancelAnimationFrame(runtime.rafId);
+      runtime.rafId = 0;
+    }
+    if (runtime.resizeObserver) {
+      runtime.resizeObserver.disconnect();
+      runtime.resizeObserver = null;
+    }
+    audioEngine.stopAllVoices();
+    clearInputs();
+    runtime.gradientCache = {};
+    runtime.textWidthCache = {};
+    runtime.initialized = false;
+  }
+
   function gameLoop(timestamp) {
     if (!runtime.lastFrameTime) {
       runtime.lastFrameTime = timestamp;
@@ -4737,6 +4861,7 @@
     loadCampaignProgress();
     bindUiElements();
     bindInputs();
+    runtime.listenersBound = true;
     resizeCanvas();
     loadLevel(0, false);
     syncOverlays();
@@ -4752,6 +4877,7 @@
   window.FresnelCarillon = Object.freeze({
     initGame: initGame,
     resetGame: resetGame,
+    destroy: cleanupGame,
     damagePlayer: damagePlayer,
     healPlayer: healPlayer,
     getState: function () {
