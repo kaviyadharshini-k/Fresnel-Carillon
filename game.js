@@ -225,12 +225,17 @@
   };
 
   const gateStatus = {
-    x: 1090,
+    x: 1100,
     y: 454,
     width: 68,
     height: 136,
+    lockState: 'sealed', // 'sealed' | 'resonating' | 'unlocked'
     isOpen: false,
-    openProgress: 0
+    openProgress: 0,
+    resonatingTimer: 0,
+    beamProgress: 0,
+    particleTimer: 0,
+    sealedToastCooldown: 0
   };
 
   const timer = {
@@ -598,6 +603,54 @@
       osc.stop(now + 0.35);
     },
 
+    playGateUnlock: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(4200, now + 0.55);
+      filter.frequency.exponentialRampToValueAtTime(2200, now + 2.1);
+      filter.connect(this.compressor || ctx.destination);
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.14, now + 0.08);
+      master.gain.exponentialRampToValueAtTime(0.0005, now + 2.35);
+      master.connect(filter);
+
+      // Warm stone-unsealing harmonic undertone
+      const bass = ctx.createOscillator();
+      const bassGain = ctx.createGain();
+      bass.type = 'sine';
+      bass.frequency.setValueAtTime(130.81, now); // C3
+      bassGain.gain.setValueAtTime(0.32, now);
+      bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+      bass.connect(bassGain);
+      bassGain.connect(master);
+      bass.start(now);
+      bass.stop(now + 1.45);
+
+      // Ascending crystalline portal chime shimmer (G4 -> B4 -> D5 -> G5)
+      const shimmerNotes = [392.00, 493.88, 587.33, 783.99];
+      for (let i = 0; i < shimmerNotes.length; i++) {
+        const start = now + i * 0.085;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(shimmerNotes[i], start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.24 - i * 0.03, start + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0006, start + 1.85);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(start + 1.9);
+      }
+    },
+
     playGateChord: function () {
       const self = this;
       const chord = ['C4', 'E4', 'G4', 'C5'];
@@ -794,8 +847,13 @@
     gateStatus.y = currentLevel.gate.y;
     gateStatus.width = currentLevel.gate.width;
     gateStatus.height = currentLevel.gate.height;
+    gateStatus.lockState = 'sealed';
     gateStatus.isOpen = false;
     gateStatus.openProgress = 0;
+    gateStatus.resonatingTimer = 0;
+    gateStatus.beamProgress = 0;
+    gateStatus.particleTimer = 0;
+    gateStatus.sealedToastCooldown = 0;
 
     // Reset timer
     timer.elapsed = 0;
@@ -1008,6 +1066,39 @@
     updateHud();
   }
 
+  function beginAcousticGateUnlock() {
+    if (gateStatus.lockState !== 'sealed') return;
+
+    gateStatus.lockState = 'resonating';
+    gateStatus.resonatingTimer = 0.75;
+    gateStatus.beamProgress = 0;
+    gateStatus.particleTimer = 0;
+
+    const gx = gateStatus.x + gateStatus.width * 0.5;
+    const gy = gateStatus.y + 22;
+    spawnSparkles(gx, gy, '#63d8cb', 12);
+    spawnSparkles(gx, gy, PALETTE.goldBright, 12);
+  }
+
+  function completeGateUnlock() {
+    if (gateStatus.lockState === 'unlocked') return;
+
+    gateStatus.lockState = 'unlocked';
+    gateStatus.isOpen = true;
+    gateStatus.beamProgress = 1;
+
+    audioEngine.playGateUnlock();
+
+    const gx = gateStatus.x + gateStatus.width * 0.5;
+    const gy = gateStatus.y + gateStatus.height * 0.5;
+    spawnWave(gx, gy, '#63d8cb');
+    spawnWave(gx, gy, PALETTE.goldBright);
+    spawnSparkles(gx, gy, PALETTE.goldBright, 20);
+    spawnSparkles(gx, gy, '#63d8cb', 18);
+    addToast('✨ Lantern Gate Unlocked!', gx, gateStatus.y - 24, PALETTE.goldBright);
+    updateHud();
+  }
+
   function handleChordStrike(bell) {
     const freqText = Math.round(bell.frequency) + ' Hz';
     if (chordState.isSolved) {
@@ -1047,7 +1138,7 @@
     puzzleProgress.currentStep = chordState.registeredNotes.length;
 
     if (chordState.registeredNotes.length >= chordState.requiredNotes.length) {
-      // C Major Chord Complete (Phase 5 triggers harmonic resonance success state only; gate unlocks in Phase 6)
+      // C Major Chord Complete -> ignite Beacon-Prism acoustic beam to unlock the Lantern Gate
       chordState.isSolved = true;
       chordState.isActive = false;
       chordState.windowRemaining = 0;
@@ -1064,7 +1155,9 @@
       spawnWave(lens.x, lens.y, PALETTE.goldBright);
       spawnWave(lens.x, lens.y, '#63d8cb');
       spawnSparkles(lens.x, lens.y, PALETTE.goldBright, 28);
-      addToast('✨ ' + chordState.chordName + ' Chord Resonates! +250', lens.x, lens.y + 68, PALETTE.goldBright);
+      addToast('✨ ' + chordState.chordName + ' Chord Resonates! +250', lens.x + 145, lens.y + 12, PALETTE.goldBright);
+
+      beginAcousticGateUnlock();
       return '✓ ' + bell.note + ' · Chord Aligned!';
     }
 
@@ -1127,11 +1220,13 @@
 
         if (puzzleProgress.currentStep >= puzzleProgress.totalSteps) {
           puzzleProgress.isSolved = true;
+          gateStatus.lockState = 'unlocked';
           gateStatus.isOpen = true;
+          gateStatus.beamProgress = 1;
           score.total += 250;
-          audioEngine.playGateChord();
+          audioEngine.playGateUnlock();
           spawnSparkles(gateStatus.x + gateStatus.width * 0.5, gateStatus.y + gateStatus.height * 0.5, PALETTE.goldBright, 26);
-          addToast('Lantern Gate Unsealed! +250', gateStatus.x + gateStatus.width * 0.5, gateStatus.y - 24, PALETTE.goldWarm);
+          addToast('Lantern Gate Unlocked! +250', gateStatus.x + gateStatus.width * 0.5, gateStatus.y - 24, PALETTE.goldWarm);
         }
       }
     }
@@ -1244,9 +1339,53 @@
       }
     }
 
-    // Gate animation
-    if (gateStatus.isOpen && gateStatus.openProgress < 1) {
-      gateStatus.openProgress = Math.min(1, gateStatus.openProgress + dt * 1.45);
+    // Gate acoustic resonating -> unlock animation & portal particles
+    if (gateStatus.sealedToastCooldown > 0) {
+      gateStatus.sealedToastCooldown = Math.max(0, gateStatus.sealedToastCooldown - dt);
+    }
+
+    if (gateStatus.lockState === 'resonating') {
+      gateStatus.beamProgress = Math.min(1, gateStatus.beamProgress + dt * 2.4);
+      gateStatus.resonatingTimer = Math.max(0, gateStatus.resonatingTimer - dt);
+      gateStatus.particleTimer += dt;
+      if (gateStatus.particleTimer >= 0.08) {
+        gateStatus.particleTimer = 0;
+        const gx = gateStatus.x + gateStatus.width * 0.5 + (Math.random() - 0.5) * 34;
+        const gy = gateStatus.y + 18 + Math.random() * 90;
+        runtime.particles.push({
+          x: gx,
+          y: gy,
+          vx: (Math.random() - 0.5) * 40,
+          vy: -30 - Math.random() * 45,
+          life: 0,
+          maxLife: 0.55,
+          size: 2.2,
+          color: Math.random() < 0.5 ? '#63d8cb' : PALETTE.goldBright
+        });
+      }
+      if (gateStatus.resonatingTimer <= 0) {
+        completeGateUnlock();
+      }
+    } else if (gateStatus.lockState === 'unlocked') {
+      if (gateStatus.openProgress < 1) {
+        gateStatus.openProgress = Math.min(1, gateStatus.openProgress + dt * 1.15);
+      }
+      gateStatus.particleTimer += dt;
+      if (gateStatus.particleTimer >= 0.14) {
+        gateStatus.particleTimer = 0;
+        const gx = gateStatus.x + 12 + Math.random() * (gateStatus.width - 24);
+        const gy = gateStatus.y + gateStatus.height - 10;
+        runtime.particles.push({
+          x: gx,
+          y: gy,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -45 - Math.random() * 40,
+          life: 0,
+          maxLife: 0.85,
+          size: 2.0,
+          color: Math.random() < 0.45 ? '#63d8cb' : PALETTE.goldBright
+        });
+      }
     }
 
     // Bell swing, vibration, pulse, and prism resonance decay
@@ -1323,6 +1462,7 @@
     playerStatus.vy = Math.min(PHYSICS.maxFallSpeed, playerStatus.vy + PHYSICS.gravity * gravityMultiplier * dt);
 
     // Move horizontally & clamp to deck bounds
+    const prevPlayerCenterX = playerStatus.x + playerStatus.width * 0.5;
     playerStatus.x += playerStatus.vx * dt;
     const deck = currentLevel.platforms[0];
     const minX = deck.x + 8;
@@ -1333,6 +1473,32 @@
     } else if (playerStatus.x > maxX) {
       playerStatus.x = maxX;
       playerStatus.vx = 0;
+    }
+
+    // Solid gate barrier collision until Lantern Gate is unlocked and sufficiently open
+    const gatePassable = gateStatus.isOpen && gateStatus.openProgress >= 0.65;
+    if (!gatePassable) {
+      const overlapsGateY =
+        playerStatus.y + playerStatus.height > gateStatus.y + 6 &&
+        playerStatus.y < gateStatus.y + gateStatus.height;
+      const overlapsGateX =
+        playerStatus.x + playerStatus.width > gateStatus.x &&
+        playerStatus.x < gateStatus.x + gateStatus.width;
+
+      if (overlapsGateY && overlapsGateX) {
+        const gateCenterX = gateStatus.x + gateStatus.width * 0.5;
+        if (prevPlayerCenterX <= gateCenterX) {
+          playerStatus.x = gateStatus.x - playerStatus.width;
+        } else {
+          playerStatus.x = gateStatus.x + gateStatus.width;
+        }
+        playerStatus.vx = 0;
+
+        if (gateStatus.lockState === 'sealed' && gateStatus.sealedToastCooldown <= 0) {
+          gateStatus.sealedToastCooldown = 2.0;
+          addToast('Gate Sealed — Play C Major (C4 · E4 · G4)', gateCenterX - 30, gateStatus.y - 20, PALETTE.silverBright);
+        }
+      }
     }
 
     // Move vertically & resolve platform landings
@@ -2152,14 +2318,63 @@
       ctx.restore();
     }
 
-    if (gateStatus.isOpen) {
+    if (gateStatus.lockState === 'resonating' || gateStatus.lockState === 'unlocked') {
+      const gx = gateStatus.x + gateStatus.width * 0.5;
+      const gy = gateStatus.y + 18;
+      const t = Math.max(0.05, Math.min(1, gateStatus.beamProgress));
+      const endX = lens.x + (gx - lens.x) * t;
+      const endY = lens.y + (gy - lens.y) * t;
+      const isResonating = gateStatus.lockState === 'resonating';
+      const pulse = 0.8 + 0.2 * Math.sin(runtime.ambientTime * (isResonating ? 14 : 4));
+
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 232, 165, 0.5)';
-      ctx.lineWidth = 2.5;
+      // Outer cyan acoustic halo beam
+      ctx.strokeStyle = 'rgba(99, 216, 203, ' + ((isResonating ? 0.45 : 0.32) * pulse).toFixed(2) + ')';
+      ctx.lineWidth = isResonating ? 10 : 7;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(lens.x, lens.y);
-      ctx.lineTo(gateStatus.x + gateStatus.width * 0.5, gateStatus.y + 18);
+      ctx.lineTo(endX, endY);
       ctx.stroke();
+
+      // Traveling harmonic wave filament along beam axis
+      const dx = endX - lens.x;
+      const dy = endY - lens.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / len;
+      const ny = dx / len;
+      ctx.strokeStyle = 'rgba(99, 216, 203, ' + (0.75 * pulse).toFixed(2) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const steps = 28;
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const envelope = Math.sin(u * Math.PI);
+        const wave = Math.sin(u * 18 - runtime.ambientTime * 11) * 7 * envelope;
+        const px = lens.x + dx * u + nx * wave;
+        const py = lens.y + dy * u + ny * wave;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Inner warm golden core beam
+      ctx.strokeStyle = 'rgba(255, 236, 178, ' + ((isResonating ? 0.92 : 0.65) * pulse).toFixed(2) + ')';
+      ctx.lineWidth = isResonating ? 3.2 : 2.4;
+      ctx.beginPath();
+      ctx.moveTo(lens.x, lens.y);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+
+      // Impact glow node at beam tip / gate crest
+      const tipGlow = ctx.createRadialGradient(endX, endY, 2, endX, endY, isResonating ? 28 : 22);
+      tipGlow.addColorStop(0, 'rgba(255, 236, 178, 0.9)');
+      tipGlow.addColorStop(0.5, 'rgba(99, 216, 203, 0.45)');
+      tipGlow.addColorStop(1, 'rgba(99, 216, 203, 0)');
+      ctx.fillStyle = tipGlow;
+      ctx.beginPath();
+      ctx.arc(endX, endY, isResonating ? 28 : 22, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
   }
@@ -2210,43 +2425,97 @@
 
   function renderGate(ctx) {
     const g = gateStatus;
+    const cx = g.x + g.width * 0.5;
+    const cy = g.y + g.height * 0.5;
+    const isResonating = g.lockState === 'resonating';
+    const isUnlocked = g.lockState === 'unlocked';
+
+    // Outer ambient cyan + gold aura when resonating or unlocked
+    if (isResonating || isUnlocked) {
+      const auraStrength = isUnlocked ? 0.32 + g.openProgress * 0.38 : 0.35 + 0.15 * Math.sin(runtime.ambientTime * 10);
+      const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, 92);
+      aura.addColorStop(0, 'rgba(255, 232, 165, ' + (auraStrength * 0.55).toFixed(2) + ')');
+      aura.addColorStop(0.55, 'rgba(99, 216, 203, ' + (auraStrength * 0.4).toFixed(2) + ')');
+      aura.addColorStop(1, 'rgba(99, 216, 203, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 92, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Arch frame
     ctx.fillStyle = '#0e1a29';
-    ctx.strokeStyle = g.isOpen ? PALETTE.goldWarm : PALETTE.silverMuted;
+    ctx.strokeStyle = isUnlocked ? PALETTE.goldWarm : (isResonating ? '#63d8cb' : PALETTE.silverMuted);
     ctx.lineWidth = 2.5;
     ctx.fillRect(g.x, g.y, g.width, g.height);
     ctx.strokeRect(g.x, g.y, g.width, g.height);
 
-    // Ornate keystone crest
-    ctx.fillStyle = g.isOpen ? PALETTE.goldWarm : PALETTE.stoneTrim;
+    // Ornate keystone crest & glowing lock sigil
+    ctx.fillStyle = isUnlocked ? PALETTE.goldWarm : (isResonating ? '#63d8cb' : PALETTE.stoneTrim);
     ctx.fillRect(g.x - 6, g.y - 8, g.width + 12, 8);
 
-    // Portal glow when open
+    ctx.save();
+    ctx.translate(cx, g.y - 4);
+    ctx.fillStyle = isUnlocked ? PALETTE.goldBright : (isResonating ? '#9ff5eb' : '#6c859e');
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(7, 0);
+    ctx.lineTo(0, 8);
+    ctx.lineTo(-7, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Portal glow when unlocking / unlocked
     if (g.openProgress > 0.02) {
-      const portalGrad = ctx.createRadialGradient(
-        g.x + g.width * 0.5,
-        g.y + g.height * 0.5,
-        4,
-        g.x + g.width * 0.5,
-        g.y + g.height * 0.5,
-        g.height * 0.7
-      );
-      portalGrad.addColorStop(0, 'rgba(255, 232, 165, ' + (0.75 * g.openProgress).toFixed(2) + ')');
-      portalGrad.addColorStop(0.55, 'rgba(244, 195, 92, ' + (0.3 * g.openProgress).toFixed(2) + ')');
-      portalGrad.addColorStop(1, 'rgba(244, 195, 92, 0)');
+      const portalGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, g.height * 0.72);
+      portalGrad.addColorStop(0, 'rgba(255, 240, 190, ' + (0.88 * g.openProgress).toFixed(2) + ')');
+      portalGrad.addColorStop(0.42, 'rgba(244, 195, 92, ' + (0.48 * g.openProgress).toFixed(2) + ')');
+      portalGrad.addColorStop(0.78, 'rgba(99, 216, 203, ' + (0.36 * g.openProgress).toFixed(2) + ')');
+      portalGrad.addColorStop(1, 'rgba(99, 216, 203, 0)');
       ctx.fillStyle = portalGrad;
       ctx.fillRect(g.x + 3, g.y + 3, g.width - 6, g.height - 6);
-    } else {
-      // Sealed gate bars
-      ctx.strokeStyle = 'rgba(137, 160, 184, 0.4)';
-      ctx.lineWidth = 2;
-      for (let bx = g.x + 17; bx < g.x + g.width - 8; bx += 17) {
+
+      // Ascending golden-cyan portal shimmer ribbons
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(g.x + 4, g.y + 4, g.width - 8, g.height - 8);
+      ctx.clip();
+      for (let s = 0; s < 3; s++) {
+        const sx = g.x + 16 + s * 18 + Math.sin(runtime.ambientTime * 2.5 + s) * 4;
+        ctx.strokeStyle = s === 1
+          ? 'rgba(255, 236, 178, ' + (0.5 * g.openProgress).toFixed(2) + ')'
+          : 'rgba(99, 216, 203, ' + (0.42 * g.openProgress).toFixed(2) + ')';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(bx, g.y + 4);
-        ctx.lineTo(bx, g.y + g.height - 4);
+        ctx.moveTo(sx, g.y + g.height);
+        ctx.lineTo(sx, g.y + 10);
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // Retracting gate seal bars (fade and lift upward as openProgress -> 1)
+    if (g.openProgress < 0.98) {
+      const barAlpha = Math.max(0, 1 - g.openProgress);
+      const retractOffset = g.openProgress * (g.height - 14);
+      const jitterX = isResonating ? Math.sin(runtime.ambientTime * 48) * 1.1 : 0;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(g.x + 2, g.y + 2, g.width - 4, g.height - 4);
+      ctx.clip();
+      ctx.strokeStyle = isResonating
+        ? 'rgba(99, 216, 203, ' + (0.75 * barAlpha).toFixed(2) + ')'
+        : 'rgba(137, 160, 184, ' + (0.46 * barAlpha).toFixed(2) + ')';
+      ctx.lineWidth = 2.2;
+      for (let bx = g.x + 17; bx < g.x + g.width - 8; bx += 17) {
+        ctx.beginPath();
+        ctx.moveTo(bx + jitterX, g.y + 4);
+        ctx.lineTo(bx + jitterX, g.y + g.height - 4 - retractOffset);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 
@@ -2698,8 +2967,14 @@
       }
     }
 
-    uiElements.hudGate.textContent = gateStatus.isOpen ? 'Unsealed' : 'Sealed';
-    uiElements.hudGate.classList.toggle('is-gold', gateStatus.isOpen);
+    const gateLabels = {
+      sealed: 'SEALED',
+      resonating: 'RESONATING',
+      unlocked: 'UNLOCKED'
+    };
+    uiElements.hudGate.textContent = gateLabels[gateStatus.lockState] || 'SEALED';
+    uiElements.hudGate.classList.toggle('is-gold', gateStatus.lockState === 'unlocked');
+    uiElements.hudGate.classList.toggle('is-cyan', gateStatus.lockState === 'resonating');
 
     if (timer.limit > 0) {
       uiElements.hudTimer.textContent = formatTime(timer.remaining);

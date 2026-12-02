@@ -102,6 +102,10 @@ body {
   color: var(--fresnel-gold);
 }
 
+.hud-value.is-cyan {
+  color: #63d8cb;
+}
+
 .hud-actions {
   display: flex;
   align-items: center;
