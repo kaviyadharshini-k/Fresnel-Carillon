@@ -296,6 +296,18 @@
     resonanceBurst: 0
   };
 
+  const guidanceState = {
+    bellsDiscovered: [],
+    hasStruckAnyBell: false
+  };
+
+  const completionSequence = {
+    active: false,
+    timer: 0,
+    duration: 0.95,
+    playerAlpha: 1
+  };
+
   const uiElements = {
     hud: null,
     hudLevel: null,
@@ -311,6 +323,7 @@
     completeEyebrow: null,
     completeHeading: null,
     completeSummary: null,
+    completeTeaser: null,
     startBtn: null,
     muteBtn: null,
     pauseBtn: null,
@@ -873,6 +886,11 @@
     runtime.waves = [];
     runtime.toasts = [];
     gameStatus.levelCompleted = false;
+    guidanceState.bellsDiscovered = [];
+    guidanceState.hasStruckAnyBell = false;
+    completionSequence.active = false;
+    completionSequence.timer = 0;
+    completionSequence.playerAlpha = 1;
 
     updateHud();
   }
@@ -929,6 +947,22 @@
     updateHud();
   }
 
+  function finalizeLevelCompletion() {
+    completionSequence.active = false;
+    completionSequence.playerAlpha = 0;
+
+    if (currentLevelIndex === 0) {
+      gameStatus.mode = 'complete';
+    } else if (currentLevelIndex >= LEVELS.length - 1) {
+      gameStatus.mode = 'victory';
+    } else {
+      gameStatus.mode = 'complete';
+    }
+
+    syncOverlays();
+    updateHud();
+  }
+
   function completeCurrentLevel() {
     if (gameStatus.levelCompleted) return;
     clearInputs();
@@ -940,14 +974,24 @@
       score.total += Math.round(timer.remaining * 5);
     }
 
-    if (currentLevelIndex >= LEVELS.length - 1) {
-      gameStatus.mode = 'victory';
-    } else {
-      gameStatus.mode = 'complete';
-    }
-
     audioEngine.playGateChord();
-    syncOverlays();
+
+    const gx = gateStatus.x + gateStatus.width * 0.5;
+    const gy = gateStatus.y + gateStatus.height * 0.5;
+    spawnWave(gx, gy, PALETTE.goldBright);
+    spawnWave(gx, gy, '#63d8cb');
+    spawnSparkles(gx, gy, PALETTE.goldBright, 26);
+    spawnSparkles(gx, gy, '#63d8cb', 22);
+
+    const lens = currentLevel.lens;
+    spawnWave(lens.x, lens.y, PALETTE.goldBright);
+    spawnSparkles(lens.x, lens.y, '#63d8cb', 20);
+    addToast('✨ Entering the Lantern Gate...', gx - 20, gateStatus.y - 28, PALETTE.goldBright);
+
+    gameStatus.mode = 'completing';
+    completionSequence.active = true;
+    completionSequence.timer = completionSequence.duration;
+    completionSequence.playerAlpha = 1;
     updateHud();
   }
 
@@ -1174,6 +1218,10 @@
     bell.lastStrikeTime = nowMs;
 
     carillonState.selectedBellId = bell.id;
+    guidanceState.hasStruckAnyBell = true;
+    if (guidanceState.bellsDiscovered.indexOf(bell.id) === -1) {
+      guidanceState.bellsDiscovered.push(bell.id);
+    }
 
     // Physical swing + rapid vibration shimmer
     const pushDir = playerStatus.x + playerStatus.width * 0.5 < bell.x ? 1 : -1;
@@ -1298,6 +1346,34 @@
 
     // Update particles, waves, toasts even outside active play for smoothness
     updateEffects(dt);
+
+    // Portal entry celebratory completion animation
+    if (gameStatus.mode === 'completing' && completionSequence.active) {
+      completionSequence.timer = Math.max(0, completionSequence.timer - dt);
+      const progress = 1 - completionSequence.timer / completionSequence.duration;
+      const targetX = gateStatus.x + gateStatus.width * 0.5 - playerStatus.width * 0.5;
+      playerStatus.x += (targetX - playerStatus.x) * Math.min(1, dt * 8);
+      playerStatus.y -= 24 * dt;
+      completionSequence.playerAlpha = Math.max(0, 1 - progress * 1.1);
+
+      if (Math.random() < 0.45) {
+        runtime.particles.push({
+          x: playerStatus.x + playerStatus.width * 0.5 + (Math.random() - 0.5) * 24,
+          y: playerStatus.y + playerStatus.height * 0.5,
+          vx: (Math.random() - 0.5) * 45,
+          vy: -40 - Math.random() * 55,
+          life: 0,
+          maxLife: 0.65,
+          size: 2.3,
+          color: Math.random() < 0.5 ? '#63d8cb' : PALETTE.goldBright
+        });
+      }
+
+      if (completionSequence.timer <= 0) {
+        finalizeLevelCompletion();
+      }
+      return;
+    }
 
     if (gameStatus.mode !== 'playing') return;
 
@@ -1723,6 +1799,7 @@
     renderPlayer(ctx);
     renderEffects(ctx);
     renderPromptBadge(ctx);
+    renderGuidanceBanner(ctx);
     renderAtmosphericVignette(ctx);
 
     ctx.restore();
@@ -1901,6 +1978,35 @@
       ctx.fillStyle = w.fill;
       ctx.fill();
     }
+
+    // Subtle shoreline foam glints near the stone deck piers & coastal crags
+    const foamAlpha = (0.14 + 0.06 * Math.sin(runtime.ambientTime * 1.8)).toFixed(2);
+    ctx.strokeStyle = 'rgba(210, 238, 245, ' + foamAlpha + ')';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(72, 594);
+    ctx.quadraticCurveTo(105, 588 + Math.sin(runtime.ambientTime * 2) * 2, 138, 595);
+    ctx.moveTo(1145, 595);
+    ctx.quadraticCurveTo(1178, 588 + Math.cos(runtime.ambientTime * 2) * 2, 1212, 594);
+    ctx.stroke();
+
+    // Soft golden-cyan water reflection beneath the unlocked Lantern Gate
+    if (gateStatus.isOpen) {
+      const gx = gateStatus.x + gateStatus.width * 0.5;
+      for (let gRow = 0; gRow < 4; gRow++) {
+        const ry = 598 + gRow * 14;
+        const rw = (22 - gRow * 3) * gateStatus.openProgress;
+        const rxShift = Math.sin(runtime.ambientTime * 2.4 + gRow) * 4;
+        ctx.strokeStyle = gRow % 2 === 0
+          ? 'rgba(255, 232, 165, ' + (0.28 * gateStatus.openProgress).toFixed(2) + ')'
+          : 'rgba(99, 216, 203, ' + (0.24 * gateStatus.openProgress).toFixed(2) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(gx - rw + rxShift, ry);
+        ctx.lineTo(gx + rw + rxShift, ry);
+        ctx.stroke();
+      }
+    }
   }
 
   function renderCoastalRocks(ctx) {
@@ -2075,6 +2181,63 @@
     ctx.moveTo(lens.x + topHalfW, topY);
     ctx.lineTo(lens.x + baseHalfW, baseY);
     ctx.stroke();
+
+    // Stone base buttresses & arched lighthouse entrance doorway
+    ctx.fillStyle = '#0e1f34';
+    ctx.strokeStyle = 'rgba(159, 192, 218, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(lens.x - 88, 590);
+    ctx.lineTo(lens.x - 73, 520);
+    ctx.lineTo(lens.x - 67, 520);
+    ctx.lineTo(lens.x - 67, 590);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(lens.x + 88, 590);
+    ctx.lineTo(lens.x + 73, 520);
+    ctx.lineTo(lens.x + 67, 520);
+    ctx.lineTo(lens.x + 67, 590);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Arched oak-and-iron tower door at deck level
+    ctx.fillStyle = '#0a1626';
+    ctx.strokeStyle = 'rgba(137, 160, 184, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(lens.x, 558, 16, Math.PI, 0);
+    ctx.lineTo(lens.x + 16, 590);
+    ctx.lineTo(lens.x - 16, 590);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Flanking deck brazier sconces casting warm ambient light on the stone pier
+    const sconces = [lens.x - 98, lens.x + 98];
+    for (let sIdx = 0; sIdx < sconces.length; sIdx++) {
+      const sx = sconces[sIdx];
+      const sy = 562;
+      const sconceFlicker = 0.8 + 0.2 * Math.sin(runtime.ambientTime * 3.8 + sIdx * 2.1);
+
+      const sconceGlow = ctx.createRadialGradient(sx, sy, 2, sx, sy, 36);
+      sconceGlow.addColorStop(0, 'rgba(255, 224, 145, ' + (0.34 * sconceFlicker).toFixed(2) + ')');
+      sconceGlow.addColorStop(1, 'rgba(244, 195, 92, 0)');
+      ctx.fillStyle = sconceGlow;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#334d68';
+      ctx.fillRect(sx - 3, sy + 4, 6, 24);
+      ctx.fillStyle = PALETTE.goldBright;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Glowing arched windows along the ancient tower
     const windows = [
@@ -2653,6 +2816,7 @@
     const lean = Math.max(-0.08, Math.min(0.08, p.vx * 0.00024));
 
     ctx.save();
+    ctx.globalAlpha = completionSequence.playerAlpha;
     ctx.translate(p.x + p.width * 0.5, p.y + p.height);
     ctx.scale(p.scaleX, p.scaleY);
 
@@ -2891,6 +3055,46 @@
     ctx.fillText(label, rx + boxW * 0.5, ry + 17);
   }
 
+  function renderGuidanceBanner(ctx) {
+    if (gameStatus.mode !== 'playing' || currentLevelIndex !== 0) return;
+
+    let hint = '';
+    let borderColor = 'rgba(159, 178, 199, 0.3)';
+    let textColor = PALETTE.silverBright;
+
+    if (gateStatus.lockState === 'unlocked') {
+      hint = 'Objective: Walk through the glowing Lantern Gate to complete Level 1!';
+      borderColor = 'rgba(244, 195, 92, 0.72)';
+      textColor = PALETTE.goldBright;
+    } else if (gateStatus.lockState === 'resonating') {
+      hint = 'Harmonic Resonance Achieved! The Beacon-Prism is unsealing the Lantern Gate…';
+      borderColor = 'rgba(99, 216, 203, 0.78)';
+      textColor = '#8eeae0';
+    } else if (!guidanceState.hasStruckAnyBell) {
+      hint = 'Objective: Explore the tower & strike any bell ([1]–[5], Click, or E near a bell).';
+    } else {
+      hint = 'Objective: Play the C Major triad (C4 · E4 · G4) in any order within 4 seconds (' +
+        guidanceState.bellsDiscovered.length + '/5 bells explored).';
+    }
+
+    ctx.font = '600 12.5px Segoe UI, sans-serif';
+    const boxW = Math.min(760, ctx.measureText(hint).width + 32);
+    const boxH = 28;
+    const rx = WORLD_WIDTH * 0.5 - boxW * 0.5;
+    const ry = 648;
+
+    drawRoundedRect(ctx, rx, ry, boxW, boxH, 8);
+    ctx.fillStyle = 'rgba(6, 15, 29, 0.86)';
+    ctx.fill();
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+    ctx.fillText(hint, WORLD_WIDTH * 0.5, ry + 18);
+  }
+
   function renderAtmosphericVignette(ctx) {
     const vignette = ctx.createRadialGradient(
       WORLD_WIDTH * 0.5,
@@ -2926,7 +3130,8 @@
       title: 'Standby',
       playing: 'Resonating',
       paused: 'Paused',
-      complete: 'Cleared',
+      completing: 'Entering Gate',
+      complete: 'Completed',
       timeout: 'Expired',
       victory: 'Illuminated'
     };
@@ -2995,18 +3200,24 @@
     uiElements.completeScreen.classList.toggle('is-hidden', !showComplete);
 
     if (gameStatus.mode === 'complete') {
-      uiElements.completeEyebrow.textContent = 'Harmonic Alignment Complete';
-      uiElements.completeHeading.textContent = 'Chamber Unsealed';
+      uiElements.completeEyebrow.textContent = 'The Silent Beacon Awakens';
+      uiElements.completeHeading.textContent = 'LEVEL 1 COMPLETED';
       uiElements.completeSummary.textContent =
-        'You aligned ' + currentLevel.name + ' with a resonance score of ' + score.total + '.';
-      uiElements.nextLevelBtn.classList.remove('is-hidden');
-      uiElements.nextLevelBtn.style.display = '';
-      uiElements.nextLevelBtn.textContent = 'Ascend to Next Chamber';
+        'The Beacon-Prism blazes over the dark sea once more, answering your C Major carillon ' +
+        '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+        'Beyond the unsealed Lantern Gate, distant lightning flickers over the outer spire.';
+      if (uiElements.completeTeaser) {
+        uiElements.completeTeaser.style.display = '';
+      }
+      uiElements.nextLevelBtn.style.display = 'none';
     } else if (gameStatus.mode === 'victory') {
       uiElements.completeEyebrow.textContent = 'Grand Carillon Restored';
       uiElements.completeHeading.textContent = 'The Beacon Burns Bright';
       uiElements.completeSummary.textContent =
         'All three Fresnel chambers resonate in harmony. Final resonance score: ' + score.total + '.';
+      if (uiElements.completeTeaser) {
+        uiElements.completeTeaser.style.display = 'none';
+      }
       uiElements.nextLevelBtn.style.display = '';
       uiElements.nextLevelBtn.textContent = 'Play Again';
     } else if (gameStatus.mode === 'timeout') {
@@ -3014,6 +3225,9 @@
       uiElements.completeHeading.textContent = 'The Chimes Faded';
       uiElements.completeSummary.textContent =
         'The timer ran out before entering the Lantern Gate. Strike the bells quickly in order!';
+      if (uiElements.completeTeaser) {
+        uiElements.completeTeaser.style.display = 'none';
+      }
       uiElements.nextLevelBtn.style.display = 'none';
     }
   }
@@ -3188,6 +3402,7 @@
     uiElements.completeEyebrow = document.getElementById('complete-eyebrow');
     uiElements.completeHeading = document.getElementById('complete-heading');
     uiElements.completeSummary = document.getElementById('complete-summary');
+    uiElements.completeTeaser = document.getElementById('complete-teaser');
 
     uiElements.startBtn = document.getElementById('start-btn');
     uiElements.muteBtn = document.getElementById('mute-btn');
@@ -3265,6 +3480,8 @@
         chordState: chordState,
         puzzleProgress: puzzleProgress,
         gateStatus: gateStatus,
+        guidanceState: guidanceState,
+        completionSequence: completionSequence,
         timer: timer,
         score: score
       };

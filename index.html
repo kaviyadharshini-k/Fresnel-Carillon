@@ -56,11 +56,12 @@
       <!-- Title Overlay -->
       <section id="title-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
         <div class="overlay-card">
-          <p class="overlay-eyebrow">Observatory Puzzle Platformer</p>
+          <p class="overlay-eyebrow">Level 1 · The Silent Beacon</p>
           <h1 id="title-heading" class="overlay-title">Fresnel Carillon</h1>
           <p class="overlay-subtitle">
-            Ascend the sea-tower ledges, strike the bronze carillon bells in harmonic order,
-            and ignite the Fresnel lens to unseal the Lantern Gate.
+            You arrive at an ancient sea-tower whose Beacon-Prism has fallen dark.
+            Ascend the ledges, awaken the bronze bells with the <strong>C Major</strong> triad
+            (<strong>C4 · E4 · G4</strong>), and unseal the Lantern Gate.
           </p>
           <div class="controls-grid" aria-label="Controls">
             <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
@@ -69,7 +70,7 @@
             <div class="control-item"><kbd>Tab</kbd> / <kbd>P</kbd> <span>Select Bell / Pause</span></div>
           </div>
           <div class="overlay-actions">
-            <button id="start-btn" class="ui-btn ui-btn-primary" type="button">Ignite the Tower</button>
+            <button id="start-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 1</button>
           </div>
         </div>
       </section>
@@ -88,15 +89,16 @@
         </div>
       </section>
 
-      <!-- Level Complete / Victory Overlay -->
+      <!-- Level Complete Overlay -->
       <section id="complete-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-heading">
-        <div class="overlay-card overlay-card-compact">
-          <p id="complete-eyebrow" class="overlay-eyebrow">Harmonic Alignment Complete</p>
-          <h2 id="complete-heading" class="overlay-title">Gate Unsealed</h2>
-          <p id="complete-summary" class="overlay-subtitle">All carillon bells resonated in order.</p>
+        <div class="overlay-card">
+          <p id="complete-eyebrow" class="overlay-eyebrow">The Silent Beacon Awakens</p>
+          <h2 id="complete-heading" class="overlay-title">LEVEL 1 COMPLETED</h2>
+          <p id="complete-summary" class="overlay-subtitle"></p>
+          <p id="complete-teaser" class="overlay-teaser">Another adventure awaits beyond the outer reef…</p>
           <div class="overlay-actions">
-            <button id="next-level-btn" class="ui-btn ui-btn-primary" type="button">Ascend to Next Chamber</button>
-            <button id="complete-replay-btn" class="ui-btn ui-btn-secondary" type="button">Replay Chamber</button>
+            <button id="next-level-btn" class="ui-btn ui-btn-primary" type="button" style="display:none">Continue</button>
+            <button id="complete-replay-btn" class="ui-btn ui-btn-primary" type="button">Replay Level 1</button>
             <button id="complete-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
           </div>
         </div>
