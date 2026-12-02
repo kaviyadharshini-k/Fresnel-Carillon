@@ -62,25 +62,29 @@
     {
       id: 1,
       name: 'I · The Silent Beacon',
-      subtitle: 'Strike the three bronze bells in ascending order.',
-      spawn: { x: 155, y: 540 },
-      lens: { x: 640, y: 155 },
+      subtitle: 'Strike the five tuned bells arranged around the Beacon-Prism.',
+      spawn: { x: 135, y: 540 },
+      lens: { x: 640, y: 158 },
       platforms: [
         { x: 90, y: 590, width: 1100, height: 130, kind: 'deck' },
-        { x: 320, y: 470, width: 190, height: 22, kind: 'ledge' },
-        { x: 590, y: 410, width: 200, height: 22, kind: 'ledge' },
-        { x: 860, y: 470, width: 190, height: 22, kind: 'ledge' }
+        { x: 195, y: 495, width: 145, height: 22, kind: 'ledge' },
+        { x: 375, y: 410, width: 150, height: 22, kind: 'ledge' },
+        { x: 565, y: 340, width: 150, height: 22, kind: 'ledge' },
+        { x: 755, y: 410, width: 150, height: 22, kind: 'ledge' },
+        { x: 940, y: 495, width: 145, height: 22, kind: 'ledge' }
       ],
       bells: [
-        { id: 'bell-1', label: 'I', note: 'C4', x: 415, y: 410, radius: 26, targetOrder: 1 },
-        { id: 'bell-2', label: 'II', note: 'E4', x: 690, y: 350, radius: 26, targetOrder: 2 },
-        { id: 'bell-3', label: 'III', note: 'G4', x: 955, y: 410, radius: 26, targetOrder: 3 }
+        { id: 'bell-1', label: 'I', note: 'C4', x: 267, y: 435, radius: 28, scale: 1.14, color: '#f4c35c', targetOrder: 1 },
+        { id: 'bell-2', label: 'II', note: 'D4', x: 450, y: 350, radius: 26, scale: 1.05, color: '#63d8cb', targetOrder: 2 },
+        { id: 'bell-3', label: 'III', note: 'E4', x: 640, y: 280, radius: 25, scale: 0.98, color: '#78baf8', targetOrder: 3 },
+        { id: 'bell-4', label: 'IV', note: 'G4', x: 830, y: 350, radius: 24, scale: 0.91, color: '#b798f8', targetOrder: 4 },
+        { id: 'bell-5', label: 'V', note: 'B4', x: 1012, y: 435, radius: 23, scale: 0.85, color: '#f29cc0', targetOrder: 5 }
       ],
       puzzle: {
-        targetSequence: ['bell-1', 'bell-2', 'bell-3']
+        targetSequence: ['bell-1', 'bell-2', 'bell-3', 'bell-4', 'bell-5']
       },
       gate: {
-        x: 1090,
+        x: 1100,
         y: 454,
         width: 68,
         height: 136
@@ -246,11 +250,26 @@
     }
   };
 
+  const carillonState = {
+    selectedBellId: null,
+    hoveredBellId: null,
+    activeNote: {
+      label: '',
+      note: '',
+      frequency: 0,
+      color: PALETTE.goldWarm,
+      timer: 0
+    },
+    prismPulse: 0,
+    prismTint: PALETTE.goldWarm
+  };
+
   const uiElements = {
     hud: null,
     hudLevel: null,
     hudStatus: null,
     hudPuzzle: null,
+    hudNote: null,
     hudGate: null,
     hudTimer: null,
     hudScore: null,
@@ -279,14 +298,27 @@
 
   const audioEngine = {
     ctx: null,
+    compressor: null,
     muted: false,
 
     ensureContext: function () {
       if (this.muted) return null;
+      if (typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.hasBeenActive && !navigator.userActivation.isActive) {
+        return null;
+      }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!this.ctx) {
         this.ctx = new AudioCtx();
+        if (this.ctx.createDynamicsCompressor) {
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
+          this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+          this.compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+          this.compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
+          this.compressor.release.setValueAtTime(0.2, this.ctx.currentTime);
+          this.compressor.connect(this.ctx.destination);
+        }
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(function () {});
@@ -300,20 +332,20 @@
 
       const freq = NOTE_FREQUENCIES[noteName] || 329.63;
       const now = ctx.currentTime;
-      const dur = 1.9 * (durationScale || 1);
+      const dur = 1.95 * (durationScale || 1);
 
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.24, now + 0.014);
-      master.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-      master.connect(ctx.destination);
+      master.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+      master.gain.exponentialRampToValueAtTime(0.0006, now + dur);
+      master.connect(this.compressor || ctx.destination);
 
-      // Carillon partials: fundamental, octave, and warm bronze third/fifth shimmer
+      // Tuned carillon partials: clear fundamental + gentle octave & warm bell overtones
       const partials = [
-        { ratio: 1.0, amp: 0.65, type: 'sine' },
-        { ratio: 2.0, amp: 0.25, type: 'sine' },
-        { ratio: 2.756, amp: 0.12, type: 'triangle' },
-        { ratio: 4.0, amp: 0.07, type: 'sine' }
+        { ratio: 1.0, amp: 0.68, type: 'sine' },
+        { ratio: 2.0, amp: 0.22, type: 'sine' },
+        { ratio: 2.4, amp: 0.09, type: 'sine' },
+        { ratio: 3.0, amp: 0.05, type: 'triangle' }
       ];
 
       for (let i = 0; i < partials.length; i++) {
@@ -323,7 +355,7 @@
         osc.type = p.type;
         osc.frequency.setValueAtTime(freq * p.ratio, now);
         gain.gain.setValueAtTime(p.amp, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur / (1 + i * 0.45));
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur / (1 + i * 0.55));
         osc.connect(gain);
         gain.connect(master);
         osc.start(now);
@@ -468,21 +500,41 @@
     playerStatus.atGate = false;
 
     // Reset bells
-    bellStates = currentLevel.bells.map(function (b) {
+    const defaultColors = ['#f4c35c', '#63d8cb', '#78baf8', '#b798f8', '#f29cc0'];
+    bellStates = currentLevel.bells.map(function (b, idx) {
       return {
         id: b.id,
         label: b.label,
         note: b.note,
+        frequency: NOTE_FREQUENCIES[b.note] || 329.63,
         x: b.x,
         y: b.y,
         radius: b.radius,
+        scale: b.scale || Math.max(0.84, 1.12 - idx * 0.06),
+        color: b.color || defaultColors[idx % defaultColors.length],
+        hotkey: String(idx + 1),
         targetOrder: b.targetOrder,
         activated: false,
         swingAngle: 0,
         swingVel: 0,
-        pulse: 0
+        vibration: 0,
+        pulse: 0,
+        beamFlash: 0,
+        noteFlash: 0
       };
     });
+
+    carillonState.selectedBellId = bellStates.length > 0 ? bellStates[0].id : null;
+    carillonState.hoveredBellId = null;
+    carillonState.activeNote = {
+      label: '',
+      note: '',
+      frequency: 0,
+      color: PALETTE.goldWarm,
+      timer: 0
+    };
+    carillonState.prismPulse = 0;
+    carillonState.prismTint = PALETTE.goldWarm;
 
     // Reset puzzle
     puzzleProgress.targetSequence = currentLevel.puzzle.targetSequence.slice();
@@ -646,56 +698,75 @@
     });
   }
 
-  function activateBell(bell) {
-    if (!bell || bell.activated || puzzleProgress.isSolved) return;
+  function cycleSelectedBell(direction) {
+    if (bellStates.length === 0) return;
+    let idx = bellStates.findIndex(function (b) {
+      return b.id === carillonState.selectedBellId;
+    });
+    if (idx === -1) idx = 0;
+    idx = (idx + direction + bellStates.length) % bellStates.length;
+    carillonState.selectedBellId = bellStates[idx].id;
+    updateHud();
+  }
 
-    const expectedBellId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
-    bell.swingVel = (playerStatus.x < bell.x ? 1 : -1) * 7.5;
+  function strikeBell(bell) {
+    if (!bell) return;
+
+    carillonState.selectedBellId = bell.id;
+
+    // Physical swing + rapid vibration shimmer
+    const pushDir = playerStatus.x + playerStatus.width * 0.5 < bell.x ? 1 : -1;
+    bell.swingVel = pushDir * 7.8;
+    bell.vibration = 1;
     bell.pulse = 1;
+    bell.beamFlash = 1;
+    bell.noteFlash = 1;
 
-    if (bell.id === expectedBellId) {
-      bell.activated = true;
-      score.bellsActivated += 1;
-      score.combo += 1;
-      const points = 100 * score.combo;
-      score.total += points;
+    // Beacon-Prism internal glow response
+    carillonState.prismPulse = 1;
+    carillonState.prismTint = bell.color;
+    carillonState.activeNote = {
+      label: bell.label,
+      note: bell.note,
+      frequency: bell.frequency,
+      color: bell.color,
+      timer: 2.2
+    };
 
-      puzzleProgress.sequenceEntered.push(bell.id);
-      puzzleProgress.currentStep = puzzleProgress.sequenceEntered.length;
+    // Play pleasant tuned bell tone
+    audioEngine.playBellNote(bell.note, 1);
+    spawnWave(bell.x, bell.y, bell.color);
+    spawnSparkles(bell.x, bell.y, bell.color, 16);
 
-      audioEngine.playBellNote(bell.note, 1);
-      spawnWave(bell.x, bell.y, PALETTE.goldWarm);
-      spawnSparkles(bell.x, bell.y, PALETTE.goldBright, 16);
-      addToast('+' + points + ' · ' + bell.note, bell.x, bell.y - 42, PALETTE.goldBright);
+    const freqText = Math.round(bell.frequency) + ' Hz';
+    let toastText = '♪ ' + bell.label + ' · ' + bell.note + ' (' + freqText + ')';
 
-      if (puzzleProgress.currentStep >= puzzleProgress.totalSteps) {
-        puzzleProgress.isSolved = true;
-        gateStatus.isOpen = true;
-        score.total += 250;
-        audioEngine.playGateChord();
-        spawnSparkles(gateStatus.x + gateStatus.width * 0.5, gateStatus.y + gateStatus.height * 0.5, PALETTE.goldBright, 26);
-        addToast('Lantern Gate Unsealed! +250', gateStatus.x + gateStatus.width * 0.5, gateStatus.y - 24, PALETTE.goldWarm);
+    // Preserve existing Phase 1 sequential progression without harsh error buzzers
+    if (!bell.activated && !puzzleProgress.isSolved) {
+      const expectedBellId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
+      if (bell.id === expectedBellId) {
+        bell.activated = true;
+        score.bellsActivated += 1;
+        score.combo += 1;
+        const points = 100 * score.combo;
+        score.total += points;
+
+        puzzleProgress.sequenceEntered.push(bell.id);
+        puzzleProgress.currentStep = puzzleProgress.sequenceEntered.length;
+        toastText = '+' + points + ' · ' + bell.note + ' (' + freqText + ')';
+
+        if (puzzleProgress.currentStep >= puzzleProgress.totalSteps) {
+          puzzleProgress.isSolved = true;
+          gateStatus.isOpen = true;
+          score.total += 250;
+          audioEngine.playGateChord();
+          spawnSparkles(gateStatus.x + gateStatus.width * 0.5, gateStatus.y + gateStatus.height * 0.5, PALETTE.goldBright, 26);
+          addToast('Lantern Gate Unsealed! +250', gateStatus.x + gateStatus.width * 0.5, gateStatus.y - 24, PALETTE.goldWarm);
+        }
       }
-    } else {
-      // Out-of-order strike: reset sequence and combo cleanly
-      audioEngine.playErrorTone();
-      spawnWave(bell.x, bell.y, PALETTE.dangerRed);
-      puzzleProgress.errorFlashTimer = 0.55;
-      score.combo = 0;
-
-      const expectedBell = bellStates.find(function (b) {
-        return b.id === expectedBellId;
-      });
-      const hintLabel = expectedBell ? expectedBell.label : '?';
-      addToast('Out of order — strike ' + hintLabel + ' next', bell.x, bell.y - 44, PALETTE.dangerRed);
-
-      for (let i = 0; i < bellStates.length; i++) {
-        bellStates[i].activated = false;
-      }
-      puzzleProgress.sequenceEntered = [];
-      puzzleProgress.currentStep = 0;
     }
 
+    addToast(toastText, bell.x, bell.y - 44, bell.color);
     updateHud();
   }
 
@@ -707,42 +778,43 @@
       return;
     }
 
-    if (playerStatus.nearbyBellId) {
+    const targetId = playerStatus.nearbyBellId || carillonState.selectedBellId;
+    if (targetId) {
       const bell = bellStates.find(function (b) {
-        return b.id === playerStatus.nearbyBellId;
+        return b.id === targetId;
       });
       if (bell) {
-        activateBell(bell);
+        strikeBell(bell);
       }
     }
+  }
+
+  function findBellAtWorldPoint(worldX, worldY) {
+    for (let i = 0; i < bellStates.length; i++) {
+      const bell = bellStates[i];
+      if (distance(worldX, worldY, bell.x, bell.y) <= bell.radius + 18) {
+        return bell;
+      }
+    }
+    return null;
   }
 
   function handleCanvasClick(worldX, worldY) {
     if (gameStatus.mode !== 'playing') return;
 
-    // Check if user clicked on the open gate while standing at it
+    // Direct click on any tuned bell selects and strikes it
+    const clickedBell = findBellAtWorldPoint(worldX, worldY);
+    if (clickedBell) {
+      strikeBell(clickedBell);
+      return;
+    }
+
+    // Check if user clicked on the open gate
     if (gateStatus.isOpen && pointInRect(worldX, worldY, gateStatus)) {
       if (playerStatus.atGate) {
         completeCurrentLevel();
       } else {
         addToast('Move to the Lantern Gate to enter', gateStatus.x + gateStatus.width * 0.5, gateStatus.y - 22, PALETTE.goldBright);
-      }
-      return;
-    }
-
-    // Check if user clicked on a bell
-    for (let i = 0; i < bellStates.length; i++) {
-      const bell = bellStates[i];
-      if (distance(worldX, worldY, bell.x, bell.y) <= bell.radius + 16) {
-        if (bell.activated) return;
-        const playerCenterX = playerStatus.x + playerStatus.width * 0.5;
-        const playerCenterY = playerStatus.y + playerStatus.height * 0.5;
-        if (distance(playerCenterX, playerCenterY, bell.x, bell.y) <= bell.radius + 64) {
-          activateBell(bell);
-        } else {
-          addToast('Move closer to strike Bell ' + bell.label, bell.x, bell.y - 40, PALETTE.silverBright);
-        }
-        return;
       }
     }
   }
@@ -784,15 +856,31 @@
       gateStatus.openProgress = Math.min(1, gateStatus.openProgress + dt * 1.45);
     }
 
-    // Bell swing & pulse decay
+    // Bell swing, vibration, pulse, and prism resonance decay
     for (let i = 0; i < bellStates.length; i++) {
       const b = bellStates[i];
       const springForce = -28 * b.swingAngle - 4.2 * b.swingVel;
       b.swingVel += springForce * dt;
       b.swingAngle += b.swingVel * dt;
+      if (b.vibration > 0) {
+        b.vibration = Math.max(0, b.vibration - dt * 2.1);
+      }
       if (b.pulse > 0) {
         b.pulse = Math.max(0, b.pulse - dt * 1.4);
       }
+      if (b.beamFlash > 0) {
+        b.beamFlash = Math.max(0, b.beamFlash - dt * 1.15);
+      }
+      if (b.noteFlash > 0) {
+        b.noteFlash = Math.max(0, b.noteFlash - dt * 1.3);
+      }
+    }
+
+    if (carillonState.prismPulse > 0) {
+      carillonState.prismPulse = Math.max(0, carillonState.prismPulse - dt * 1.25);
+    }
+    if (carillonState.activeNote.timer > 0) {
+      carillonState.activeNote.timer = Math.max(0, carillonState.activeNote.timer - dt);
     }
 
     // Horizontal movement
@@ -894,7 +982,6 @@
 
     for (let i = 0; i < bellStates.length; i++) {
       const bell = bellStates[i];
-      if (bell.activated) continue;
       const d = distance(playerCenterX, playerCenterY, bell.x, bell.y);
       if (d <= bell.radius + 54 && d < closestDistance) {
         closestDistance = d;
@@ -902,6 +989,9 @@
       }
     }
     playerStatus.nearbyBellId = closestBellId;
+    if (closestBellId) {
+      carillonState.selectedBellId = closestBellId;
+    }
 
     // Gate overlap check
     playerStatus.atGate = rectIntersectsRect(playerStatus, gateStatus);
@@ -1001,6 +1091,16 @@
 
   function distance(x1, y1, x2, y2) {
     return Math.hypot(x2 - x1, y2 - y1);
+  }
+
+  function hexToRgba(hex, alpha) {
+    if (!hex || hex.charAt(0) !== '#' || hex.length !== 7) {
+      return 'rgba(244, 195, 92, ' + alpha.toFixed(2) + ')';
+    }
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha.toFixed(2) + ')';
   }
 
   function drawRoundedRect(ctx, x, y, width, height, radius) {
@@ -1492,44 +1592,124 @@
     ctx.restore();
 
     // Lantern glass housing & cupola dome
-    ctx.fillStyle = 'rgba(13, 31, 51, 0.65)';
-    ctx.strokeStyle = 'rgba(159, 190, 214, 0.42)';
+    ctx.fillStyle = 'rgba(13, 31, 51, 0.58)';
+    ctx.strokeStyle = 'rgba(244, 195, 92, 0.48)';
     ctx.lineWidth = 1.6;
-    ctx.fillRect(lens.x - 30, lens.y - 24, 60, 46);
-    ctx.strokeRect(lens.x - 30, lens.y - 24, 60, 46);
+    ctx.fillRect(lens.x - 34, lens.y - 28, 68, 52);
+    ctx.strokeRect(lens.x - 34, lens.y - 28, 68, 52);
 
     // Copper/stone cupola roof & finial spire
     ctx.fillStyle = '#14304a';
     ctx.beginPath();
-    ctx.arc(lens.x, lens.y - 24, 32, Math.PI, 0);
+    ctx.arc(lens.x, lens.y - 28, 36, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(159, 190, 214, 0.38)';
+    ctx.strokeStyle = 'rgba(244, 195, 92, 0.45)';
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(lens.x, lens.y - 56);
-    ctx.lineTo(lens.x, lens.y - 72);
+    ctx.moveTo(lens.x, lens.y - 64);
+    ctx.lineTo(lens.x, lens.y - 82);
     ctx.stroke();
 
-    // Fresnel lens core & prism rings
-    const glowRadius = 46 + solvedRatio * 56;
-    const lensGlow = ctx.createRadialGradient(lens.x, lens.y, 4, lens.x, lens.y, glowRadius);
-    lensGlow.addColorStop(0, 'rgba(255, 236, 178, ' + (0.45 + solvedRatio * 0.5).toFixed(2) + ')');
-    lensGlow.addColorStop(0.48, 'rgba(244, 195, 92, ' + (0.14 + solvedRatio * 0.28).toFixed(2) + ')');
-    lensGlow.addColorStop(1, 'rgba(244, 195, 92, 0)');
-    ctx.fillStyle = lensGlow;
+    // Central Beacon-Prism Carillon core integrated into the lighthouse lantern
+    renderBeaconPrism(ctx, lens, solvedRatio);
+  }
+
+  function renderBeaconPrism(ctx, lens, solvedRatio) {
+    const hoverY = Math.sin(runtime.ambientTime * 1.55) * 2.5;
+    const cx = lens.x;
+    const cy = lens.y - 2 + hoverY;
+    const pulse = carillonState.prismPulse;
+    const activeTint = carillonState.prismTint || PALETTE.goldWarm;
+
+    // Breathing & reactive internal glow
+    const glowRadius = 54 + solvedRatio * 48 + pulse * 36;
+    const innerGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowRadius);
+    innerGlow.addColorStop(0, hexToRgba(activeTint, 0.48 + pulse * 0.36 + solvedRatio * 0.14));
+    innerGlow.addColorStop(0.42, 'rgba(135, 224, 248, ' + (0.2 + pulse * 0.24).toFixed(2) + ')');
+    innerGlow.addColorStop(1, 'rgba(244, 195, 92, 0)');
+    ctx.fillStyle = innerGlow;
     ctx.beginPath();
-    ctx.arc(lens.x, lens.y, glowRadius, 0, Math.PI * 2);
+    ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = solvedRatio > 0 ? PALETTE.goldWarm : 'rgba(255, 232, 165, 0.55)';
-    ctx.lineWidth = 1.8;
-    for (let r = 10; r <= 26; r += 8) {
-      ctx.beginPath();
-      ctx.arc(lens.x, lens.y, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    // Golden astrolabe gimbal rings rotating around the prism
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(244, 195, 92, ' + (0.55 + pulse * 0.35).toFixed(2) + ')';
+    ctx.lineWidth = 1.6;
+
+    ctx.save();
+    ctx.rotate(runtime.ambientTime * 0.45);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 32, 13, 0.3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.rotate(-runtime.ambientTime * 0.35);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 27, 11, -0.45, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Golden top & bottom filigree cradles
+    ctx.fillStyle = PALETTE.goldWarm;
+    ctx.beginPath();
+    ctx.moveTo(-8, -24);
+    ctx.lineTo(8, -24);
+    ctx.lineTo(0, -32);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-10, 24);
+    ctx.lineTo(10, 24);
+    ctx.lineTo(0, 31);
+    ctx.closePath();
+    ctx.fill();
+
+    // Translucent multi-faceted crystal prism body
+    const facetGrad = ctx.createLinearGradient(-18, -24, 18, 24);
+    facetGrad.addColorStop(0, 'rgba(220, 248, 255, ' + (0.68 + pulse * 0.2).toFixed(2) + ')');
+    facetGrad.addColorStop(0.5, hexToRgba(activeTint, 0.42 + pulse * 0.32));
+    facetGrad.addColorStop(1, 'rgba(95, 195, 224, 0.36)');
+
+    ctx.fillStyle = facetGrad;
+    ctx.strokeStyle = 'rgba(235, 250, 255, 0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -25);
+    ctx.lineTo(17, -6);
+    ctx.lineTo(12, 18);
+    ctx.lineTo(0, 26);
+    ctx.lineTo(-12, 18);
+    ctx.lineTo(-17, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Internal crystal facet lines & specular highlight
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -25);
+    ctx.lineTo(0, 26);
+    ctx.moveTo(-17, -6);
+    ctx.lineTo(17, -6);
+    ctx.moveTo(-12, 18);
+    ctx.lineTo(0, -6);
+    ctx.lineTo(12, 18);
+    ctx.stroke();
+
+    // Radiant internal heart gem
+    ctx.fillStyle = PALETTE.goldBright;
+    ctx.beginPath();
+    ctx.arc(0, -1, 3.8 + pulse * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   function renderResonanceBeams(ctx) {
@@ -1537,13 +1717,14 @@
 
     for (let i = 0; i < bellStates.length; i++) {
       const b = bellStates[i];
-      if (!b.activated) continue;
+      if (!b.activated && b.beamFlash <= 0.02) continue;
 
+      const beamAlpha = Math.max(b.activated ? 0.38 : 0, b.beamFlash * 0.85);
       ctx.save();
-      ctx.strokeStyle = 'rgba(244, 195, 92, 0.42)';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = hexToRgba(b.color, beamAlpha);
+      ctx.lineWidth = 1.8 + b.beamFlash * 2.4;
       ctx.setLineDash([7, 6]);
-      ctx.lineDashOffset = -runtime.ambientTime * 28;
+      ctx.lineDashOffset = -runtime.ambientTime * 34;
       ctx.beginPath();
       ctx.moveTo(b.x, b.y - b.radius * 0.5);
       ctx.lineTo(lens.x, lens.y);
@@ -1650,49 +1831,81 @@
   }
 
   function renderBells(ctx) {
-    const nextExpectedId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
-
     for (let i = 0; i < bellStates.length; i++) {
       const b = bellStates[i];
       const isNearby = playerStatus.nearbyBellId === b.id;
-      const isNext = b.id === nextExpectedId && !puzzleProgress.isSolved;
+      const isHovered = carillonState.hoveredBellId === b.id;
+      const isSelected = carillonState.selectedBellId === b.id;
+      const scale = b.scale || 1;
 
-      // Halo glow for active or next-in-sequence bell
-      if (b.activated || isNearby || isNext) {
-        const haloRadius = b.radius + 18 + (b.pulse * 12);
-        const halo = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, haloRadius);
-        const alpha = b.activated ? 0.42 : (isNearby ? 0.34 : 0.16);
-        halo.addColorStop(0, 'rgba(244, 195, 92, ' + alpha.toFixed(2) + ')');
-        halo.addColorStop(1, 'rgba(244, 195, 92, 0)');
-        ctx.fillStyle = halo;
+      // Halo glow for selected, hovered, active, or struck bells
+      const haloStrength = b.pulse > 0.05
+        ? 0.52 * b.pulse
+        : (isHovered ? 0.36 : (isSelected ? 0.28 : (b.activated ? 0.28 : 0.1)));
+      const haloRadius = (b.radius + 18 + b.pulse * 14) * scale;
+      const halo = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, haloRadius);
+      halo.addColorStop(0, hexToRgba(b.color, haloStrength));
+      halo.addColorStop(1, hexToRgba(b.color, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, haloRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clear selection / hover reticle ring
+      if (isSelected || isHovered || isNearby) {
+        ctx.save();
+        ctx.translate(b.x, b.y + 2);
+        ctx.rotate(runtime.ambientTime * 0.6);
+        ctx.strokeStyle = isHovered || isNearby ? PALETTE.goldBright : hexToRgba(b.color, 0.85);
+        ctx.lineWidth = isHovered ? 2 : 1.5;
+        ctx.setLineDash([6, 5]);
         ctx.beginPath();
-        ctx.arc(b.x, b.y, haloRadius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(0, 0, (b.radius + 11) * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      // Support frame / yoke down to the ledge below
-      ctx.strokeStyle = 'rgba(159, 178, 199, 0.45)';
+      // Bronze/silver arched support yoke down to the ledge below
+      const yokeSpan = 18 * scale;
+      const yokeTop = b.y - b.radius * scale - 10;
+      ctx.strokeStyle = isSelected || isHovered ? 'rgba(244, 195, 92, 0.72)' : 'rgba(159, 178, 199, 0.45)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(b.x - 18, b.y + 34);
-      ctx.lineTo(b.x - 14, b.y - b.radius - 10);
-      ctx.lineTo(b.x + 14, b.y - b.radius - 10);
-      ctx.lineTo(b.x + 18, b.y + 34);
+      ctx.moveTo(b.x - yokeSpan, b.y + 34);
+      ctx.lineTo(b.x - yokeSpan * 0.78, yokeTop);
+      ctx.lineTo(b.x + yokeSpan * 0.78, yokeTop);
+      ctx.lineTo(b.x + yokeSpan, b.y + 34);
       ctx.stroke();
 
-      // Bell silhouette swinging from top pivot
+      // Harmonic crystal crown on the yoke crossbar
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(b.x, yokeTop, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bell silhouette with pendulum swing + high-frequency metallic vibration
+      const vibOffsetX = b.vibration > 0.01 ? Math.sin(runtime.ambientTime * 78 + i) * b.vibration * 2.6 : 0;
+      const vibAngle = b.vibration > 0.01 ? Math.cos(runtime.ambientTime * 68) * b.vibration * 0.05 : 0;
+
       ctx.save();
-      ctx.translate(b.x, b.y - b.radius * 0.75);
-      ctx.rotate(b.swingAngle);
+      ctx.translate(b.x + vibOffsetX, b.y - b.radius * 0.75 * scale);
+      ctx.rotate(b.swingAngle + vibAngle);
+      ctx.scale(scale, scale);
 
-      const bellFill = b.activated
-        ? PALETTE.goldWarm
-        : (puzzleProgress.errorFlashTimer > 0 ? PALETTE.dangerRed : '#506b88');
-      const bellStroke = b.activated || isNearby ? PALETTE.goldBright : PALETTE.silverBright;
+      const bellGrad = ctx.createLinearGradient(-16, 0, 16, 34);
+      if (b.activated || b.pulse > 0.2) {
+        bellGrad.addColorStop(0, PALETTE.goldBright);
+        bellGrad.addColorStop(0.55, b.color);
+        bellGrad.addColorStop(1, '#8c6423');
+      } else {
+        bellGrad.addColorStop(0, '#6a86a3');
+        bellGrad.addColorStop(0.55, '#3b546e');
+        bellGrad.addColorStop(1, '#21354a');
+      }
 
-      ctx.fillStyle = bellFill;
-      ctx.strokeStyle = bellStroke;
-      ctx.lineWidth = 2;
+      ctx.fillStyle = bellGrad;
+      ctx.strokeStyle = isSelected || isHovered || b.activated ? PALETTE.goldBright : PALETTE.silverBright;
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
       ctx.moveTo(-12, 4);
       ctx.quadraticCurveTo(-15, 22, -21, 34);
@@ -1703,18 +1916,33 @@
       ctx.fill();
       ctx.stroke();
 
-      // Clapper
-      ctx.fillStyle = b.activated ? PALETTE.goldBright : PALETTE.silverBright;
+      // Tuned resonance band around bell lip
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(0, 36, 4.5, 0, Math.PI * 2);
+      ctx.moveTo(-17, 29);
+      ctx.lineTo(17, 29);
+      ctx.stroke();
+
+      // Clapper
+      ctx.fillStyle = b.activated || b.pulse > 0.2 ? PALETTE.goldBright : PALETTE.silverBright;
+      ctx.beginPath();
+      ctx.arc(0, 36, 4.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Roman numeral + note label above bell
+      // Hotkey, Roman numeral & musical note badge above bell
+      const labelY = yokeTop - 10;
       ctx.textAlign = 'center';
       ctx.font = '700 13px Georgia, serif';
-      ctx.fillStyle = b.activated ? PALETTE.goldBright : PALETTE.silverBright;
-      ctx.fillText(b.label + ' · ' + b.note, b.x, b.y - b.radius - 18);
+      ctx.fillStyle = isSelected || isHovered || b.activated ? PALETTE.goldBright : PALETTE.silverBright;
+      ctx.fillText('[' + b.hotkey + '] ' + b.label + ' · ' + b.note, b.x, labelY);
+
+      if (isHovered || isSelected || b.noteFlash > 0.05) {
+        ctx.font = '600 11px Segoe UI, sans-serif';
+        ctx.fillStyle = hexToRgba(b.color, 0.95);
+        ctx.fillText(Math.round(b.frequency) + ' Hz', b.x, b.y + 52);
+      }
     }
   }
 
@@ -1815,6 +2043,34 @@
   function renderPromptBadge(ctx) {
     if (gameStatus.mode !== 'playing') return;
 
+    // Active / selected note banner at top-center of stage
+    const selectedBell = bellStates.find(function (b) {
+      return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
+    });
+    const showActive = carillonState.activeNote.timer > 0 && carillonState.activeNote.note;
+    const bannerText = showActive
+      ? '♪ Resonating: ' + carillonState.activeNote.label + ' · ' + carillonState.activeNote.note + ' (' + Math.round(carillonState.activeNote.frequency) + ' Hz)'
+      : (selectedBell ? 'Selected Bell: [' + selectedBell.hotkey + '] ' + selectedBell.label + ' · ' + selectedBell.note + ' (' + Math.round(selectedBell.frequency) + ' Hz)' : '');
+
+    if (bannerText) {
+      ctx.font = '600 12px Segoe UI, sans-serif';
+      const bw = ctx.measureText(bannerText).width + 26;
+      const bh = 26;
+      const bxBanner = WORLD_WIDTH * 0.5 - bw * 0.5;
+      const byBanner = 16;
+      drawRoundedRect(ctx, bxBanner, byBanner, bw, bh, 8);
+      ctx.fillStyle = 'rgba(7, 17, 33, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = showActive
+        ? hexToRgba(carillonState.activeNote.color, 0.85)
+        : 'rgba(159, 178, 199, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = showActive ? carillonState.activeNote.color : PALETTE.silverBright;
+      ctx.textAlign = 'center';
+      ctx.fillText(bannerText, WORLD_WIDTH * 0.5, byBanner + 17);
+    }
+
     let label = null;
     let bx = playerStatus.x + playerStatus.width * 0.5;
     let by = playerStatus.y - 18;
@@ -1828,9 +2084,9 @@
         return b.id === playerStatus.nearbyBellId;
       });
       if (bell) {
-        label = 'Press E or Click · Strike ' + bell.label + ' (' + bell.note + ')';
+        label = 'Press E, [' + bell.hotkey + '], or Click · Strike ' + bell.label + ' (' + bell.note + ')';
         bx = bell.x;
-        by = bell.y - bell.radius - 38;
+        by = bell.y - bell.radius - 42;
       }
     }
 
@@ -1842,7 +2098,7 @@
     const boxW = textW + padX * 2;
     const boxH = 26;
     const rx = Math.max(12, Math.min(WORLD_WIDTH - boxW - 12, bx - boxW * 0.5));
-    const ry = Math.max(12, by - boxH);
+    const ry = Math.max(48, by - boxH);
 
     drawRoundedRect(ctx, rx, ry, boxW, boxH, 7);
     ctx.fillStyle = 'rgba(7, 17, 33, 0.88)';
@@ -1904,6 +2160,22 @@
     uiElements.hudPuzzle.textContent = puzzleProgress.isSolved
       ? puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + ' · Aligned'
       : puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + (nextBell ? ' · Next ' + nextBell.label : '');
+
+    if (uiElements.hudNote) {
+      const displayBell = bellStates.find(function (b) {
+        return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
+      });
+      if (carillonState.activeNote.timer > 0 && carillonState.activeNote.note) {
+        uiElements.hudNote.textContent = carillonState.activeNote.note + ' · ' + Math.round(carillonState.activeNote.frequency) + ' Hz';
+        uiElements.hudNote.classList.add('is-gold');
+      } else if (displayBell) {
+        uiElements.hudNote.textContent = displayBell.label + ' · ' + displayBell.note;
+        uiElements.hudNote.classList.remove('is-gold');
+      } else {
+        uiElements.hudNote.textContent = '—';
+        uiElements.hudNote.classList.remove('is-gold');
+      }
+    }
 
     uiElements.hudGate.textContent = gateStatus.isOpen ? 'Unsealed' : 'Sealed';
     uiElements.hudGate.classList.toggle('is-gold', gateStatus.isOpen);
@@ -1973,6 +2245,18 @@
           inputState.interactPressed = true;
           e.preventDefault();
         }
+      } else if (code === 'Tab') {
+        if (gameStatus.mode === 'playing') {
+          cycleSelectedBell(e.shiftKey ? -1 : 1);
+          e.preventDefault();
+        }
+      } else if (/^(Digit|Numpad)[1-9]$/.test(code)) {
+        if (gameStatus.mode === 'playing') {
+          const bellIndex = parseInt(code.slice(-1), 10) - 1;
+          if (bellIndex >= 0 && bellIndex < bellStates.length) {
+            strikeBell(bellStates[bellIndex]);
+          }
+        }
       } else if (code === 'KeyP' || code === 'Escape') {
         if (gameStatus.mode === 'playing' || gameStatus.mode === 'paused') {
           togglePause();
@@ -2001,7 +2285,32 @@
       inputState.down = false;
     });
 
+    runtime.canvas.addEventListener('pointermove', function (e) {
+      if (gameStatus.mode !== 'playing') {
+        carillonState.hoveredBellId = null;
+        runtime.canvas.style.cursor = 'default';
+        return;
+      }
+      const pos = screenToWorld(e.clientX, e.clientY);
+      inputState.pointer.x = pos.x;
+      inputState.pointer.y = pos.y;
+      const hoveredBell = findBellAtWorldPoint(pos.x, pos.y);
+      const nextHoveredId = hoveredBell ? hoveredBell.id : null;
+      if (carillonState.hoveredBellId !== nextHoveredId) {
+        carillonState.hoveredBellId = nextHoveredId;
+        updateHud();
+      }
+      const overOpenGate = gateStatus.isOpen && pointInRect(pos.x, pos.y, gateStatus);
+      runtime.canvas.style.cursor = (hoveredBell || overOpenGate) ? 'pointer' : 'default';
+    });
+
+    runtime.canvas.addEventListener('pointerleave', function () {
+      carillonState.hoveredBellId = null;
+      runtime.canvas.style.cursor = 'default';
+    });
+
     runtime.canvas.addEventListener('pointerdown', function (e) {
+      audioEngine.ensureContext();
       const pos = screenToWorld(e.clientX, e.clientY);
       inputState.pointer.x = pos.x;
       inputState.pointer.y = pos.y;
@@ -2056,6 +2365,7 @@
     uiElements.hudLevel = document.getElementById('hud-level');
     uiElements.hudStatus = document.getElementById('hud-status');
     uiElements.hudPuzzle = document.getElementById('hud-puzzle');
+    uiElements.hudNote = document.getElementById('hud-note');
     uiElements.hudGate = document.getElementById('hud-gate');
     uiElements.hudTimer = document.getElementById('hud-timer');
     uiElements.hudScore = document.getElementById('hud-score');
@@ -2139,6 +2449,7 @@
         gameStatus: gameStatus,
         playerStatus: playerStatus,
         bellStates: bellStates,
+        carillonState: carillonState,
         puzzleProgress: puzzleProgress,
         gateStatus: gateStatus,
         timer: timer,
