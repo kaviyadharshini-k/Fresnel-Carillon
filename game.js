@@ -33,14 +33,21 @@
   };
 
   const PALETTE = {
-    skyTop: '#040913',
-    skyMid: '#091930',
-    skyBottom: '#112a4a',
-    seaTop: '#071526',
-    seaBottom: '#030811',
+    skyTop: '#030812',
+    skyMid: '#091b31',
+    skyBottom: '#13354f',
+    skyHorizon: '#1a4963',
+    seaTop: '#061829',
+    seaMid: '#04111f',
+    seaBottom: '#020710',
+    mountainFar: '#0b1e33',
+    mountainNear: '#102942',
+    rockDark: '#09131f',
+    rockMid: '#122234',
+    rockHighlight: '#2f4e6b',
     stoneDark: '#0d1b2c',
     stoneBody: '#162940',
-    stoneTrim: '#4f6d8c',
+    stoneTrim: '#577899',
     ledgeBody: '#1b3552',
     goldWarm: '#f4c35c',
     goldBright: '#ffe8a5',
@@ -54,7 +61,7 @@
   const LEVELS = [
     {
       id: 1,
-      name: 'I · Dawn Deck',
+      name: 'I · The Silent Beacon',
       subtitle: 'Strike the three bronze bells in ascending order.',
       spawn: { x: 155, y: 540 },
       lens: { x: 640, y: 155 },
@@ -159,6 +166,8 @@
     lastFrameTime: 0,
     ambientTime: 0,
     stars: [],
+    clouds: [],
+    ambientMotes: [],
     particles: [],
     waves: [],
     toasts: [],
@@ -365,12 +374,43 @@
     for (let i = 0; i < count; i++) {
       stars.push({
         x: ((i * 193) % (WORLD_WIDTH - 40)) + 20,
-        y: 26 + ((i * 89) % 270),
-        size: i % 3 === 0 ? 2 : 1.2,
+        y: 22 + ((i * 89) % 260),
+        size: i % 4 === 0 ? 1.9 : 1.15,
         phase: i * 0.7
       });
     }
     return stars;
+  }
+
+  function createClouds(count) {
+    const clouds = [];
+    for (let i = 0; i < count; i++) {
+      clouds.push({
+        x: (i * 230) % (WORLD_WIDTH + 280) - 140,
+        y: 68 + ((i * 57) % 185),
+        width: 170 + (i % 3) * 65,
+        height: 30 + (i % 2) * 14,
+        speed: 6.5 + (i % 4) * 2.4,
+        alpha: 0.18 + (i % 3) * 0.07
+      });
+    }
+    return clouds;
+  }
+
+  function createAmbientMotes(count) {
+    const motes = [];
+    for (let i = 0; i < count; i++) {
+      motes.push({
+        x: ((i * 137) % (WORLD_WIDTH - 40)) + 20,
+        y: 120 + ((i * 97) % 480),
+        radius: 1.2 + (i % 3) * 0.7,
+        speedY: -7 - (i % 4) * 3.5,
+        swayAmp: 10 + (i % 3) * 6,
+        phase: i * 0.9,
+        warm: i % 3 === 0
+      });
+    }
+    return motes;
   }
 
   function resizeCanvas() {
@@ -888,6 +928,22 @@
   }
 
   function updateEffects(dt) {
+    for (let i = 0; i < runtime.clouds.length; i++) {
+      const c = runtime.clouds[i];
+      c.x += c.speed * dt;
+      if (c.x - c.width * 0.6 > WORLD_WIDTH + 80) {
+        c.x = -c.width * 0.6 - 80;
+      }
+    }
+
+    for (let i = 0; i < runtime.ambientMotes.length; i++) {
+      const m = runtime.ambientMotes[i];
+      m.y += m.speedY * dt;
+      if (m.y < 70) {
+        m.y = 585;
+      }
+    }
+
     for (let i = runtime.particles.length - 1; i >= 0; i--) {
       const p = runtime.particles[i];
       p.life += dt;
@@ -987,6 +1043,8 @@
 
     renderBackdrop(ctx);
     renderFresnelTower(ctx);
+    renderCoastalRocks(ctx);
+    renderAmbientMotes(ctx);
     renderResonanceBeams(ctx);
     renderPlatforms(ctx);
     renderGate(ctx);
@@ -1000,52 +1058,274 @@
   }
 
   function renderBackdrop(ctx) {
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+    // Evening coastal sky gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 525);
     skyGrad.addColorStop(0, PALETTE.skyTop);
-    skyGrad.addColorStop(0.58, PALETTE.skyMid);
-    skyGrad.addColorStop(1, PALETTE.skyBottom);
+    skyGrad.addColorStop(0.5, PALETTE.skyMid);
+    skyGrad.addColorStop(0.84, PALETTE.skyBottom);
+    skyGrad.addColorStop(1, PALETTE.skyHorizon);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-    // Stars
+    // Subtle stars (fading near the misty horizon)
     for (let i = 0; i < runtime.stars.length; i++) {
       const s = runtime.stars[i];
-      const twinkle = 0.42 + 0.58 * Math.sin(runtime.ambientTime * 1.7 + s.phase);
-      ctx.fillStyle = 'rgba(233, 241, 250, ' + (twinkle * 0.85).toFixed(2) + ')';
+      const horizonFade = Math.max(0.15, 1 - s.y / 320);
+      const twinkle = 0.38 + 0.62 * Math.sin(runtime.ambientTime * 1.5 + s.phase);
+      ctx.fillStyle = 'rgba(233, 241, 250, ' + (twinkle * horizonFade * 0.8).toFixed(2) + ')';
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Crescent / Moon halo
-    ctx.fillStyle = 'rgba(233, 241, 250, 0.08)';
+    // Moon & soft atmospheric halo
+    const moonX = 1045;
+    const moonY = 112;
+    const outerMoonGlow = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 150);
+    outerMoonGlow.addColorStop(0, 'rgba(233, 241, 250, 0.22)');
+    outerMoonGlow.addColorStop(0.45, 'rgba(130, 178, 204, 0.08)');
+    outerMoonGlow.addColorStop(1, 'rgba(19, 53, 79, 0)');
+    ctx.fillStyle = outerMoonGlow;
     ctx.beginPath();
-    ctx.arc(1035, 118, 56, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(233, 241, 250, 0.88)';
-    ctx.beginPath();
-    ctx.arc(1035, 118, 22, 0, Math.PI * 2);
+    ctx.arc(moonX, moonY, 150, 0, Math.PI * 2);
     ctx.fill();
 
-    // Distant horizon ocean
-    const seaY = 535;
+    ctx.fillStyle = 'rgba(236, 244, 252, 0.92)';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 23, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle moonlit crescent shadow
+    ctx.fillStyle = 'rgba(13, 34, 58, 0.24)';
+    ctx.beginPath();
+    ctx.arc(moonX - 7, moonY - 4, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Drifting evening clouds
+    renderClouds(ctx);
+
+    // Distant coastal mountains & island silhouettes
+    renderDistantCoast(ctx);
+
+    // Dark animated ocean with moonlight shimmer
+    renderOcean(ctx, moonX);
+  }
+
+  function renderClouds(ctx) {
+    for (let i = 0; i < runtime.clouds.length; i++) {
+      const c = runtime.clouds[i];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+
+      const cloudGrad = ctx.createLinearGradient(0, -c.height, 0, c.height * 0.6);
+      cloudGrad.addColorStop(0, 'rgba(159, 190, 214, ' + (c.alpha * 0.95).toFixed(2) + ')');
+      cloudGrad.addColorStop(0.55, 'rgba(28, 63, 92, ' + (c.alpha * 1.15).toFixed(2) + ')');
+      cloudGrad.addColorStop(1, 'rgba(10, 26, 46, ' + (c.alpha * 0.6).toFixed(2) + ')');
+      ctx.fillStyle = cloudGrad;
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c.width * 0.48, c.height * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(-c.width * 0.26, 4, c.width * 0.3, c.height * 0.42, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.width * 0.27, 5, c.width * 0.28, c.height * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderDistantCoast(ctx) {
+    const seaY = 516;
+
+    // Far archipelago ridge
+    ctx.fillStyle = PALETTE.mountainFar;
+    ctx.beginPath();
+    ctx.moveTo(0, seaY);
+    ctx.lineTo(0, 448);
+    ctx.lineTo(135, 422);
+    ctx.lineTo(255, 452);
+    ctx.lineTo(395, 412);
+    ctx.lineTo(525, 468);
+    ctx.lineTo(745, 475);
+    ctx.lineTo(890, 426);
+    ctx.lineTo(1015, 456);
+    ctx.lineTo(1165, 410);
+    ctx.lineTo(1280, 442);
+    ctx.lineTo(1280, seaY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Closer misty islands
+    ctx.fillStyle = PALETTE.mountainNear;
+    ctx.beginPath();
+    ctx.moveTo(0, seaY);
+    ctx.lineTo(0, 474);
+    ctx.lineTo(110, 454);
+    ctx.lineTo(240, 488);
+    ctx.lineTo(355, 516);
+    ctx.lineTo(845, 516);
+    ctx.lineTo(955, 476);
+    ctx.lineTo(1110, 444);
+    ctx.lineTo(1280, 482);
+    ctx.lineTo(1280, seaY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft sea-mist band along the distant horizon
+    const mistGrad = ctx.createLinearGradient(0, seaY - 38, 0, seaY + 18);
+    mistGrad.addColorStop(0, 'rgba(26, 73, 99, 0)');
+    mistGrad.addColorStop(0.65, 'rgba(42, 98, 122, 0.22)');
+    mistGrad.addColorStop(1, 'rgba(6, 24, 41, 0)');
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, seaY - 38, WORLD_WIDTH, 56);
+  }
+
+  function renderOcean(ctx, moonX) {
+    const seaY = 516;
     const seaGrad = ctx.createLinearGradient(0, seaY, 0, WORLD_HEIGHT);
     seaGrad.addColorStop(0, PALETTE.seaTop);
+    seaGrad.addColorStop(0.45, PALETTE.seaMid);
     seaGrad.addColorStop(1, PALETTE.seaBottom);
     ctx.fillStyle = seaGrad;
     ctx.fillRect(0, seaY, WORLD_WIDTH, WORLD_HEIGHT - seaY);
 
-    ctx.strokeStyle = 'rgba(159, 178, 199, 0.16)';
-    ctx.lineWidth = 1.5;
-    for (let row = 0; row < 3; row++) {
-      const y = seaY + 14 + row * 22;
+    // Moonlight reflection shimmer column on dark water
+    for (let row = 0; row < 10; row++) {
+      const y = seaY + 8 + row * 12;
+      const spread = 18 + row * 5.5;
+      const sway = Math.sin(runtime.ambientTime * 1.9 + row * 0.85) * 8;
+      const alpha = (0.28 - row * 0.022).toFixed(2);
+      ctx.strokeStyle = 'rgba(233, 241, 250, ' + alpha + ')';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      for (let x = 0; x <= WORLD_WIDTH; x += 40) {
-        const waveY = y + Math.sin(x * 0.018 + runtime.ambientTime * 1.4 + row) * 3;
-        if (x === 0) ctx.moveTo(x, waveY);
-        else ctx.lineTo(x, waveY);
-      }
+      ctx.moveTo(moonX - spread + sway, y);
+      ctx.lineTo(moonX + spread + sway, y);
       ctx.stroke();
+    }
+
+    // Smooth layered animated ocean swells
+    const waveConfigs = [
+      { baseY: 528, amp: 2.2, freq: 0.022, speed: 1.1, fill: 'rgba(13, 44, 68, 0.55)', crest: 'rgba(159, 198, 218, 0.16)' },
+      { baseY: 552, amp: 3.1, freq: 0.017, speed: 1.5, fill: 'rgba(9, 32, 52, 0.65)', crest: 'rgba(159, 198, 218, 0.18)' },
+      { baseY: 582, amp: 4.0, freq: 0.014, speed: 1.9, fill: 'rgba(6, 22, 38, 0.72)', crest: 'rgba(140, 186, 208, 0.2)' },
+      { baseY: 618, amp: 4.8, freq: 0.011, speed: 2.3, fill: 'rgba(4, 14, 26, 0.8)', crest: 'rgba(130, 175, 198, 0.22)' }
+    ];
+
+    for (let r = 0; r < waveConfigs.length; r++) {
+      const w = waveConfigs[r];
+      ctx.beginPath();
+      for (let x = 0; x <= WORLD_WIDTH; x += 32) {
+        const wy =
+          w.baseY +
+          Math.sin(x * w.freq + runtime.ambientTime * w.speed + r * 1.4) * w.amp +
+          Math.cos(x * w.freq * 0.5 - runtime.ambientTime * (w.speed * 0.6)) * (w.amp * 0.45);
+        if (x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.strokeStyle = w.crest;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.lineTo(WORLD_WIDTH, WORLD_HEIGHT);
+      ctx.lineTo(0, WORLD_HEIGHT);
+      ctx.closePath();
+      ctx.fillStyle = w.fill;
+      ctx.fill();
+    }
+  }
+
+  function renderCoastalRocks(ctx) {
+    // Left rocky headland flanking the stone deck (kept strictly clear of playable deck)
+    ctx.fillStyle = PALETTE.rockDark;
+    ctx.beginPath();
+    ctx.moveTo(0, 720);
+    ctx.lineTo(0, 500);
+    ctx.lineTo(36, 488);
+    ctx.lineTo(74, 528);
+    ctx.lineTo(116, 560);
+    ctx.lineTo(132, 608);
+    ctx.lineTo(148, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = PALETTE.rockMid;
+    ctx.beginPath();
+    ctx.moveTo(0, 720);
+    ctx.lineTo(0, 542);
+    ctx.lineTo(44, 522);
+    ctx.lineTo(94, 574);
+    ctx.lineTo(118, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    // Right rocky headland & sea stack
+    ctx.fillStyle = PALETTE.rockDark;
+    ctx.beginPath();
+    ctx.moveTo(1140, 720);
+    ctx.lineTo(1158, 598);
+    ctx.lineTo(1188, 554);
+    ctx.lineTo(1224, 510);
+    ctx.lineTo(1258, 484);
+    ctx.lineTo(1280, 496);
+    ctx.lineTo(1280, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = PALETTE.rockMid;
+    ctx.beginPath();
+    ctx.moveTo(1168, 720);
+    ctx.lineTo(1188, 586);
+    ctx.lineTo(1235, 536);
+    ctx.lineTo(1280, 552);
+    ctx.lineTo(1280, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    // Moonlit rim highlights on rocky outcrops
+    ctx.strokeStyle = 'rgba(130, 175, 202, 0.25)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(36, 488);
+    ctx.lineTo(74, 528);
+    ctx.lineTo(116, 560);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(1188, 554);
+    ctx.lineTo(1224, 510);
+    ctx.lineTo(1258, 484);
+    ctx.stroke();
+
+    // Foreground low tide boulders at bottom corners
+    ctx.fillStyle = '#060d17';
+    ctx.beginPath();
+    ctx.moveTo(45, 720);
+    ctx.lineTo(68, 672);
+    ctx.lineTo(128, 666);
+    ctx.lineTo(175, 694);
+    ctx.lineTo(205, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(1075, 720);
+    ctx.lineTo(1110, 686);
+    ctx.lineTo(1176, 664);
+    ctx.lineTo(1236, 680);
+    ctx.lineTo(1265, 720);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function renderAmbientMotes(ctx) {
+    for (let i = 0; i < runtime.ambientMotes.length; i++) {
+      const m = runtime.ambientMotes[i];
+      const x = m.x + Math.sin(runtime.ambientTime * 0.9 + m.phase) * m.swayAmp;
+      const pulse = 0.28 + 0.36 * Math.sin(runtime.ambientTime * 1.6 + m.phase);
+      ctx.fillStyle = m.warm
+        ? 'rgba(244, 195, 92, ' + pulse.toFixed(2) + ')'
+        : 'rgba(182, 218, 232, ' + (pulse * 0.8).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(x, m.y, m.radius, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
@@ -1055,63 +1335,197 @@
       ? puzzleProgress.currentStep / puzzleProgress.totalSteps
       : 0;
 
-    // Background lighthouse silhouette
-    ctx.fillStyle = 'rgba(10, 22, 40, 0.72)';
+    const topY = lens.y + 30;
+    const baseY = 595;
+    const topHalfW = 40;
+    const baseHalfW = 76;
+
+    // Rocky foundation beneath the ancient lighthouse
+    ctx.fillStyle = PALETTE.rockDark;
     ctx.beginPath();
-    ctx.moveTo(lens.x - 74, 595);
-    ctx.lineTo(lens.x - 42, lens.y + 28);
-    ctx.lineTo(lens.x + 42, lens.y + 28);
-    ctx.lineTo(lens.x + 74, 595);
+    ctx.moveTo(lens.x - 108, 610);
+    ctx.lineTo(lens.x - 86, 566);
+    ctx.lineTo(lens.x - 58, 558);
+    ctx.lineTo(lens.x + 58, 558);
+    ctx.lineTo(lens.x + 86, 566);
+    ctx.lineTo(lens.x + 112, 610);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(159, 178, 199, 0.18)';
+    // Tapered ancient stone lighthouse shaft with cylindrical lighting gradient
+    const towerGrad = ctx.createLinearGradient(lens.x - baseHalfW, 0, lens.x + baseHalfW, 0);
+    towerGrad.addColorStop(0, '#091525');
+    towerGrad.addColorStop(0.38, '#132842');
+    towerGrad.addColorStop(0.76, '#1c3959');
+    towerGrad.addColorStop(1, '#264b6f');
+
+    ctx.fillStyle = towerGrad;
+    ctx.beginPath();
+    ctx.moveTo(lens.x - baseHalfW, baseY);
+    ctx.lineTo(lens.x - topHalfW, topY);
+    ctx.lineTo(lens.x + topHalfW, topY);
+    ctx.lineTo(lens.x + baseHalfW, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stone courses & masonry lines
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(lens.x - baseHalfW, baseY);
+    ctx.lineTo(lens.x - topHalfW, topY);
+    ctx.lineTo(lens.x + topHalfW, topY);
+    ctx.lineTo(lens.x + baseHalfW, baseY);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.strokeStyle = 'rgba(130, 170, 204, 0.14)';
+    ctx.lineWidth = 1;
+    const courseStep = 28;
+    for (let cy = topY + 24; cy < baseY; cy += courseStep) {
+      ctx.beginPath();
+      ctx.moveTo(lens.x - baseHalfW, cy);
+      ctx.lineTo(lens.x + baseHalfW, cy);
+      ctx.stroke();
+
+      const offset = ((cy / courseStep) % 2) * 18;
+      for (let cx = lens.x - 64 + offset; cx < lens.x + 64; cx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx, cy + courseStep);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Tower outer edge & moonlit right rim
+    ctx.strokeStyle = 'rgba(159, 192, 218, 0.24)';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(lens.x - 50, lens.y + 20, 100, 10);
+    ctx.beginPath();
+    ctx.moveTo(lens.x + topHalfW, topY);
+    ctx.lineTo(lens.x + baseHalfW, baseY);
+    ctx.stroke();
 
-    // Sweeping lighthouse beam once solved
-    if (puzzleProgress.isSolved) {
-      const sweepAngle = Math.sin(runtime.ambientTime * 0.65) * 0.28;
-      ctx.save();
-      ctx.translate(lens.x, lens.y);
-      ctx.rotate(sweepAngle);
-      const beamGrad = ctx.createLinearGradient(0, 0, 520, 0);
-      beamGrad.addColorStop(0, 'rgba(255, 232, 165, 0.34)');
-      beamGrad.addColorStop(1, 'rgba(244, 195, 92, 0)');
-      ctx.fillStyle = beamGrad;
+    // Glowing arched windows along the ancient tower
+    const windows = [
+      { dx: -12, y: topY + 68, w: 12, h: 20 },
+      { dx: 14, y: topY + 148, w: 13, h: 22 },
+      { dx: -16, y: topY + 235, w: 14, h: 24 },
+      { dx: 10, y: topY + 322, w: 14, h: 24 }
+    ];
+    for (let i = 0; i < windows.length; i++) {
+      const win = windows[i];
+      const wx = lens.x + win.dx;
+      const wy = win.y;
+      const flicker = 0.78 + 0.22 * Math.sin(runtime.ambientTime * 2.2 + i * 1.9);
+
+      const winGlow = ctx.createRadialGradient(wx, wy + win.h * 0.4, 2, wx, wy + win.h * 0.4, 30);
+      winGlow.addColorStop(0, 'rgba(255, 220, 140, ' + (0.45 * flicker).toFixed(2) + ')');
+      winGlow.addColorStop(1, 'rgba(244, 195, 92, 0)');
+      ctx.fillStyle = winGlow;
       ctx.beginPath();
-      ctx.moveTo(0, -14);
-      ctx.lineTo(540, -110);
-      ctx.lineTo(540, 110);
-      ctx.lineTo(0, 14);
+      ctx.arc(wx, wy + win.h * 0.4, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 224, 145, ' + (0.85 * flicker).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(wx, wy, win.w * 0.5, Math.PI, 0);
+      ctx.lineTo(wx + win.w * 0.5, wy + win.h * 0.7);
+      ctx.lineTo(wx - win.w * 0.5, wy + win.h * 0.7);
       ctx.closePath();
       ctx.fill();
 
-      ctx.beginPath();
-      ctx.moveTo(0, -14);
-      ctx.lineTo(-540, -110);
-      ctx.lineTo(-540, 110);
-      ctx.lineTo(0, 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      ctx.strokeStyle = 'rgba(13, 27, 44, 0.8)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
     }
 
-    // Fresnel lens core & rings
-    const glowRadius = 38 + solvedRatio * 54;
+    // Iron balcony gallery & railing
+    ctx.fillStyle = '#0f2034';
+    ctx.fillRect(lens.x - 52, topY - 10, 104, 12);
+    ctx.strokeStyle = 'rgba(159, 190, 214, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(lens.x - 52, topY - 10, 104, 12);
+
+    for (let rx = lens.x - 48; rx <= lens.x + 48; rx += 12) {
+      ctx.beginPath();
+      ctx.moveTo(rx, topY - 10);
+      ctx.lineTo(rx, topY - 22);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(lens.x - 50, topY - 22);
+    ctx.lineTo(lens.x + 50, topY - 22);
+    ctx.stroke();
+
+    // Smoothly rotating soft lighthouse beacon (always active, brightens with puzzle progress)
+    const beaconAngle = Math.sin(runtime.ambientTime * 0.48) * 0.34;
+    const beamStrength = puzzleProgress.isSolved ? 0.38 : (0.14 + solvedRatio * 0.16);
+    ctx.save();
+    ctx.translate(lens.x, lens.y);
+    ctx.rotate(beaconAngle);
+
+    const beamGradRight = ctx.createLinearGradient(0, 0, 620, 0);
+    beamGradRight.addColorStop(0, 'rgba(255, 232, 165, ' + beamStrength.toFixed(2) + ')');
+    beamGradRight.addColorStop(0.55, 'rgba(244, 195, 92, ' + (beamStrength * 0.35).toFixed(2) + ')');
+    beamGradRight.addColorStop(1, 'rgba(244, 195, 92, 0)');
+    ctx.fillStyle = beamGradRight;
+    ctx.beginPath();
+    ctx.moveTo(0, -14);
+    ctx.lineTo(640, -125);
+    ctx.lineTo(640, 125);
+    ctx.lineTo(0, 14);
+    ctx.closePath();
+    ctx.fill();
+
+    const beamGradLeft = ctx.createLinearGradient(0, 0, -620, 0);
+    beamGradLeft.addColorStop(0, 'rgba(255, 232, 165, ' + (beamStrength * 0.85).toFixed(2) + ')');
+    beamGradLeft.addColorStop(0.55, 'rgba(244, 195, 92, ' + (beamStrength * 0.3).toFixed(2) + ')');
+    beamGradLeft.addColorStop(1, 'rgba(244, 195, 92, 0)');
+    ctx.fillStyle = beamGradLeft;
+    ctx.beginPath();
+    ctx.moveTo(0, -14);
+    ctx.lineTo(-640, -125);
+    ctx.lineTo(-640, 125);
+    ctx.lineTo(0, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Lantern glass housing & cupola dome
+    ctx.fillStyle = 'rgba(13, 31, 51, 0.65)';
+    ctx.strokeStyle = 'rgba(159, 190, 214, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(lens.x - 30, lens.y - 24, 60, 46);
+    ctx.strokeRect(lens.x - 30, lens.y - 24, 60, 46);
+
+    // Copper/stone cupola roof & finial spire
+    ctx.fillStyle = '#14304a';
+    ctx.beginPath();
+    ctx.arc(lens.x, lens.y - 24, 32, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(159, 190, 214, 0.38)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(lens.x, lens.y - 56);
+    ctx.lineTo(lens.x, lens.y - 72);
+    ctx.stroke();
+
+    // Fresnel lens core & prism rings
+    const glowRadius = 46 + solvedRatio * 56;
     const lensGlow = ctx.createRadialGradient(lens.x, lens.y, 4, lens.x, lens.y, glowRadius);
-    lensGlow.addColorStop(0, 'rgba(255, 232, 165, ' + (0.25 + solvedRatio * 0.7).toFixed(2) + ')');
-    lensGlow.addColorStop(0.5, 'rgba(244, 195, 92, ' + (0.08 + solvedRatio * 0.28).toFixed(2) + ')');
+    lensGlow.addColorStop(0, 'rgba(255, 236, 178, ' + (0.45 + solvedRatio * 0.5).toFixed(2) + ')');
+    lensGlow.addColorStop(0.48, 'rgba(244, 195, 92, ' + (0.14 + solvedRatio * 0.28).toFixed(2) + ')');
     lensGlow.addColorStop(1, 'rgba(244, 195, 92, 0)');
     ctx.fillStyle = lensGlow;
     ctx.beginPath();
     ctx.arc(lens.x, lens.y, glowRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Concentric Fresnel glass prism rings
-    ctx.strokeStyle = solvedRatio > 0 ? PALETTE.goldWarm : 'rgba(159, 178, 199, 0.35)';
-    ctx.lineWidth = 2;
-    for (let r = 14; r <= 34; r += 10) {
+    ctx.strokeStyle = solvedRatio > 0 ? PALETTE.goldWarm : 'rgba(255, 232, 165, 0.55)';
+    ctx.lineWidth = 1.8;
+    for (let r = 10; r <= 26; r += 8) {
       ctx.beginPath();
       ctx.arc(lens.x, lens.y, r, 0, Math.PI * 2);
       ctx.stroke();
@@ -1153,12 +1567,21 @@
     for (let i = 0; i < currentLevel.platforms.length; i++) {
       const plat = currentLevel.platforms[i];
       if (plat.kind === 'deck') {
-        ctx.fillStyle = PALETTE.stoneBody;
+        const deckGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.height);
+        deckGrad.addColorStop(0, PALETTE.stoneBody);
+        deckGrad.addColorStop(0.55, '#0f2033');
+        deckGrad.addColorStop(1, '#07121f');
+        ctx.fillStyle = deckGrad;
         ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
-        // Masonry block lines
-        ctx.strokeStyle = 'rgba(79, 109, 140, 0.24)';
+        // Masonry block lines & horizontal stone seam
+        ctx.strokeStyle = 'rgba(87, 120, 153, 0.22)';
         ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(plat.x, plat.y + 34);
+        ctx.lineTo(plat.x + plat.width, plat.y + 34);
+        ctx.stroke();
+
         for (let bx = plat.x + 80; bx < plat.x + plat.width; bx += 80) {
           ctx.beginPath();
           ctx.moveTo(bx, plat.y + 4);
@@ -1172,6 +1595,11 @@
         ctx.strokeStyle = 'rgba(159, 178, 199, 0.32)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
+
+        // Subtle brass anchor rivets
+        ctx.fillStyle = 'rgba(244, 195, 92, 0.48)';
+        ctx.fillRect(plat.x + 10, plat.y + 9, 4, 4);
+        ctx.fillRect(plat.x + plat.width - 14, plat.y + 9, 4, 4);
       }
 
       ctx.fillStyle = PALETTE.stoneTrim;
@@ -1684,7 +2112,9 @@
     runtime.stageEl = document.getElementById('stage');
     runtime.canvas = document.getElementById('game-canvas');
     runtime.ctx = runtime.canvas.getContext('2d');
-    runtime.stars = createStars(58);
+    runtime.stars = createStars(62);
+    runtime.clouds = createClouds(7);
+    runtime.ambientMotes = createAmbientMotes(26);
 
     bindUiElements();
     bindInputs();
