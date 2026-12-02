@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fresnel Carillon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-shell">
+    <header id="hud" class="hud" aria-label="Game status">
+      <div class="hud-group">
+        <div class="hud-chip">
+          <span class="hud-label">Chamber</span>
+          <span id="hud-level" class="hud-value">I · Dawn Deck</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">Status</span>
+          <span id="hud-status" class="hud-value">Standby</span>
+        </div>
+        <div class="hud-chip hud-chip-wide">
+          <span class="hud-label">Carillon Sequence</span>
+          <span id="hud-puzzle" class="hud-value">0 / 3</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">Lantern Gate</span>
+          <span id="hud-gate" class="hud-value">Sealed</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-group-right">
+        <div class="hud-chip">
+          <span class="hud-label">Time</span>
+          <span id="hud-timer" class="hud-value">Untimed</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">Resonance</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-actions">
+          <button id="mute-btn" class="ui-btn ui-btn-ghost" type="button" aria-pressed="false" title="Toggle Audio (M)">Sound: On</button>
+          <button id="reset-btn" class="ui-btn ui-btn-secondary" type="button" title="Reset Level (R)">Reset</button>
+          <button id="pause-btn" class="ui-btn ui-btn-secondary" type="button" title="Pause (P / Esc)">Pause</button>
+          <button id="title-btn" class="ui-btn ui-btn-ghost" type="button">Title</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <canvas id="game-canvas" aria-label="Fresnel Carillon game canvas"></canvas>
+
+      <!-- Title Overlay -->
+      <section id="title-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">Observatory Puzzle Platformer</p>
+          <h1 id="title-heading" class="overlay-title">Fresnel Carillon</h1>
+          <p class="overlay-subtitle">
+            Ascend the sea-tower ledges, strike the bronze carillon bells in harmonic order,
+            and ignite the Fresnel lens to unseal the Lantern Gate.
+          </p>
+          <div class="controls-grid" aria-label="Controls">
+            <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
+            <div class="control-item"><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> <span>Jump</span></div>
+            <div class="control-item"><kbd>E</kbd> / <kbd>Enter</kbd> / <kbd>Click</kbd> <span>Ring Bell / Enter Gate</span></div>
+            <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd> <span>Pause</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="start-btn" class="ui-btn ui-btn-primary" type="button">Ignite the Tower</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pause-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+        <div class="overlay-card overlay-card-compact">
+          <p class="overlay-eyebrow">Carillon Suspended</p>
+          <h2 id="pause-heading" class="overlay-title">Paused</h2>
+          <p class="overlay-subtitle">The Fresnel beam rests between chimes.</p>
+          <div class="overlay-actions">
+            <button id="resume-btn" class="ui-btn ui-btn-primary" type="button">Resume</button>
+            <button id="pause-reset-btn" class="ui-btn ui-btn-secondary" type="button">Restart Chamber</button>
+            <button id="pause-title-btn" class="ui-btn ui-btn-ghost" type="button">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete / Victory Overlay -->
+      <section id="complete-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-heading">
+        <div class="overlay-card overlay-card-compact">
+          <p id="complete-eyebrow" class="overlay-eyebrow">Harmonic Alignment Complete</p>
+          <h2 id="complete-heading" class="overlay-title">Gate Unsealed</h2>
+          <p id="complete-summary" class="overlay-subtitle">All carillon bells resonated in order.</p>
+          <div class="overlay-actions">
+            <button id="next-level-btn" class="ui-btn ui-btn-primary" type="button">Ascend to Next Chamber</button>
+            <button id="complete-replay-btn" class="ui-btn ui-btn-secondary" type="button">Replay Chamber</button>
+            <button id="complete-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Touch Controls for Mobile / Small Viewports -->
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <div class="touch-pad">
+          <button id="touch-left" class="touch-btn" type="button" aria-label="Move Left">◀</button>
+          <button id="touch-right" class="touch-btn" type="button" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-pad">
+          <button id="touch-interact" class="touch-btn touch-btn-accent" type="button" aria-label="Ring Bell or Enter Gate">Ring</button>
+          <button id="touch-jump" class="touch-btn" type="button" aria-label="Jump">▲</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
