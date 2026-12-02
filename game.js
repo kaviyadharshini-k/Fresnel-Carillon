@@ -97,33 +97,37 @@
     },
     {
       id: 2,
-      name: 'II · Prism Gallery',
-      subtitle: 'Follow the numbered sequence across the tiered gallery.',
-      spawn: { x: 130, y: 560 },
-      lens: { x: 640, y: 135 },
+      name: 'II · The Refracted Storm',
+      subtitle: 'Align the three Reflective Crystals to channel the lighthouse beam to the Storm Receiver.',
+      storm: true,
+      spawn: { x: 115, y: 545 },
+      lens: { x: 245, y: 155 },
       platforms: [
-        { x: 70, y: 610, width: 1140, height: 110, kind: 'deck' },
-        { x: 150, y: 495, width: 175, height: 22, kind: 'ledge' },
-        { x: 390, y: 395, width: 175, height: 22, kind: 'ledge' },
-        { x: 645, y: 315, width: 185, height: 22, kind: 'ledge' },
-        { x: 890, y: 495, width: 185, height: 22, kind: 'ledge' }
+        { x: 75, y: 595, width: 1130, height: 125, kind: 'deck' },
+        { x: 165, y: 485, width: 175, height: 22, kind: 'ledge' },
+        { x: 405, y: 390, width: 175, height: 22, kind: 'ledge' },
+        { x: 645, y: 325, width: 185, height: 22, kind: 'ledge' },
+        { x: 890, y: 480, width: 180, height: 22, kind: 'ledge' }
       ],
-      bells: [
-        { id: 'bell-1', label: 'I', note: 'D4', x: 982, y: 435, radius: 26, targetOrder: 1 },
-        { id: 'bell-2', label: 'II', note: 'F#4', x: 237, y: 435, radius: 26, targetOrder: 2 },
-        { id: 'bell-3', label: 'III', note: 'A4', x: 477, y: 335, radius: 26, targetOrder: 3 },
-        { id: 'bell-4', label: 'IV', note: 'D5', x: 737, y: 255, radius: 26, targetOrder: 4 }
-      ],
+      bells: [],
       puzzle: {
-        targetSequence: ['bell-1', 'bell-2', 'bell-3', 'bell-4']
+        type: 'refraction',
+        emitter: { x: 245, y: 155 },
+        crystals: [
+          { id: 'crystal-1', label: 'Prism I', x: 252, y: 438, radius: 26, angles: [-0.85, -0.38, 0.22], targetAngleIndex: 1, initialIndex: 0 },
+          { id: 'crystal-2', label: 'Prism II', x: 492, y: 342, radius: 26, angles: [-0.72, -0.26, 0.34], targetAngleIndex: 1, initialIndex: 2 },
+          { id: 'crystal-3', label: 'Prism III', x: 737, y: 278, radius: 26, angles: [-0.15, 0.56, 1.05], targetAngleIndex: 1, initialIndex: 0 }
+        ],
+        receiver: { id: 'storm-receiver', label: 'Storm Receiver', x: 980, y: 432, radius: 28 },
+        targetSequence: ['crystal-1', 'crystal-2', 'crystal-3']
       },
       gate: {
-        x: 1105,
-        y: 474,
+        x: 1110,
+        y: 459,
         width: 68,
         height: 136
       },
-      timeLimit: 90
+      timeLimit: 0
     },
     {
       id: 3,
@@ -164,8 +168,24 @@
   ];
 
   // =========================================================================
-  // 2. RUNTIME & MUTABLE GAME STATE
+  // 2. RUNTIME, GAME STATE & MUTABLE CAMPAIGN DATA
   // =========================================================================
+
+  const TOTAL_PLANNED_LEVELS = 8;
+  const PLAYABLE_LEVELS = 2;
+  const PROGRESS_STORAGE_KEY = 'fresnel_carillon_progress_v1';
+
+  const VALID_TRANSITIONS = {
+    title: ['playing', 'level2_intro'],
+    level2_intro: ['playing', 'title'],
+    playing: ['paused', 'completing', 'gameover', 'timeout', 'title'],
+    paused: ['playing', 'title'],
+    completing: ['complete', 'victory', 'title'],
+    complete: ['level2_intro', 'playing', 'title'],
+    gameover: ['playing', 'title'],
+    timeout: ['playing', 'title'],
+    victory: ['playing', 'title']
+  };
 
   const runtime = {
     stageEl: null,
@@ -190,8 +210,23 @@
   let currentLevel = LEVELS[0];
 
   const gameStatus = {
-    mode: 'title', // 'title' | 'playing' | 'paused' | 'complete' | 'timeout' | 'victory'
-    levelCompleted: false
+    mode: 'title', // 'title' | 'level2_intro' | 'playing' | 'paused' | 'completing' | 'complete' | 'gameover' | 'timeout' | 'victory'
+    phase: 'title', // 'title' | 'intro' | 'playing' | 'paused' | 'puzzle_solved' | 'gate_unlocked' | 'completing' | 'completed' | 'gameover'
+    previousMode: 'playing',
+    prePauseTimerRunning: false,
+    puzzleState: 'active', // 'active' | 'solved'
+    gateState: 'sealed',   // 'sealed' | 'resonating' | 'unlocked'
+    levelCompleted: false,
+    transitionCount: 0
+  };
+
+  const campaignProgress = {
+    totalLevels: TOTAL_PLANNED_LEVELS,
+    playableLevels: PLAYABLE_LEVELS,
+    currentLevel: 1,
+    completedLevels: [],
+    bestScore: 0,
+    storageAvailable: true
   };
 
   const playerStatus = {
@@ -210,7 +245,13 @@
     jumpBufferTimer: 0,
     walkCycle: 0,
     nearbyBellId: null,
-    atGate: false
+    nearbyCrystalId: null,
+    atGate: false,
+    health: 100,
+    maxHealth: 100,
+    damageFlashTimer: 0,
+    healFlashTimer: 0,
+    invulnerableTimer: 0
   };
 
   let bellStates = [];
@@ -269,6 +310,7 @@
   const carillonState = {
     selectedBellId: null,
     hoveredBellId: null,
+    hoveredCrystalId: null,
     activeNote: {
       label: '',
       note: '',
@@ -278,6 +320,33 @@
     },
     prismPulse: 0,
     prismTint: PALETTE.goldWarm
+  };
+
+  const stormState = {
+    enabled: false,
+    fogBands: [],
+    rain: [],
+    stormClouds: [],
+    spotlight: {
+      angle: 0.15,
+      range: 1180,
+      halfSpread: 0.19
+    },
+    lightning: {
+      timer: 6.5,
+      flash: 0,
+      boltX: 820,
+      seed: 1
+    }
+  };
+
+  const refractionState = {
+    enabled: false,
+    emitter: { x: 245, y: 155 },
+    crystals: [],
+    receiver: { id: 'storm-receiver', label: 'Storm Receiver', x: 980, y: 432, radius: 28, lit: false, pulse: 0 },
+    alignedCount: 0,
+    isSolved: false
   };
 
   const chordState = {
@@ -312,19 +381,36 @@
     hud: null,
     hudLevel: null,
     hudStatus: null,
+    hudHealthChip: null,
+    hudHealth: null,
+    hudHealthFill: null,
+    hudObjective: null,
+    hudPuzzleLabel: null,
     hudPuzzle: null,
+    hudNoteLabel: null,
     hudNote: null,
     hudGate: null,
+    hudProgress: null,
     hudTimer: null,
     hudScore: null,
     titleScreen: null,
+    titleProgress: null,
+    continueLevel2Btn: null,
     pauseScreen: null,
+    pauseLevelInfo: null,
+    pauseMuteBtn: null,
     completeScreen: null,
+    level2IntroScreen: null,
+    gameoverScreen: null,
+    gameoverReplayBtn: null,
+    gameoverTitleBtn: null,
     completeEyebrow: null,
     completeHeading: null,
     completeSummary: null,
     completeTeaser: null,
     startBtn: null,
+    beginLevel2Btn: null,
+    introTitleBtn: null,
     muteBtn: null,
     pauseBtn: null,
     resetBtn: null,
@@ -664,6 +750,67 @@
       }
     },
 
+    playCrystalChime: function (isAligned) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const baseFreq = isAligned ? 659.25 : 523.25; // E5 when aligned, C5 when rotating
+      const osc = ctx.createOscillator();
+      const harmonic = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      harmonic.type = 'triangle';
+      harmonic.frequency.setValueAtTime(baseFreq * 1.5, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(isAligned ? 0.11 : 0.075, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + (isAligned ? 0.75 : 0.42));
+
+      osc.connect(gain);
+      harmonic.connect(gain);
+      gain.connect(this.compressor || ctx.destination);
+      osc.start(now);
+      harmonic.start(now);
+      osc.stop(now + 0.8);
+      harmonic.stop(now + 0.8);
+    },
+
+    playDistantThunder: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const dur = 1.6;
+      const bufferSize = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(140, now);
+      filter.frequency.exponentialRampToValueAtTime(55, now + dur);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.085, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.compressor || ctx.destination);
+      noise.start(now);
+      noise.stop(now + dur);
+    },
+
     playGateChord: function () {
       const self = this;
       const chord = ['C4', 'E4', 'G4', 'C5'];
@@ -725,6 +872,47 @@
     return motes;
   }
 
+  function createStormFogBands() {
+    return [
+      { x: 40, y: 446, width: 520, height: 48, speed: 18, baseAlpha: 0.12, parallax: 0.6 },
+      { x: 580, y: 486, width: 640, height: 54, speed: -24, baseAlpha: 0.14, parallax: 0.75 },
+      { x: 210, y: 312, width: 470, height: 44, speed: 29, baseAlpha: 0.09, parallax: 0.5 },
+      { x: 700, y: 382, width: 580, height: 52, speed: -19, baseAlpha: 0.11, parallax: 0.8 },
+      { x: 130, y: 524, width: 560, height: 50, speed: 34, baseAlpha: 0.13, parallax: 0.9 },
+      { x: 640, y: 566, width: 500, height: 42, speed: -27, baseAlpha: 0.1, parallax: 1.0 }
+    ];
+  }
+
+  function createStormRain(count) {
+    const drops = [];
+    for (let i = 0; i < count; i++) {
+      drops.push({
+        x: (i * 173) % WORLD_WIDTH,
+        y: (i * 109) % WORLD_HEIGHT,
+        length: 10 + (i % 4) * 4,
+        speedX: -85 - (i % 3) * 20,
+        speedY: 430 + (i % 4) * 45,
+        alpha: 0.14 + (i % 3) * 0.06
+      });
+    }
+    return drops;
+  }
+
+  function createStormClouds(count) {
+    const clouds = [];
+    for (let i = 0; i < count; i++) {
+      clouds.push({
+        x: (i * 210) % (WORLD_WIDTH + 320) - 160,
+        y: 48 + ((i * 49) % 150),
+        width: 220 + (i % 3) * 75,
+        height: 44 + (i % 2) * 16,
+        speed: 14 + (i % 4) * 4.5,
+        alpha: 0.34 + (i % 3) * 0.1
+      });
+    }
+    return clouds;
+  }
+
   function resizeCanvas() {
     if (!runtime.stageEl || !runtime.canvas) return;
 
@@ -773,8 +961,149 @@
     inputState.pointer.clicked = false;
   }
 
+  function sanitizeCompletedLevels(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = {};
+    const valid = [];
+    for (let i = 0; i < list.length; i++) {
+      const n = Number(list[i]);
+      if (Number.isInteger(n) && n >= 1 && n <= PLAYABLE_LEVELS && !seen[n]) {
+        seen[n] = true;
+        valid.push(n);
+      }
+    }
+    valid.sort(function (a, b) { return a - b; });
+    return valid;
+  }
+
+  function loadCampaignProgress() {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        campaignProgress.storageAvailable = false;
+        return;
+      }
+      const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+
+      campaignProgress.completedLevels = sanitizeCompletedLevels(parsed.completedLevels);
+      const savedLevel = Number(parsed.currentLevel);
+      if (Number.isInteger(savedLevel) && savedLevel >= 1 && savedLevel <= PLAYABLE_LEVELS) {
+        campaignProgress.currentLevel = savedLevel;
+      }
+      const savedBest = Number(parsed.bestScore);
+      if (Number.isFinite(savedBest) && savedBest >= 0) {
+        campaignProgress.bestScore = Math.round(savedBest);
+      }
+    } catch (err) {
+      campaignProgress.storageAvailable = false;
+    }
+  }
+
+  function saveCampaignProgress() {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        campaignProgress.storageAvailable = false;
+        return;
+      }
+      const payload = {
+        totalLevels: TOTAL_PLANNED_LEVELS,
+        playableLevels: PLAYABLE_LEVELS,
+        currentLevel: campaignProgress.currentLevel,
+        completedLevels: sanitizeCompletedLevels(campaignProgress.completedLevels),
+        bestScore: Math.max(0, Math.round(campaignProgress.bestScore || 0)),
+        updatedAt: new Date().toISOString()
+      };
+      window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {
+      campaignProgress.storageAvailable = false;
+    }
+  }
+
+  function recordLevelCompleted(levelNumber, finalScore) {
+    if (Number.isInteger(levelNumber) && levelNumber >= 1 && levelNumber <= PLAYABLE_LEVELS) {
+      if (campaignProgress.completedLevels.indexOf(levelNumber) === -1) {
+        campaignProgress.completedLevels.push(levelNumber);
+        campaignProgress.completedLevels = sanitizeCompletedLevels(campaignProgress.completedLevels);
+      }
+      campaignProgress.currentLevel = Math.min(PLAYABLE_LEVELS, levelNumber + 1);
+    }
+    if (Number.isFinite(finalScore) && finalScore > campaignProgress.bestScore) {
+      campaignProgress.bestScore = Math.round(finalScore);
+    }
+    saveCampaignProgress();
+  }
+
+  function syncGamePhase() {
+    if (gameStatus.mode === 'playing') {
+      if (gateStatus.lockState === 'unlocked') {
+        gameStatus.gateState = 'unlocked';
+        gameStatus.phase = 'gate_unlocked';
+      } else if (gameStatus.puzzleState === 'solved') {
+        gameStatus.phase = 'puzzle_solved';
+      } else {
+        gameStatus.phase = 'playing';
+      }
+    } else if (gameStatus.mode === 'level2_intro') {
+      gameStatus.phase = 'intro';
+    } else if (gameStatus.mode === 'complete' || gameStatus.mode === 'victory') {
+      gameStatus.phase = 'completed';
+    } else {
+      gameStatus.phase = gameStatus.mode;
+    }
+  }
+
+  function transitionGameMode(nextMode, force) {
+    if (!force && gameStatus.mode === nextMode) return false;
+    if (!force) {
+      const allowed = VALID_TRANSITIONS[gameStatus.mode] || [];
+      if (allowed.indexOf(nextMode) === -1) {
+        return false;
+      }
+    }
+    gameStatus.mode = nextMode;
+    gameStatus.transitionCount += 1;
+    timer.isRunning = nextMode === 'playing';
+    syncGamePhase();
+    return true;
+  }
+
+  function damagePlayer(amount, reason) {
+    if (gameStatus.mode !== 'playing') return false;
+    const dmg = Math.max(0, Number(amount) || 0);
+    if (dmg <= 0 || playerStatus.invulnerableTimer > 0) return false;
+
+    playerStatus.health = Math.max(0, playerStatus.health - dmg);
+    playerStatus.damageFlashTimer = 0.5;
+    playerStatus.healFlashTimer = 0;
+    playerStatus.invulnerableTimer = 0.6;
+    audioEngine.playSoftMismatch();
+    addToast(reason || ('-' + Math.round(dmg) + ' Health'), playerStatus.x + playerStatus.width * 0.5, playerStatus.y - 24, PALETTE.dangerRed);
+
+    if (playerStatus.health <= 0) {
+      clearInputs();
+      transitionGameMode('gameover', true);
+      syncOverlays();
+    }
+    updateHud();
+    return true;
+  }
+
+  function healPlayer(amount, reason) {
+    if (gameStatus.mode !== 'playing') return false;
+    const heal = Math.max(0, Number(amount) || 0);
+    if (heal <= 0 || playerStatus.health >= playerStatus.maxHealth) return false;
+
+    playerStatus.health = Math.min(playerStatus.maxHealth, playerStatus.health + heal);
+    playerStatus.healFlashTimer = 0.5;
+    addToast(reason || ('+' + Math.round(heal) + ' Health'), playerStatus.x + playerStatus.width * 0.5, playerStatus.y - 24, '#63d8cb');
+    updateHud();
+    return true;
+  }
+
   function loadLevel(levelIndex, preserveScore) {
-    currentLevelIndex = Math.max(0, Math.min(levelIndex, LEVELS.length - 1));
+    currentLevelIndex = Math.max(0, Math.min(levelIndex, PLAYABLE_LEVELS - 1));
     currentLevel = LEVELS[currentLevelIndex];
 
     // Reset player
@@ -791,7 +1120,12 @@
     playerStatus.jumpBufferTimer = 0;
     playerStatus.walkCycle = 0;
     playerStatus.nearbyBellId = null;
+    playerStatus.nearbyCrystalId = null;
     playerStatus.atGate = false;
+    playerStatus.health = playerStatus.maxHealth;
+    playerStatus.damageFlashTimer = 0;
+    playerStatus.healFlashTimer = 0;
+    playerStatus.invulnerableTimer = 0;
 
     // Reset bells
     const defaultColors = ['#f4c35c', '#63d8cb', '#78baf8', '#b798f8', '#f29cc0'];
@@ -822,6 +1156,7 @@
 
     carillonState.selectedBellId = bellStates.length > 0 ? bellStates[0].id : null;
     carillonState.hoveredBellId = null;
+    carillonState.hoveredCrystalId = null;
     carillonState.activeNote = {
       label: '',
       note: '',
@@ -855,6 +1190,57 @@
     chordState.feedbackTimer = 0;
     chordState.resonanceBurst = 0;
 
+    // Reset storm & Light Refraction state (Level 2)
+    stormState.enabled = Boolean(currentLevel.storm);
+    stormState.spotlight.angle = 0.15;
+    stormState.lightning.timer = 6.5;
+    stormState.lightning.flash = 0;
+    if (stormState.enabled) {
+      if (stormState.fogBands.length === 0) stormState.fogBands = createStormFogBands();
+      if (stormState.rain.length === 0) stormState.rain = createStormRain(56);
+      if (stormState.stormClouds.length === 0) stormState.stormClouds = createStormClouds(8);
+    }
+
+    refractionState.enabled = puzzleCfg.type === 'refraction';
+    refractionState.isSolved = false;
+    refractionState.alignedCount = 0;
+    if (refractionState.enabled) {
+      const em = puzzleCfg.emitter || currentLevel.lens;
+      refractionState.emitter = { x: em.x, y: em.y };
+      refractionState.crystals = (puzzleCfg.crystals || []).map(function (c) {
+        const initIdx = typeof c.initialIndex === 'number' ? c.initialIndex : 0;
+        const angle = c.angles[initIdx];
+        return {
+          id: c.id,
+          label: c.label,
+          x: c.x,
+          y: c.y,
+          radius: c.radius || 26,
+          angles: c.angles.slice(),
+          angleIndex: initIdx,
+          targetAngleIndex: c.targetAngleIndex,
+          currentAngle: angle,
+          targetAngle: angle,
+          lit: false,
+          pulse: 0
+        };
+      });
+      const rec = puzzleCfg.receiver || { id: 'storm-receiver', label: 'Storm Receiver', x: 980, y: 432, radius: 28 };
+      refractionState.receiver = {
+        id: rec.id,
+        label: rec.label,
+        x: rec.x,
+        y: rec.y,
+        radius: rec.radius || 28,
+        lit: false,
+        pulse: 0
+      };
+      evaluateRefractionChain(false);
+    } else {
+      refractionState.crystals = [];
+      refractionState.receiver.lit = false;
+    }
+
     // Reset gate
     gateStatus.x = currentLevel.gate.x;
     gateStatus.y = currentLevel.gate.y;
@@ -886,29 +1272,42 @@
     runtime.waves = [];
     runtime.toasts = [];
     gameStatus.levelCompleted = false;
+    gameStatus.puzzleState = 'active';
+    gameStatus.gateState = 'sealed';
+    campaignProgress.currentLevel = currentLevel.id;
     guidanceState.bellsDiscovered = [];
     guidanceState.hasStruckAnyBell = false;
     completionSequence.active = false;
     completionSequence.timer = 0;
     completionSequence.playerAlpha = 1;
 
+    syncGamePhase();
     updateHud();
   }
 
   function startGame() {
     audioEngine.ensureContext();
     clearInputs();
-    gameStatus.mode = 'playing';
+    transitionGameMode('playing', true);
     loadLevel(0, false);
     timer.isRunning = true;
     syncOverlays();
     updateHud();
   }
 
+  function continueFromTitle() {
+    if (gameStatus.mode !== 'title') return;
+    if (campaignProgress.completedLevels.indexOf(1) !== -1) {
+      openLevel2Intro();
+    } else {
+      startGame();
+    }
+  }
+
   function resetCurrentChamber() {
     audioEngine.ensureContext();
     clearInputs();
-    gameStatus.mode = 'playing';
+    transitionGameMode('playing', true);
     loadLevel(currentLevelIndex, currentLevelIndex > 0);
     timer.isRunning = true;
     syncOverlays();
@@ -926,13 +1325,17 @@
   }
 
   function togglePause() {
+    if (gameStatus.mode !== 'playing' && gameStatus.mode !== 'paused') return;
     clearInputs();
     if (gameStatus.mode === 'playing') {
-      gameStatus.mode = 'paused';
+      gameStatus.previousMode = 'playing';
+      gameStatus.prePauseTimerRunning = timer.isRunning;
+      transitionGameMode('paused');
       timer.isRunning = false;
     } else if (gameStatus.mode === 'paused') {
-      gameStatus.mode = 'playing';
-      timer.isRunning = true;
+      const targetMode = gameStatus.previousMode || 'playing';
+      transitionGameMode(targetMode);
+      timer.isRunning = gameStatus.prePauseTimerRunning !== false;
     }
     syncOverlays();
     updateHud();
@@ -940,7 +1343,7 @@
 
   function returnToTitle() {
     clearInputs();
-    gameStatus.mode = 'title';
+    transitionGameMode('title', true);
     timer.isRunning = false;
     loadLevel(0, false);
     syncOverlays();
@@ -948,23 +1351,19 @@
   }
 
   function finalizeLevelCompletion() {
+    if (gameStatus.mode !== 'completing') return;
     completionSequence.active = false;
     completionSequence.playerAlpha = 0;
 
-    if (currentLevelIndex === 0) {
-      gameStatus.mode = 'complete';
-    } else if (currentLevelIndex >= LEVELS.length - 1) {
-      gameStatus.mode = 'victory';
-    } else {
-      gameStatus.mode = 'complete';
-    }
+    recordLevelCompleted(currentLevel.id, score.total);
+    transitionGameMode('complete');
 
     syncOverlays();
     updateHud();
   }
 
   function completeCurrentLevel() {
-    if (gameStatus.levelCompleted) return;
+    if (gameStatus.mode !== 'playing' || gameStatus.levelCompleted) return;
     clearInputs();
     gameStatus.levelCompleted = true;
     timer.isRunning = false;
@@ -988,22 +1387,38 @@
     spawnSparkles(lens.x, lens.y, '#63d8cb', 20);
     addToast('✨ Entering the Lantern Gate...', gx - 20, gateStatus.y - 28, PALETTE.goldBright);
 
-    gameStatus.mode = 'completing';
+    transitionGameMode('completing');
     completionSequence.active = true;
     completionSequence.timer = completionSequence.duration;
     completionSequence.playerAlpha = 1;
+    syncOverlays();
+    updateHud();
+  }
+
+  function openLevel2Intro() {
+    audioEngine.ensureContext();
+    clearInputs();
+    if (!transitionGameMode('level2_intro', gameStatus.mode === 'title')) return;
+    loadLevel(1, true);
+    timer.isRunning = false;
+    syncOverlays();
+    updateHud();
+  }
+
+  function beginLevel2() {
+    audioEngine.ensureContext();
+    clearInputs();
+    if (!transitionGameMode('playing', gameStatus.mode === 'title')) return;
+    loadLevel(1, true);
+    timer.isRunning = true;
+    syncOverlays();
     updateHud();
   }
 
   function advanceToNextLevel() {
-    if (currentLevelIndex < LEVELS.length - 1) {
-      gameStatus.mode = 'playing';
-      loadLevel(currentLevelIndex + 1, true);
-      timer.isRunning = true;
-      syncOverlays();
-      updateHud();
-    } else {
-      startGame();
+    if (gameStatus.mode !== 'complete') return;
+    if (currentLevelIndex === 0) {
+      openLevel2Intro();
     }
   }
 
@@ -1117,6 +1532,8 @@
     gateStatus.resonatingTimer = 0.75;
     gateStatus.beamProgress = 0;
     gateStatus.particleTimer = 0;
+    gameStatus.gateState = 'resonating';
+    syncGamePhase();
 
     const gx = gateStatus.x + gateStatus.width * 0.5;
     const gy = gateStatus.y + 22;
@@ -1130,6 +1547,8 @@
     gateStatus.lockState = 'unlocked';
     gateStatus.isOpen = true;
     gateStatus.beamProgress = 1;
+    gameStatus.gateState = 'unlocked';
+    syncGamePhase();
 
     audioEngine.playGateUnlock();
 
@@ -1192,6 +1611,8 @@
       chordState.resonanceBurst = 1.0;
 
       puzzleProgress.isSolved = true;
+      gameStatus.puzzleState = 'solved';
+      syncGamePhase();
       score.total += 250;
 
       audioEngine.playHarmonicResonance();
@@ -1285,11 +1706,109 @@
     updateHud();
   }
 
+  function evaluateRefractionChain(triggerUnlock) {
+    if (!refractionState.enabled || refractionState.crystals.length === 0) {
+      refractionState.alignedCount = 0;
+      refractionState.receiver.lit = false;
+      return;
+    }
+
+    let alignedCount = 0;
+    let beamActive = true;
+    for (let i = 0; i < refractionState.crystals.length; i++) {
+      const crystal = refractionState.crystals[i];
+      crystal.lit = beamActive;
+      const isRightAngle = crystal.angleIndex === crystal.targetAngleIndex;
+      if (isRightAngle) {
+        alignedCount += 1;
+      }
+      if (!beamActive || !isRightAngle) {
+        beamActive = false;
+      }
+    }
+
+    refractionState.alignedCount = alignedCount;
+    refractionState.receiver.lit = beamActive && alignedCount === refractionState.crystals.length;
+    puzzleProgress.currentStep = alignedCount;
+
+    if (refractionState.receiver.lit && !refractionState.isSolved) {
+      refractionState.isSolved = true;
+      refractionState.receiver.pulse = 1;
+      puzzleProgress.isSolved = true;
+      gameStatus.puzzleState = 'solved';
+      syncGamePhase();
+      carillonState.prismPulse = 1;
+      carillonState.prismTint = '#63d8cb';
+
+      if (triggerUnlock) {
+        score.total += 500;
+        const rec = refractionState.receiver;
+        spawnWave(rec.x, rec.y, '#63d8cb');
+        spawnWave(rec.x, rec.y, PALETTE.goldBright);
+        spawnSparkles(rec.x, rec.y, PALETTE.goldBright, 18);
+        spawnSparkles(rec.x, rec.y, '#63d8cb', 14);
+        addToast('✨ Storm Beam Channeled — Gate Unsealing!', rec.x - 45, rec.y - 58, PALETTE.goldBright);
+        beginAcousticGateUnlock();
+      }
+    }
+  }
+
+  function rotateCrystal(crystal) {
+    if (!crystal || gameStatus.mode !== 'playing' || !refractionState.enabled) return;
+
+    if (refractionState.isSolved) {
+      addToast(crystal.label + ' locked in harmonic alignment', crystal.x, crystal.y - 58, PALETTE.goldBright);
+      return;
+    }
+
+    crystal.angleIndex = (crystal.angleIndex + 1) % crystal.angles.length;
+    crystal.targetAngle = crystal.angles[crystal.angleIndex];
+    crystal.pulse = 1;
+
+    const isAlignedNow = crystal.angleIndex === crystal.targetAngleIndex;
+    audioEngine.playCrystalChime(isAlignedNow);
+    spawnWave(crystal.x, crystal.y, isAlignedNow ? PALETTE.goldBright : '#63d8cb');
+    spawnSparkles(crystal.x, crystal.y, isAlignedNow ? PALETTE.goldBright : PALETTE.silverBright, isAlignedNow ? 10 : 6);
+
+    evaluateRefractionChain(true);
+
+    if (!refractionState.isSolved) {
+      addToast(
+        isAlignedNow ? crystal.label + ' Aligned ✓' : crystal.label + ' Rotated',
+        crystal.x,
+        crystal.y - 58,
+        isAlignedNow ? PALETTE.goldBright : '#63d8cb'
+      );
+    }
+    updateHud();
+  }
+
+  function findCrystalAtWorldPoint(worldX, worldY) {
+    if (!refractionState.enabled) return null;
+    for (let i = 0; i < refractionState.crystals.length; i++) {
+      const crystal = refractionState.crystals[i];
+      if (distance(worldX, worldY, crystal.x, crystal.y) <= crystal.radius + 18) {
+        return crystal;
+      }
+    }
+    return null;
+  }
+
   function tryInteract() {
     if (gameStatus.mode !== 'playing') return;
 
     if (gateStatus.isOpen && playerStatus.atGate && gateStatus.openProgress > 0.35) {
       completeCurrentLevel();
+      return;
+    }
+
+    if (refractionState.enabled && playerStatus.nearbyCrystalId) {
+      const crystal = refractionState.crystals.find(function (c) {
+        return c.id === playerStatus.nearbyCrystalId;
+      });
+      if (crystal) {
+        rotateCrystal(crystal);
+      }
       return;
     }
 
@@ -1304,7 +1823,12 @@
       return;
     }
 
-    addToast('Move closer to a bell to strike with E', playerStatus.x + playerStatus.width * 0.5, playerStatus.y - 16, PALETTE.silverBright);
+    addToast(
+      refractionState.enabled ? 'Move near a Prism Crystal to rotate with E' : 'Move closer to a bell to strike with E',
+      playerStatus.x + playerStatus.width * 0.5,
+      playerStatus.y - 16,
+      PALETTE.silverBright
+    );
   }
 
   function findBellAtWorldPoint(worldX, worldY) {
@@ -1319,6 +1843,14 @@
 
   function handleCanvasClick(worldX, worldY) {
     if (gameStatus.mode !== 'playing') return;
+
+    if (refractionState.enabled) {
+      const clickedCrystal = findCrystalAtWorldPoint(worldX, worldY);
+      if (clickedCrystal) {
+        rotateCrystal(clickedCrystal);
+        return;
+      }
+    }
 
     // Direct click on any tuned bell selects and strikes it
     const clickedBell = findBellAtWorldPoint(worldX, worldY);
@@ -1342,9 +1874,14 @@
   // =========================================================================
 
   function updateSimulation(dt) {
+    // Completely suspend world animations, timers, physics, and puzzle updates while paused
+    if (gameStatus.mode === 'paused') {
+      return;
+    }
+
     runtime.ambientTime += dt;
 
-    // Update particles, waves, toasts even outside active play for smoothness
+    // Update particles, waves, toasts smoothly outside pause
     updateEffects(dt);
 
     // Portal entry celebratory completion animation
@@ -1376,6 +1913,16 @@
     }
 
     if (gameStatus.mode !== 'playing') return;
+
+    if (playerStatus.damageFlashTimer > 0) {
+      playerStatus.damageFlashTimer = Math.max(0, playerStatus.damageFlashTimer - dt);
+    }
+    if (playerStatus.healFlashTimer > 0) {
+      playerStatus.healFlashTimer = Math.max(0, playerStatus.healFlashTimer - dt);
+    }
+    if (playerStatus.invulnerableTimer > 0) {
+      playerStatus.invulnerableTimer = Math.max(0, playerStatus.invulnerableTimer - dt);
+    }
 
     // Timer
     if (timer.isRunning) {
@@ -1572,7 +2119,12 @@
 
         if (gateStatus.lockState === 'sealed' && gateStatus.sealedToastCooldown <= 0) {
           gateStatus.sealedToastCooldown = 2.0;
-          addToast('Gate Sealed — Play C Major (C4 · E4 · G4)', gateCenterX - 30, gateStatus.y - 20, PALETTE.silverBright);
+          addToast(
+            refractionState.enabled ? 'Gate Sealed — Align Prism Crystals I–III' : 'Gate Sealed — Play C Major (C4 · E4 · G4)',
+            gateCenterX - 30,
+            gateStatus.y - 20,
+            PALETTE.silverBright
+          );
         }
       }
     }
@@ -1645,6 +2197,28 @@
       carillonState.selectedBellId = closestBellId;
     }
 
+    let closestCrystalDist = Infinity;
+    let closestCrystalId = null;
+    if (refractionState.enabled) {
+      const rotLerp = Math.min(1, dt * 11);
+      for (let i = 0; i < refractionState.crystals.length; i++) {
+        const crystal = refractionState.crystals[i];
+        crystal.currentAngle += (crystal.targetAngle - crystal.currentAngle) * rotLerp;
+        if (crystal.pulse > 0) {
+          crystal.pulse = Math.max(0, crystal.pulse - dt * 1.8);
+        }
+        const d = distance(playerCenterX, playerCenterY, crystal.x, crystal.y);
+        if (d <= crystal.radius + 58 && d < closestCrystalDist) {
+          closestCrystalDist = d;
+          closestCrystalId = crystal.id;
+        }
+      }
+      if (refractionState.receiver.pulse > 0) {
+        refractionState.receiver.pulse = Math.max(0, refractionState.receiver.pulse - dt * 1.4);
+      }
+    }
+    playerStatus.nearbyCrystalId = closestCrystalId;
+
     // Gate overlap check
     playerStatus.atGate = rectIntersectsRect(playerStatus, gateStatus);
 
@@ -1670,6 +2244,55 @@
       c.x += c.speed * dt;
       if (c.x - c.width * 0.6 > WORLD_WIDTH + 80) {
         c.x = -c.width * 0.6 - 80;
+      }
+    }
+
+    if (stormState.enabled) {
+      stormState.spotlight.angle = 0.08 + Math.sin(runtime.ambientTime * 0.42) * 0.56;
+
+      for (let i = 0; i < stormState.stormClouds.length; i++) {
+        const sc = stormState.stormClouds[i];
+        sc.x += sc.speed * dt;
+        if (sc.x - sc.width * 0.6 > WORLD_WIDTH + 90) {
+          sc.x = -sc.width * 0.6 - 90;
+        }
+      }
+
+      for (let i = 0; i < stormState.fogBands.length; i++) {
+        const band = stormState.fogBands[i];
+        band.x += band.speed * dt;
+        if (band.speed > 0 && band.x - band.width * 0.5 > WORLD_WIDTH + 60) {
+          band.x = -band.width * 0.5 - 60;
+        } else if (band.speed < 0 && band.x + band.width * 0.5 < -60) {
+          band.x = WORLD_WIDTH + band.width * 0.5 + 60;
+        }
+      }
+
+      for (let i = 0; i < stormState.rain.length; i++) {
+        const drop = stormState.rain[i];
+        drop.x += drop.speedX * dt;
+        drop.y += drop.speedY * dt;
+        if (drop.y > 625) {
+          drop.y = -25 - Math.random() * 40;
+          drop.x = Math.random() * (WORLD_WIDTH + 220) - 60;
+        }
+        if (drop.x < -60) {
+          drop.x += WORLD_WIDTH + 140;
+        }
+      }
+
+      if (stormState.lightning.flash > 0) {
+        stormState.lightning.flash = Math.max(0, stormState.lightning.flash - dt * 2.8);
+      }
+      if (gameStatus.mode === 'playing') {
+        stormState.lightning.timer -= dt;
+        if (stormState.lightning.timer <= 0) {
+          stormState.lightning.flash = 0.85;
+          stormState.lightning.boltX = 360 + Math.random() * 680;
+          stormState.lightning.seed = Math.random() * 100;
+          stormState.lightning.timer = 7.5 + Math.random() * 5.0;
+          audioEngine.playDistantThunder();
+        }
       }
     }
 
@@ -1793,10 +2416,20 @@
     renderCoastalRocks(ctx);
     renderAmbientMotes(ctx);
     renderResonanceBeams(ctx);
+    if (stormState.enabled) {
+      renderRotatingSpotlight(ctx);
+      renderMovingFog(ctx);
+    }
     renderPlatforms(ctx);
     renderGate(ctx);
+    if (refractionState.enabled) {
+      renderRefractionPuzzle(ctx);
+    }
     renderBells(ctx);
     renderPlayer(ctx);
+    if (stormState.enabled) {
+      renderRain(ctx);
+    }
     renderEffects(ctx);
     renderPromptBadge(ctx);
     renderGuidanceBanner(ctx);
@@ -1806,21 +2439,28 @@
   }
 
   function renderBackdrop(ctx) {
-    // Evening coastal sky gradient
+    const isStorm = stormState.enabled;
+
+    // Evening coastal sky gradient (deeper overcast tones during Level 2 storm)
     const skyGrad = ctx.createLinearGradient(0, 0, 0, 525);
-    skyGrad.addColorStop(0, PALETTE.skyTop);
-    skyGrad.addColorStop(0.5, PALETTE.skyMid);
-    skyGrad.addColorStop(0.84, PALETTE.skyBottom);
-    skyGrad.addColorStop(1, PALETTE.skyHorizon);
+    skyGrad.addColorStop(0, isStorm ? '#030812' : PALETTE.skyTop);
+    skyGrad.addColorStop(0.5, isStorm ? '#081526' : PALETTE.skyMid);
+    skyGrad.addColorStop(0.84, isStorm ? '#0f253c' : PALETTE.skyBottom);
+    skyGrad.addColorStop(1, isStorm ? '#17344d' : PALETTE.skyHorizon);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-    // Subtle stars (fading near the misty horizon)
+    if (isStorm && stormState.lightning.flash > 0.02) {
+      renderDistantLightning(ctx);
+    }
+
+    // Subtle stars (veiled by storm clouds in Level 2)
+    const starVis = isStorm ? 0.25 : 0.8;
     for (let i = 0; i < runtime.stars.length; i++) {
       const s = runtime.stars[i];
       const horizonFade = Math.max(0.15, 1 - s.y / 320);
       const twinkle = 0.38 + 0.62 * Math.sin(runtime.ambientTime * 1.5 + s.phase);
-      ctx.fillStyle = 'rgba(233, 241, 250, ' + (twinkle * horizonFade * 0.8).toFixed(2) + ')';
+      ctx.fillStyle = 'rgba(233, 241, 250, ' + (twinkle * horizonFade * starVis).toFixed(2) + ')';
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
       ctx.fill();
@@ -1829,16 +2469,17 @@
     // Moon & soft atmospheric halo
     const moonX = 1045;
     const moonY = 112;
+    const moonAlpha = isStorm ? 0.36 : 0.92;
     const outerMoonGlow = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 150);
-    outerMoonGlow.addColorStop(0, 'rgba(233, 241, 250, 0.22)');
-    outerMoonGlow.addColorStop(0.45, 'rgba(130, 178, 204, 0.08)');
+    outerMoonGlow.addColorStop(0, 'rgba(233, 241, 250, ' + (isStorm ? '0.11' : '0.22') + ')');
+    outerMoonGlow.addColorStop(0.45, 'rgba(130, 178, 204, ' + (isStorm ? '0.04' : '0.08') + ')');
     outerMoonGlow.addColorStop(1, 'rgba(19, 53, 79, 0)');
     ctx.fillStyle = outerMoonGlow;
     ctx.beginPath();
     ctx.arc(moonX, moonY, 150, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(236, 244, 252, 0.92)';
+    ctx.fillStyle = 'rgba(236, 244, 252, ' + moonAlpha + ')';
     ctx.beginPath();
     ctx.arc(moonX, moonY, 23, 0, Math.PI * 2);
     ctx.fill();
@@ -1849,14 +2490,184 @@
     ctx.arc(moonX - 7, moonY - 4, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // Drifting evening clouds
-    renderClouds(ctx);
+    // Drifting clouds (or heavy storm banks in Level 2)
+    if (isStorm) {
+      renderStormClouds(ctx);
+    } else {
+      renderClouds(ctx);
+    }
 
     // Distant coastal mountains & island silhouettes
     renderDistantCoast(ctx);
 
     // Dark animated ocean with moonlight shimmer
     renderOcean(ctx, moonX);
+  }
+
+  function renderDistantLightning(ctx) {
+    const flash = stormState.lightning.flash;
+    const bx = stormState.lightning.boltX;
+
+    ctx.fillStyle = 'rgba(166, 212, 255, ' + (flash * 0.16).toFixed(2) + ')';
+    ctx.fillRect(0, 0, WORLD_WIDTH, 520);
+
+    // Forked distant silhouette bolt above the horizon
+    ctx.save();
+    ctx.strokeStyle = 'rgba(225, 244, 255, ' + Math.min(0.85, flash * 0.95).toFixed(2) + ')';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(bx, 38);
+    ctx.lineTo(bx - 16, 98);
+    ctx.lineTo(bx + 8, 146);
+    ctx.lineTo(bx - 22, 218);
+    ctx.lineTo(bx + 6, 272);
+    ctx.moveTo(bx + 8, 146);
+    ctx.lineTo(bx + 34, 198);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderStormClouds(ctx) {
+    const flash = stormState.lightning.flash;
+    for (let i = 0; i < stormState.stormClouds.length; i++) {
+      const c = stormState.stormClouds[i];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+
+      const grad = ctx.createLinearGradient(0, -c.height, 0, c.height * 0.7);
+      const topR = Math.round(32 + flash * 48);
+      const topG = Math.round(52 + flash * 64);
+      const topB = Math.round(78 + flash * 82);
+      grad.addColorStop(0, 'rgba(' + topR + ', ' + topG + ', ' + topB + ', ' + c.alpha.toFixed(2) + ')');
+      grad.addColorStop(0.55, 'rgba(14, 28, 46, ' + Math.min(0.82, c.alpha + 0.14).toFixed(2) + ')');
+      grad.addColorStop(1, 'rgba(6, 15, 28, ' + (c.alpha * 0.7).toFixed(2) + ')');
+      ctx.fillStyle = grad;
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c.width * 0.5, c.height * 0.56, 0, 0, Math.PI * 2);
+      ctx.ellipse(-c.width * 0.28, 6, c.width * 0.34, c.height * 0.45, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.width * 0.27, 5, c.width * 0.32, c.height * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderRotatingSpotlight(ctx) {
+    const lens = currentLevel.lens;
+    const spot = stormState.spotlight;
+    const range = spot.range || 1180;
+    const halfSpread = spot.halfSpread || 0.19;
+
+    ctx.save();
+    ctx.translate(lens.x, lens.y);
+    ctx.rotate(spot.angle);
+
+    // 1. Soft atmospheric outer glow cone
+    const outerHalfH = Math.tan(halfSpread * 1.48) * range;
+    const outerGrad = ctx.createLinearGradient(0, 0, range, 0);
+    outerGrad.addColorStop(0, 'rgba(135, 224, 248, 0.16)');
+    outerGrad.addColorStop(0.45, 'rgba(244, 195, 92, 0.08)');
+    outerGrad.addColorStop(1, 'rgba(244, 195, 92, 0)');
+    ctx.fillStyle = outerGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(range, -outerHalfH);
+    ctx.lineTo(range, outerHalfH);
+    ctx.lineTo(0, 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Warm mid beam
+    const midHalfH = Math.tan(halfSpread) * range;
+    const midGrad = ctx.createLinearGradient(0, 0, range * 0.92, 0);
+    midGrad.addColorStop(0, 'rgba(255, 232, 165, 0.24)');
+    midGrad.addColorStop(0.5, 'rgba(244, 195, 92, 0.1)');
+    midGrad.addColorStop(1, 'rgba(244, 195, 92, 0)');
+    ctx.fillStyle = midGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(range * 0.92, -midHalfH);
+    ctx.lineTo(range * 0.92, midHalfH);
+    ctx.lineTo(0, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Bright central core
+    const coreHalfH = Math.tan(halfSpread * 0.36) * range * 0.85;
+    const coreGrad = ctx.createLinearGradient(0, 0, range * 0.85, 0);
+    coreGrad.addColorStop(0, 'rgba(255, 245, 210, 0.34)');
+    coreGrad.addColorStop(0.45, 'rgba(255, 224, 145, 0.12)');
+    coreGrad.addColorStop(1, 'rgba(255, 224, 145, 0)');
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -4);
+    ctx.lineTo(range * 0.85, -coreHalfH);
+    ctx.lineTo(range * 0.85, coreHalfH);
+    ctx.lineTo(0, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function renderMovingFog(ctx) {
+    const lens = currentLevel.lens;
+    const spotAngle = stormState.spotlight.angle;
+    const halfSpread = (stormState.spotlight.halfSpread || 0.19) * 1.25;
+
+    for (let i = 0; i < stormState.fogBands.length; i++) {
+      const band = stormState.fogBands[i];
+      const sway = Math.sin(runtime.ambientTime * 0.35 + i * 1.3) * 10 * (band.parallax || 0.7);
+      const cx = band.x + sway;
+      const cy = band.y;
+
+      // Measure illumination where rotating spotlight intersects this fog band
+      let spotHit = 0;
+      const sampleXs = [cx - band.width * 0.25, cx, cx + band.width * 0.25];
+      for (let s = 0; s < sampleXs.length; s++) {
+        const dx = sampleXs[s] - lens.x;
+        const dy = cy - lens.y;
+        if (dx > 0) {
+          const rayAngle = Math.atan2(dy, dx);
+          const angDiff = Math.abs(rayAngle - spotAngle);
+          if (angDiff < halfSpread) {
+            spotHit = Math.max(spotHit, 1 - angDiff / halfSpread);
+          }
+        }
+      }
+
+      const alpha = Math.min(0.32, band.baseAlpha + spotHit * 0.19);
+      const r = Math.round(138 + spotHit * 110);
+      const g = Math.round(176 + spotHit * 58);
+      const b = Math.round(204 - spotHit * 28);
+
+      ctx.save();
+      const fogGrad = ctx.createRadialGradient(cx, cy, band.height * 0.15, cx, cy, band.width * 0.55);
+      fogGrad.addColorStop(0, 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha.toFixed(2) + ')');
+      fogGrad.addColorStop(0.55, 'rgba(130, 172, 198, ' + (alpha * 0.65).toFixed(2) + ')');
+      fogGrad.addColorStop(1, 'rgba(110, 152, 182, 0)');
+      ctx.fillStyle = fogGrad;
+
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, band.width * 0.52, band.height * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderRain(ctx) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < stormState.rain.length; i++) {
+      const drop = stormState.rain[i];
+      ctx.strokeStyle = 'rgba(176, 212, 236, ' + drop.alpha.toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.moveTo(drop.x, drop.y);
+      ctx.lineTo(drop.x - 3.2, drop.y + drop.length);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function renderClouds(ctx) {
@@ -2291,40 +3102,42 @@
     ctx.lineTo(lens.x + 50, topY - 22);
     ctx.stroke();
 
-    // Smoothly rotating soft lighthouse beacon (always active, brightens with puzzle progress)
-    const beaconAngle = Math.sin(runtime.ambientTime * 0.48) * 0.34;
-    const isPrismSolved = chordState.enabled ? chordState.isSolved : puzzleProgress.isSolved;
-    const beamStrength = isPrismSolved ? 0.4 : (0.12 + solvedRatio * 0.22);
-    ctx.save();
-    ctx.translate(lens.x, lens.y);
-    ctx.rotate(beaconAngle);
+    // Smoothly rotating soft lighthouse beacon in Level 1 (Level 2 uses dedicated rotating spotlight)
+    if (!stormState.enabled) {
+      const beaconAngle = Math.sin(runtime.ambientTime * 0.48) * 0.34;
+      const isPrismSolved = chordState.enabled ? chordState.isSolved : puzzleProgress.isSolved;
+      const beamStrength = isPrismSolved ? 0.4 : (0.12 + solvedRatio * 0.22);
+      ctx.save();
+      ctx.translate(lens.x, lens.y);
+      ctx.rotate(beaconAngle);
 
-    const beamGradRight = ctx.createLinearGradient(0, 0, 620, 0);
-    beamGradRight.addColorStop(0, 'rgba(255, 232, 165, ' + beamStrength.toFixed(2) + ')');
-    beamGradRight.addColorStop(0.55, 'rgba(244, 195, 92, ' + (beamStrength * 0.35).toFixed(2) + ')');
-    beamGradRight.addColorStop(1, 'rgba(244, 195, 92, 0)');
-    ctx.fillStyle = beamGradRight;
-    ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(640, -125);
-    ctx.lineTo(640, 125);
-    ctx.lineTo(0, 14);
-    ctx.closePath();
-    ctx.fill();
+      const beamGradRight = ctx.createLinearGradient(0, 0, 620, 0);
+      beamGradRight.addColorStop(0, 'rgba(255, 232, 165, ' + beamStrength.toFixed(2) + ')');
+      beamGradRight.addColorStop(0.55, 'rgba(244, 195, 92, ' + (beamStrength * 0.35).toFixed(2) + ')');
+      beamGradRight.addColorStop(1, 'rgba(244, 195, 92, 0)');
+      ctx.fillStyle = beamGradRight;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(640, -125);
+      ctx.lineTo(640, 125);
+      ctx.lineTo(0, 14);
+      ctx.closePath();
+      ctx.fill();
 
-    const beamGradLeft = ctx.createLinearGradient(0, 0, -620, 0);
-    beamGradLeft.addColorStop(0, 'rgba(255, 232, 165, ' + (beamStrength * 0.85).toFixed(2) + ')');
-    beamGradLeft.addColorStop(0.55, 'rgba(244, 195, 92, ' + (beamStrength * 0.3).toFixed(2) + ')');
-    beamGradLeft.addColorStop(1, 'rgba(244, 195, 92, 0)');
-    ctx.fillStyle = beamGradLeft;
-    ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(-640, -125);
-    ctx.lineTo(-640, 125);
-    ctx.lineTo(0, 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+      const beamGradLeft = ctx.createLinearGradient(0, 0, -620, 0);
+      beamGradLeft.addColorStop(0, 'rgba(255, 232, 165, ' + (beamStrength * 0.85).toFixed(2) + ')');
+      beamGradLeft.addColorStop(0.55, 'rgba(244, 195, 92, ' + (beamStrength * 0.3).toFixed(2) + ')');
+      beamGradLeft.addColorStop(1, 'rgba(244, 195, 92, 0)');
+      ctx.fillStyle = beamGradLeft;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(-640, -125);
+      ctx.lineTo(-640, 125);
+      ctx.lineTo(0, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Lantern glass housing & cupola dome
     ctx.fillStyle = 'rgba(13, 31, 51, 0.58)';
@@ -2482,27 +3295,29 @@
     }
 
     if (gateStatus.lockState === 'resonating' || gateStatus.lockState === 'unlocked') {
+      const beamOriginX = refractionState.enabled ? refractionState.receiver.x : lens.x;
+      const beamOriginY = refractionState.enabled ? refractionState.receiver.y : lens.y;
       const gx = gateStatus.x + gateStatus.width * 0.5;
       const gy = gateStatus.y + 18;
       const t = Math.max(0.05, Math.min(1, gateStatus.beamProgress));
-      const endX = lens.x + (gx - lens.x) * t;
-      const endY = lens.y + (gy - lens.y) * t;
+      const endX = beamOriginX + (gx - beamOriginX) * t;
+      const endY = beamOriginY + (gy - beamOriginY) * t;
       const isResonating = gateStatus.lockState === 'resonating';
       const pulse = 0.8 + 0.2 * Math.sin(runtime.ambientTime * (isResonating ? 14 : 4));
 
       ctx.save();
-      // Outer cyan acoustic halo beam
+      // Outer cyan acoustic/refraction halo beam
       ctx.strokeStyle = 'rgba(99, 216, 203, ' + ((isResonating ? 0.45 : 0.32) * pulse).toFixed(2) + ')';
       ctx.lineWidth = isResonating ? 10 : 7;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(lens.x, lens.y);
+      ctx.moveTo(beamOriginX, beamOriginY);
       ctx.lineTo(endX, endY);
       ctx.stroke();
 
       // Traveling harmonic wave filament along beam axis
-      const dx = endX - lens.x;
-      const dy = endY - lens.y;
+      const dx = endX - beamOriginX;
+      const dy = endY - beamOriginY;
       const len = Math.max(1, Math.hypot(dx, dy));
       const nx = -dy / len;
       const ny = dx / len;
@@ -2514,8 +3329,8 @@
         const u = s / steps;
         const envelope = Math.sin(u * Math.PI);
         const wave = Math.sin(u * 18 - runtime.ambientTime * 11) * 7 * envelope;
-        const px = lens.x + dx * u + nx * wave;
-        const py = lens.y + dy * u + ny * wave;
+        const px = beamOriginX + dx * u + nx * wave;
+        const py = beamOriginY + dy * u + ny * wave;
         if (s === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -2525,7 +3340,7 @@
       ctx.strokeStyle = 'rgba(255, 236, 178, ' + ((isResonating ? 0.92 : 0.65) * pulse).toFixed(2) + ')';
       ctx.lineWidth = isResonating ? 3.2 : 2.4;
       ctx.beginPath();
-      ctx.moveTo(lens.x, lens.y);
+      ctx.moveTo(beamOriginX, beamOriginY);
       ctx.lineTo(endX, endY);
       ctx.stroke();
 
@@ -2540,6 +3355,226 @@
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  function renderRefractionBeamSegment(ctx, x1, y1, x2, y2, active) {
+    const pulse = 0.84 + 0.16 * Math.sin(runtime.ambientTime * 5.2);
+    ctx.save();
+    ctx.lineCap = 'round';
+
+    ctx.strokeStyle = active
+      ? 'rgba(99, 216, 203, ' + (0.34 * pulse).toFixed(2) + ')'
+      : 'rgba(135, 224, 248, 0.16)';
+    ctx.lineWidth = active ? 9 : 4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = active
+      ? 'rgba(255, 234, 170, ' + (0.9 * pulse).toFixed(2) + ')'
+      : 'rgba(135, 224, 248, 0.5)';
+    ctx.lineWidth = active ? 2.8 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    if (active) {
+      ctx.strokeStyle = 'rgba(255, 249, 226, 0.78)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([8, 12]);
+      ctx.lineDashOffset = -runtime.ambientTime * 68;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderRefractionPuzzle(ctx) {
+    const crystals = refractionState.crystals;
+    const rec = refractionState.receiver;
+    const em = refractionState.emitter;
+    if (!crystals || crystals.length === 0) return;
+
+    // 1. Lighthouse emitter -> Prism I incoming beam
+    renderRefractionBeamSegment(ctx, em.x, em.y, crystals[0].x, crystals[0].y, true);
+
+    // 2. Refracted beams from each Prism Crystal
+    for (let i = 0; i < crystals.length; i++) {
+      const c = crystals[i];
+      const nextTarget = i < crystals.length - 1 ? crystals[i + 1] : rec;
+      const isAlignedAngle = c.angleIndex === c.targetAngleIndex && Math.abs(c.currentAngle - c.targetAngle) < 0.08;
+
+      if (c.lit && isAlignedAngle) {
+        renderRefractionBeamSegment(ctx, c.x, c.y, nextTarget.x, nextTarget.y, true);
+      } else if (c.lit) {
+        const rayLen = 235;
+        const rx = c.x + Math.cos(c.currentAngle) * rayLen;
+        const ry = c.y + Math.sin(c.currentAngle) * rayLen;
+        const rayGrad = ctx.createLinearGradient(c.x, c.y, rx, ry);
+        rayGrad.addColorStop(0, 'rgba(255, 232, 165, 0.82)');
+        rayGrad.addColorStop(0.55, 'rgba(99, 216, 203, 0.42)');
+        rayGrad.addColorStop(1, 'rgba(99, 216, 203, 0)');
+        ctx.save();
+        ctx.strokeStyle = rayGrad;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Subtle dashed sighting ray so player can read crystal angle before upstream beam reaches it
+        const aimLen = 145;
+        ctx.save();
+        ctx.strokeStyle = isAlignedAngle ? 'rgba(244, 195, 92, 0.46)' : 'rgba(135, 224, 248, 0.28)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(c.x + Math.cos(c.currentAngle) * aimLen, c.y + Math.sin(c.currentAngle) * aimLen);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3. Draw Reflective Crystal Prisms on pedestals
+    for (let i = 0; i < crystals.length; i++) {
+      const c = crystals[i];
+      const isNearby = playerStatus.nearbyCrystalId === c.id;
+      const isHovered = carillonState.hoveredCrystalId === c.id;
+      const isAligned = c.angleIndex === c.targetAngleIndex;
+
+      // Pedestal anchored to ledge surface (~47-48px below crystal center)
+      ctx.save();
+      ctx.fillStyle = '#182d44';
+      ctx.strokeStyle = 'rgba(137, 160, 184, 0.48)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(c.x - 14, c.y + 47);
+      ctx.lineTo(c.x - 8, c.y + 18);
+      ctx.lineTo(c.x + 8, c.y + 18);
+      ctx.lineTo(c.x + 14, c.y + 47);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isAligned ? PALETTE.goldWarm : '#4e7194';
+      ctx.fillRect(c.x - 10, c.y + 16, 20, 4);
+
+      // Halo glow around crystal head
+      const haloRadius = c.radius + 16 + c.pulse * 12;
+      const haloGrad = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, haloRadius);
+      if (c.lit && isAligned) {
+        haloGrad.addColorStop(0, 'rgba(255, 232, 165, 0.52)');
+        haloGrad.addColorStop(0.55, 'rgba(99, 216, 203, 0.25)');
+      } else if (c.lit || isNearby || isHovered) {
+        haloGrad.addColorStop(0, 'rgba(135, 224, 248, 0.38)');
+        haloGrad.addColorStop(0.6, 'rgba(99, 216, 203, 0.14)');
+      } else {
+        haloGrad.addColorStop(0, 'rgba(135, 224, 248, 0.14)');
+      }
+      haloGrad.addColorStop(1, 'rgba(135, 224, 248, 0)');
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, haloRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isNearby || isHovered) {
+        ctx.strokeStyle = isAligned ? 'rgba(244, 195, 92, 0.72)' : 'rgba(135, 224, 248, 0.72)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.radius + 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Rotating mirror prism assembly
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.currentAngle);
+
+      ctx.strokeStyle = isAligned ? PALETTE.goldBright : '#87e0f8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, c.radius - 2, -0.85, 0.85);
+      ctx.stroke();
+
+      // Faceted hexagonal/diamond optical prism oriented along beam axis
+      const prismGrad = ctx.createLinearGradient(-14, -14, 18, 14);
+      prismGrad.addColorStop(0, isAligned ? '#fff2c2' : '#d5f4ff');
+      prismGrad.addColorStop(0.55, isAligned ? '#f4c35c' : '#63d8cb');
+      prismGrad.addColorStop(1, '#265c7a');
+      ctx.fillStyle = prismGrad;
+      ctx.strokeStyle = 'rgba(244, 250, 255, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(20, 0);
+      ctx.lineTo(4, -13);
+      ctx.lineTo(-14, -7);
+      ctx.lineTo(-14, 7);
+      ctx.lineTo(4, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Bright optical core glint & aperture tip
+      ctx.fillStyle = isAligned ? PALETTE.goldBright : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(20, 0, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Prism label above crystal
+      ctx.font = '700 12px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isAligned ? PALETTE.goldBright : PALETTE.silverBright;
+      ctx.fillText(c.label + (isAligned ? ' ✓' : ''), c.x, c.y - 36);
+    }
+
+    // 4. Storm Receiver pedestal & collector orb
+    ctx.save();
+    ctx.fillStyle = '#15293e';
+    ctx.strokeStyle = rec.lit ? 'rgba(244, 195, 92, 0.72)' : 'rgba(137, 160, 184, 0.48)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(rec.x - 18, rec.y + 48);
+    ctx.lineTo(rec.x - 10, rec.y + 18);
+    ctx.lineTo(rec.x + 10, rec.y + 18);
+    ctx.lineTo(rec.x + 18, rec.y + 48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const recGlowR = rec.lit ? 54 : 26;
+    const recGlow = ctx.createRadialGradient(rec.x, rec.y, 4, rec.x, rec.y, recGlowR);
+    recGlow.addColorStop(0, rec.lit ? 'rgba(255, 236, 178, 0.88)' : 'rgba(99, 216, 203, 0.28)');
+    recGlow.addColorStop(0.55, rec.lit ? 'rgba(99, 216, 203, 0.4)' : 'rgba(99, 216, 203, 0.08)');
+    recGlow.addColorStop(1, 'rgba(99, 216, 203, 0)');
+    ctx.fillStyle = recGlow;
+    ctx.beginPath();
+    ctx.arc(rec.x, rec.y, recGlowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Receiver containment arcs
+    ctx.strokeStyle = rec.lit ? PALETTE.goldBright : '#58829e';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(rec.x, rec.y, rec.radius - 5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = rec.lit ? PALETTE.goldBright : '#254a66';
+    ctx.beginPath();
+    ctx.arc(rec.x, rec.y, 12 + rec.pulse * 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '700 12px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = rec.lit ? PALETTE.goldBright : PALETTE.silverMuted;
+    ctx.fillText(rec.label + (rec.lit ? ' · Charged' : ''), rec.x, rec.y - 38);
+    ctx.restore();
   }
 
   function renderPlatforms(ctx) {
@@ -2832,9 +3867,12 @@
     ctx.rotate(lean);
 
     // Cloak body
-    ctx.fillStyle = PALETTE.playerCloak;
-    ctx.strokeStyle = PALETTE.playerTrim;
-    ctx.lineWidth = 1.8;
+    // Cloak body (flashes red on damage or cyan on heal)
+    const isDamaged = p.damageFlashTimer > 0;
+    const isHealed = p.healFlashTimer > 0;
+    ctx.fillStyle = isDamaged ? '#5c242b' : (isHealed ? '#1f4f5c' : PALETTE.playerCloak);
+    ctx.strokeStyle = isDamaged ? PALETTE.dangerRed : (isHealed ? '#63d8cb' : PALETTE.playerTrim);
+    ctx.lineWidth = (isDamaged || isHealed) ? 2.4 : 1.8;
     ctx.beginPath();
     ctx.moveTo(-10, -8);
     ctx.lineTo(10, -8);
@@ -2913,14 +3951,40 @@
   function renderPromptBadge(ctx) {
     if (gameStatus.mode !== 'playing') return;
 
-    // Active / selected note banner at top-center of stage
-    const selectedBell = bellStates.find(function (b) {
-      return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
-    });
-    const showActive = carillonState.activeNote.timer > 0 && carillonState.activeNote.note;
-    const bannerText = showActive
-      ? '♪ Resonating: ' + carillonState.activeNote.label + ' · ' + carillonState.activeNote.note + ' (' + Math.round(carillonState.activeNote.frequency) + ' Hz)'
-      : (selectedBell ? 'Selected Bell: [' + selectedBell.hotkey + '] ' + selectedBell.label + ' · ' + selectedBell.note + ' (' + Math.round(selectedBell.frequency) + ' Hz)' : '');
+    // Active / selected note or crystal banner at top-center of stage
+    let bannerText = '';
+    let bannerBorder = 'rgba(159, 178, 199, 0.35)';
+    let bannerColor = PALETTE.silverBright;
+
+    if (refractionState.enabled) {
+      const targetCrystal = refractionState.crystals.find(function (c) {
+        return c.id === (carillonState.hoveredCrystalId || playerStatus.nearbyCrystalId);
+      });
+      if (refractionState.isSolved) {
+        bannerText = '✨ Refracted Storm Path Complete · Storm Receiver Charged';
+        bannerBorder = 'rgba(244, 195, 92, 0.85)';
+        bannerColor = PALETTE.goldBright;
+      } else if (targetCrystal) {
+        const aligned = targetCrystal.angleIndex === targetCrystal.targetAngleIndex;
+        bannerText = targetCrystal.label + ' · ' + (aligned ? 'Aligned ✓' : 'Click or [E] to Rotate');
+        bannerBorder = aligned ? 'rgba(244, 195, 92, 0.85)' : 'rgba(99, 216, 203, 0.78)';
+        bannerColor = aligned ? PALETTE.goldBright : '#8eeae0';
+      } else {
+        bannerText = 'Light Refraction Path: ' + refractionState.alignedCount + ' / ' + refractionState.crystals.length + ' Prisms Aligned';
+      }
+    } else {
+      const selectedBell = bellStates.find(function (b) {
+        return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
+      });
+      const showActive = carillonState.activeNote.timer > 0 && carillonState.activeNote.note;
+      bannerText = showActive
+        ? '♪ Resonating: ' + carillonState.activeNote.label + ' · ' + carillonState.activeNote.note + ' (' + Math.round(carillonState.activeNote.frequency) + ' Hz)'
+        : (selectedBell ? 'Selected Bell: [' + selectedBell.hotkey + '] ' + selectedBell.label + ' · ' + selectedBell.note + ' (' + Math.round(selectedBell.frequency) + ' Hz)' : '');
+      if (showActive) {
+        bannerBorder = hexToRgba(carillonState.activeNote.color, 0.85);
+        bannerColor = carillonState.activeNote.color;
+      }
+    }
 
     if (bannerText) {
       ctx.font = '600 12px Segoe UI, sans-serif';
@@ -2931,12 +3995,10 @@
       drawRoundedRect(ctx, bxBanner, byBanner, bw, bh, 8);
       ctx.fillStyle = 'rgba(7, 17, 33, 0.84)';
       ctx.fill();
-      ctx.strokeStyle = showActive
-        ? hexToRgba(carillonState.activeNote.color, 0.85)
-        : 'rgba(159, 178, 199, 0.35)';
+      ctx.strokeStyle = bannerBorder;
       ctx.lineWidth = 1.2;
       ctx.stroke();
-      ctx.fillStyle = showActive ? carillonState.activeNote.color : PALETTE.silverBright;
+      ctx.fillStyle = bannerColor;
       ctx.textAlign = 'center';
       ctx.fillText(bannerText, WORLD_WIDTH * 0.5, byBanner + 17);
     }
@@ -3022,6 +4084,15 @@
       label = 'Press E / Enter · Enter Gate';
       bx = gateStatus.x + gateStatus.width * 0.5;
       by = gateStatus.y - 18;
+    } else if (refractionState.enabled && playerStatus.nearbyCrystalId) {
+      const crystal = refractionState.crystals.find(function (c) {
+        return c.id === playerStatus.nearbyCrystalId;
+      });
+      if (crystal) {
+        label = 'Press E / Enter · Rotate ' + crystal.label;
+        bx = crystal.x;
+        by = crystal.y - crystal.radius - 40;
+      }
     } else if (playerStatus.nearbyBellId) {
       const bell = bellStates.find(function (b) {
         return b.id === playerStatus.nearbyBellId;
@@ -3056,13 +4127,26 @@
   }
 
   function renderGuidanceBanner(ctx) {
-    if (gameStatus.mode !== 'playing' || currentLevelIndex !== 0) return;
+    if (gameStatus.mode !== 'playing' || (currentLevelIndex !== 0 && currentLevelIndex !== 1)) return;
 
     let hint = '';
     let borderColor = 'rgba(159, 178, 199, 0.3)';
     let textColor = PALETTE.silverBright;
 
-    if (gateStatus.lockState === 'unlocked') {
+    if (currentLevelIndex === 1) {
+      if (gateStatus.lockState === 'unlocked') {
+        hint = 'Objective: Walk through the glowing Lantern Gate to complete Level 2!';
+        borderColor = 'rgba(244, 195, 92, 0.72)';
+        textColor = PALETTE.goldBright;
+      } else if (gateStatus.lockState === 'resonating') {
+        hint = 'Light Path Connected! The Storm Receiver is unsealing the Lantern Gate…';
+        borderColor = 'rgba(99, 216, 203, 0.78)';
+        textColor = '#8eeae0';
+      } else {
+        hint = 'Objective: Climb the ledges & align Prism I–III (Click or E) to reach the Storm Receiver (' +
+          refractionState.alignedCount + '/3 aligned).';
+      }
+    } else if (gateStatus.lockState === 'unlocked') {
       hint = 'Objective: Walk through the glowing Lantern Gate to complete Level 1!';
       borderColor = 'rgba(244, 195, 92, 0.72)';
       textColor = PALETTE.goldBright;
@@ -3121,54 +4205,120 @@
     return mins + ':' + (secs < 10 ? '0' : '') + secs;
   }
 
+  function getCurrentObjectiveText() {
+    if (gameStatus.mode === 'title') return 'Begin Level 1';
+    if (gameStatus.mode === 'level2_intro') return 'Begin Level 2';
+    if (gameStatus.mode === 'paused') return 'Resume Game';
+    if (gameStatus.mode === 'gameover') return 'Restart Level';
+    if (gameStatus.mode === 'complete') {
+      return currentLevelIndex === 0 ? 'Continue to Level 2' : 'Level 2 Cleared';
+    }
+    if (gateStatus.lockState === 'unlocked') return 'Enter Lantern Gate';
+    if (gateStatus.lockState === 'resonating') return 'Gate Unsealing…';
+    return refractionState.enabled
+      ? 'Align 3 Prism Crystals'
+      : 'Play C Major (C4 · E4 · G4)';
+  }
+
   function updateHud() {
     if (!uiElements.hud) return;
 
-    uiElements.hudLevel.textContent = currentLevel.name;
+    syncGamePhase();
 
-    const statusLabels = {
+    const shortLevelName = currentLevel.name.replace(/^[IVX]+\s*·\s*/, '');
+    uiElements.hudLevel.textContent = 'Level ' + currentLevel.id + ' · ' + shortLevelName;
+
+    const phaseLabels = {
       title: 'Standby',
-      playing: 'Resonating',
+      intro: 'Level Intro',
+      playing: 'Playing',
       paused: 'Paused',
-      completing: 'Entering Gate',
-      complete: 'Completed',
+      puzzle_solved: 'Puzzle Solved',
+      gate_unlocked: 'Gate Unlocked',
+      completing: 'Completing',
+      completed: 'Completed',
+      gameover: 'Defeated',
       timeout: 'Expired',
       victory: 'Illuminated'
     };
-    uiElements.hudStatus.textContent = statusLabels[gameStatus.mode] || 'Active';
+    uiElements.hudStatus.textContent = phaseLabels[gameStatus.phase] || 'Playing';
+    uiElements.hudStatus.classList.toggle('is-paused', gameStatus.phase === 'paused');
+    uiElements.hudStatus.classList.toggle('is-cyan', gameStatus.phase === 'puzzle_solved');
+    uiElements.hudStatus.classList.toggle('is-gold', gameStatus.phase === 'gate_unlocked' || gameStatus.phase === 'completing' || gameStatus.phase === 'completed');
+    uiElements.hudStatus.classList.toggle('is-danger', gameStatus.phase === 'gameover' || gameStatus.phase === 'timeout');
 
+    // Player health bar & damage/heal visual flash
+    const hp = Math.max(0, Math.round(playerStatus.health));
+    const maxHp = Math.max(1, Math.round(playerStatus.maxHealth));
+    const hpPct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
+    if (uiElements.hudHealth) {
+      uiElements.hudHealth.textContent = hp + ' / ' + maxHp;
+    }
+    if (uiElements.hudHealthFill) {
+      uiElements.hudHealthFill.style.width = hpPct + '%';
+      uiElements.hudHealthFill.classList.toggle('is-low', hpPct <= 30);
+      const bar = uiElements.hudHealthFill.parentElement;
+      if (bar) bar.setAttribute('aria-valuenow', String(hp));
+    }
+    if (uiElements.hudHealthChip) {
+      uiElements.hudHealthChip.classList.toggle('is-damaged', playerStatus.damageFlashTimer > 0);
+      uiElements.hudHealthChip.classList.toggle('is-healed', playerStatus.healFlashTimer > 0);
+    }
+
+    if (uiElements.hudObjective) {
+      uiElements.hudObjective.textContent = getCurrentObjectiveText();
+    }
+
+    // Level-adaptive Puzzle & Interaction telemetry
     if (chordState.enabled) {
+      if (uiElements.hudPuzzleLabel) uiElements.hudPuzzleLabel.textContent = 'Carillon Chord';
       if (chordState.isSolved) {
-        uiElements.hudPuzzle.textContent = chordState.chordName + ' · Aligned';
+        uiElements.hudPuzzle.textContent = chordState.chordName + ' · Solved ✓';
       } else if (chordState.isActive) {
         uiElements.hudPuzzle.textContent =
           chordState.registeredNotes.length + ' / ' + chordState.requiredNotes.length + ' · ' + chordState.windowRemaining.toFixed(1) + 's';
       } else {
         uiElements.hudPuzzle.textContent = '0 / ' + chordState.requiredNotes.length + ' · C4 E4 G4';
       }
+    } else if (refractionState.enabled) {
+      if (uiElements.hudPuzzleLabel) uiElements.hudPuzzleLabel.textContent = 'Prism Refraction';
+      uiElements.hudPuzzle.textContent = refractionState.isSolved
+        ? refractionState.crystals.length + ' / ' + refractionState.crystals.length + ' · Aligned ✓'
+        : refractionState.alignedCount + ' / ' + refractionState.crystals.length + ' Prisms';
     } else {
-      const nextExpectedId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
-      const nextBell = bellStates.find(function (b) {
-        return b.id === nextExpectedId;
-      });
-      uiElements.hudPuzzle.textContent = puzzleProgress.isSolved
-        ? puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + ' · Aligned'
-        : puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + (nextBell ? ' · Next ' + nextBell.label : '');
+      if (uiElements.hudPuzzleLabel) uiElements.hudPuzzleLabel.textContent = 'Puzzle';
+      uiElements.hudPuzzle.textContent = puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps;
     }
 
     if (uiElements.hudNote) {
-      const displayBell = bellStates.find(function (b) {
-        return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
-      });
-      if (carillonState.activeNote.timer > 0 && carillonState.activeNote.note) {
-        uiElements.hudNote.textContent = carillonState.activeNote.note + ' · ' + Math.round(carillonState.activeNote.frequency) + ' Hz';
-        uiElements.hudNote.classList.add('is-gold');
-      } else if (displayBell) {
-        uiElements.hudNote.textContent = displayBell.label + ' · ' + displayBell.note;
-        uiElements.hudNote.classList.remove('is-gold');
+      if (refractionState.enabled) {
+        if (uiElements.hudNoteLabel) uiElements.hudNoteLabel.textContent = 'Selected Prism';
+        const displayCrystal = refractionState.crystals.find(function (c) {
+          return c.id === (carillonState.hoveredCrystalId || playerStatus.nearbyCrystalId);
+        });
+        if (displayCrystal) {
+          const isAligned = displayCrystal.angleIndex === displayCrystal.targetAngleIndex;
+          uiElements.hudNote.textContent = displayCrystal.label + (isAligned ? ' · Aligned' : ' · Aim');
+          uiElements.hudNote.classList.toggle('is-gold', isAligned);
+        } else {
+          uiElements.hudNote.textContent = refractionState.isSolved ? 'Receiver Lit' : 'Refraction';
+          uiElements.hudNote.classList.toggle('is-gold', refractionState.isSolved);
+        }
       } else {
-        uiElements.hudNote.textContent = '—';
-        uiElements.hudNote.classList.remove('is-gold');
+        if (uiElements.hudNoteLabel) uiElements.hudNoteLabel.textContent = 'Active Note';
+        const displayBell = bellStates.find(function (b) {
+          return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
+        });
+        if (carillonState.activeNote.timer > 0 && carillonState.activeNote.note) {
+          uiElements.hudNote.textContent = carillonState.activeNote.note + ' · ' + Math.round(carillonState.activeNote.frequency) + ' Hz';
+          uiElements.hudNote.classList.add('is-gold');
+        } else if (displayBell) {
+          uiElements.hudNote.textContent = displayBell.label + ' · ' + displayBell.note;
+          uiElements.hudNote.classList.remove('is-gold');
+        } else {
+          uiElements.hudNote.textContent = '—';
+          uiElements.hudNote.classList.remove('is-gold');
+        }
       }
     }
 
@@ -3181,6 +4331,10 @@
     uiElements.hudGate.classList.toggle('is-gold', gateStatus.lockState === 'unlocked');
     uiElements.hudGate.classList.toggle('is-cyan', gateStatus.lockState === 'resonating');
 
+    if (uiElements.hudProgress) {
+      uiElements.hudProgress.textContent = campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS;
+    }
+
     if (timer.limit > 0) {
       uiElements.hudTimer.textContent = formatTime(timer.remaining);
     } else {
@@ -3188,6 +4342,37 @@
     }
 
     uiElements.hudScore.textContent = String(score.total);
+
+    if (uiElements.pauseBtn) {
+      const isPaused = gameStatus.mode === 'paused';
+      uiElements.pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+      uiElements.pauseBtn.setAttribute('aria-pressed', String(isPaused));
+    }
+
+    if (uiElements.pauseLevelInfo) {
+      uiElements.pauseLevelInfo.textContent = 'Level ' + currentLevel.id + ' · ' + shortLevelName + ' — ' + getCurrentObjectiveText();
+    }
+
+    if (uiElements.titleProgress) {
+      uiElements.titleProgress.textContent =
+        'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' Chambers Completed';
+    }
+  }
+
+  function focusActiveOverlayPrimary() {
+    if (gameStatus.mode === 'paused' && uiElements.resumeBtn) {
+      uiElements.resumeBtn.focus();
+    } else if (gameStatus.mode === 'level2_intro' && uiElements.beginLevel2Btn) {
+      uiElements.beginLevel2Btn.focus();
+    } else if (gameStatus.mode === 'gameover' && uiElements.gameoverReplayBtn) {
+      uiElements.gameoverReplayBtn.focus();
+    } else if (gameStatus.mode === 'complete') {
+      if (currentLevelIndex === 0 && uiElements.nextLevelBtn) {
+        uiElements.nextLevelBtn.focus();
+      } else if (uiElements.completeReplayBtn) {
+        uiElements.completeReplayBtn.focus();
+      }
+    }
   }
 
   function syncOverlays() {
@@ -3195,26 +4380,53 @@
 
     uiElements.titleScreen.classList.toggle('is-hidden', gameStatus.mode !== 'title');
     uiElements.pauseScreen.classList.toggle('is-hidden', gameStatus.mode !== 'paused');
+    if (uiElements.level2IntroScreen) {
+      uiElements.level2IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level2_intro');
+    }
+    if (uiElements.gameoverScreen) {
+      uiElements.gameoverScreen.classList.toggle('is-hidden', gameStatus.mode !== 'gameover');
+    }
+
+    if (uiElements.continueLevel2Btn) {
+      const hasClearedL1 = campaignProgress.completedLevels.indexOf(1) !== -1;
+      uiElements.continueLevel2Btn.style.display = hasClearedL1 ? '' : 'none';
+    }
 
     const showComplete = gameStatus.mode === 'complete' || gameStatus.mode === 'victory' || gameStatus.mode === 'timeout';
     uiElements.completeScreen.classList.toggle('is-hidden', !showComplete);
 
     if (gameStatus.mode === 'complete') {
-      uiElements.completeEyebrow.textContent = 'The Silent Beacon Awakens';
-      uiElements.completeHeading.textContent = 'LEVEL 1 COMPLETED';
-      uiElements.completeSummary.textContent =
-        'The Beacon-Prism blazes over the dark sea once more, answering your C Major carillon ' +
-        '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
-        'Beyond the unsealed Lantern Gate, distant lightning flickers over the outer spire.';
-      if (uiElements.completeTeaser) {
-        uiElements.completeTeaser.style.display = '';
+      if (currentLevelIndex === 0) {
+        uiElements.completeEyebrow.textContent = 'The Silent Beacon Awakens';
+        uiElements.completeHeading.textContent = 'LEVEL 1 COMPLETED';
+        uiElements.completeSummary.textContent =
+          'The Beacon-Prism blazes over the dark sea once more, answering your C Major carillon ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+          'Beyond the unsealed Lantern Gate, distant lightning flickers over the outer spire.';
+        if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.style.display = '';
+        }
+        uiElements.nextLevelBtn.style.display = '';
+        uiElements.nextLevelBtn.textContent = 'Continue to Level 2';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 1';
+      } else {
+        uiElements.completeEyebrow.textContent = 'The Refracted Storm Calms';
+        uiElements.completeHeading.textContent = 'LEVEL 2 COMPLETED';
+        uiElements.completeSummary.textContent =
+          'You aligned the storm prisms, channeled the lighthouse beam to the Storm Receiver, and cleared the coastal fog ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+          'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
+        if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.style.display = 'none';
+        }
+        uiElements.nextLevelBtn.style.display = 'none';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 2';
       }
-      uiElements.nextLevelBtn.style.display = 'none';
     } else if (gameStatus.mode === 'victory') {
       uiElements.completeEyebrow.textContent = 'Grand Carillon Restored';
       uiElements.completeHeading.textContent = 'The Beacon Burns Bright';
       uiElements.completeSummary.textContent =
-        'All three Fresnel chambers resonate in harmony. Final resonance score: ' + score.total + '.';
+        'All completed chambers resonate in harmony. Final resonance score: ' + score.total + '.';
       if (uiElements.completeTeaser) {
         uiElements.completeTeaser.style.display = 'none';
       }
@@ -3224,12 +4436,27 @@
       uiElements.completeEyebrow.textContent = 'Tide Clock Expired';
       uiElements.completeHeading.textContent = 'The Chimes Faded';
       uiElements.completeSummary.textContent =
-        'The timer ran out before entering the Lantern Gate. Strike the bells quickly in order!';
+        'The timer ran out before entering the Lantern Gate. Restart the chamber and try again!';
       if (uiElements.completeTeaser) {
         uiElements.completeTeaser.style.display = 'none';
       }
       uiElements.nextLevelBtn.style.display = 'none';
     }
+
+    focusActiveOverlayPrimary();
+  }
+
+  function handleMenuArrowNavigation(direction) {
+    const activeOverlay = document.querySelector('.overlay-screen:not(.is-hidden)');
+    if (!activeOverlay) return false;
+    const buttons = Array.prototype.slice.call(activeOverlay.querySelectorAll('button')).filter(function (btn) {
+      return btn.style.display !== 'none' && !btn.disabled;
+    });
+    if (buttons.length === 0) return false;
+    const idx = buttons.indexOf(document.activeElement);
+    const nextIdx = idx === -1 ? 0 : (idx + direction + buttons.length) % buttons.length;
+    buttons[nextIdx].focus();
+    return true;
   }
 
   function bindInputs() {
@@ -3238,6 +4465,14 @@
       const targetTag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
       const isTextInput = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT';
       if (isTextInput) return;
+
+      // Accessible keyboard navigation inside visible menu dialogs
+      if (gameStatus.mode !== 'playing' && (code === 'ArrowDown' || code === 'ArrowUp')) {
+        if (handleMenuArrowNavigation(code === 'ArrowDown' ? 1 : -1)) {
+          e.preventDefault();
+          return;
+        }
+      }
 
       // Prevent browser scrolling and focus cycling during active gameplay
       if (gameStatus.mode === 'playing' && (
@@ -3308,6 +4543,7 @@
     runtime.canvas.addEventListener('pointermove', function (e) {
       if (gameStatus.mode !== 'playing') {
         carillonState.hoveredBellId = null;
+        carillonState.hoveredCrystalId = null;
         runtime.canvas.style.cursor = 'default';
         return;
       }
@@ -3315,17 +4551,21 @@
       inputState.pointer.x = pos.x;
       inputState.pointer.y = pos.y;
       const hoveredBell = findBellAtWorldPoint(pos.x, pos.y);
+      const hoveredCrystal = findCrystalAtWorldPoint(pos.x, pos.y);
       const nextHoveredId = hoveredBell ? hoveredBell.id : null;
-      if (carillonState.hoveredBellId !== nextHoveredId) {
+      const nextHoveredCrystalId = hoveredCrystal ? hoveredCrystal.id : null;
+      if (carillonState.hoveredBellId !== nextHoveredId || carillonState.hoveredCrystalId !== nextHoveredCrystalId) {
         carillonState.hoveredBellId = nextHoveredId;
+        carillonState.hoveredCrystalId = nextHoveredCrystalId;
         updateHud();
       }
       const overOpenGate = gateStatus.isOpen && pointInRect(pos.x, pos.y, gateStatus);
-      runtime.canvas.style.cursor = (hoveredBell || overOpenGate) ? 'pointer' : 'default';
+      runtime.canvas.style.cursor = (hoveredBell || hoveredCrystal || overOpenGate) ? 'pointer' : 'default';
     });
 
     runtime.canvas.addEventListener('pointerleave', function () {
       carillonState.hoveredBellId = null;
+      carillonState.hoveredCrystalId = null;
       runtime.canvas.style.cursor = 'default';
     });
 
@@ -3380,9 +4620,15 @@
 
   function toggleMute() {
     audioEngine.muted = !audioEngine.muted;
+    const label = audioEngine.muted ? 'Audio: Off' : 'Audio: On';
+    const pressed = String(audioEngine.muted);
     if (uiElements.muteBtn) {
-      uiElements.muteBtn.textContent = audioEngine.muted ? 'Sound: Off' : 'Sound: On';
-      uiElements.muteBtn.setAttribute('aria-pressed', String(audioEngine.muted));
+      uiElements.muteBtn.textContent = label;
+      uiElements.muteBtn.setAttribute('aria-pressed', pressed);
+    }
+    if (uiElements.pauseMuteBtn) {
+      uiElements.pauseMuteBtn.textContent = label;
+      uiElements.pauseMuteBtn.setAttribute('aria-pressed', pressed);
     }
   }
 
@@ -3390,21 +4636,38 @@
     uiElements.hud = document.getElementById('hud');
     uiElements.hudLevel = document.getElementById('hud-level');
     uiElements.hudStatus = document.getElementById('hud-status');
+    uiElements.hudHealthChip = document.getElementById('hud-health-chip');
+    uiElements.hudHealth = document.getElementById('hud-health');
+    uiElements.hudHealthFill = document.getElementById('hud-health-fill');
+    uiElements.hudObjective = document.getElementById('hud-objective');
+    uiElements.hudPuzzleLabel = document.getElementById('hud-puzzle-label');
     uiElements.hudPuzzle = document.getElementById('hud-puzzle');
+    uiElements.hudNoteLabel = document.getElementById('hud-note-label');
     uiElements.hudNote = document.getElementById('hud-note');
     uiElements.hudGate = document.getElementById('hud-gate');
+    uiElements.hudProgress = document.getElementById('hud-progress');
     uiElements.hudTimer = document.getElementById('hud-timer');
     uiElements.hudScore = document.getElementById('hud-score');
 
     uiElements.titleScreen = document.getElementById('title-screen');
+    uiElements.titleProgress = document.getElementById('title-progress');
+    uiElements.continueLevel2Btn = document.getElementById('continue-level2-btn');
+    uiElements.level2IntroScreen = document.getElementById('level2-intro-screen');
     uiElements.pauseScreen = document.getElementById('pause-screen');
+    uiElements.pauseLevelInfo = document.getElementById('pause-level-info');
+    uiElements.pauseMuteBtn = document.getElementById('pause-mute-btn');
     uiElements.completeScreen = document.getElementById('complete-screen');
+    uiElements.gameoverScreen = document.getElementById('gameover-screen');
+    uiElements.gameoverReplayBtn = document.getElementById('gameover-replay-btn');
+    uiElements.gameoverTitleBtn = document.getElementById('gameover-title-btn');
     uiElements.completeEyebrow = document.getElementById('complete-eyebrow');
     uiElements.completeHeading = document.getElementById('complete-heading');
     uiElements.completeSummary = document.getElementById('complete-summary');
     uiElements.completeTeaser = document.getElementById('complete-teaser');
 
     uiElements.startBtn = document.getElementById('start-btn');
+    uiElements.beginLevel2Btn = document.getElementById('begin-level2-btn');
+    uiElements.introTitleBtn = document.getElementById('intro-title-btn');
     uiElements.muteBtn = document.getElementById('mute-btn');
     uiElements.pauseBtn = document.getElementById('pause-btn');
     uiElements.resetBtn = document.getElementById('reset-btn');
@@ -3417,7 +4680,19 @@
     uiElements.completeTitleBtn = document.getElementById('complete-title-btn');
 
     uiElements.startBtn.addEventListener('click', startGame);
+    if (uiElements.continueLevel2Btn) {
+      uiElements.continueLevel2Btn.addEventListener('click', continueFromTitle);
+    }
+    if (uiElements.beginLevel2Btn) {
+      uiElements.beginLevel2Btn.addEventListener('click', beginLevel2);
+    }
+    if (uiElements.introTitleBtn) {
+      uiElements.introTitleBtn.addEventListener('click', returnToTitle);
+    }
     uiElements.muteBtn.addEventListener('click', toggleMute);
+    if (uiElements.pauseMuteBtn) {
+      uiElements.pauseMuteBtn.addEventListener('click', toggleMute);
+    }
     uiElements.pauseBtn.addEventListener('click', togglePause);
     uiElements.resetBtn.addEventListener('click', resetCurrentChamber);
     uiElements.titleBtn.addEventListener('click', returnToTitle);
@@ -3427,6 +4702,12 @@
     uiElements.nextLevelBtn.addEventListener('click', advanceToNextLevel);
     uiElements.completeReplayBtn.addEventListener('click', resetCurrentChamber);
     uiElements.completeTitleBtn.addEventListener('click', returnToTitle);
+    if (uiElements.gameoverReplayBtn) {
+      uiElements.gameoverReplayBtn.addEventListener('click', resetCurrentChamber);
+    }
+    if (uiElements.gameoverTitleBtn) {
+      uiElements.gameoverTitleBtn.addEventListener('click', returnToTitle);
+    }
   }
 
   function gameLoop(timestamp) {
@@ -3453,6 +4734,7 @@
     runtime.clouds = createClouds(7);
     runtime.ambientMotes = createAmbientMotes(26);
 
+    loadCampaignProgress();
     bindUiElements();
     bindInputs();
     resizeCanvas();
@@ -3470,14 +4752,19 @@
   window.FresnelCarillon = Object.freeze({
     initGame: initGame,
     resetGame: resetGame,
+    damagePlayer: damagePlayer,
+    healPlayer: healPlayer,
     getState: function () {
       return {
         currentLevel: currentLevel,
         gameStatus: gameStatus,
+        campaignProgress: campaignProgress,
         playerStatus: playerStatus,
         bellStates: bellStates,
         carillonState: carillonState,
         chordState: chordState,
+        stormState: stormState,
+        refractionState: refractionState,
         puzzleProgress: puzzleProgress,
         gateStatus: gateStatus,
         guidanceState: guidanceState,

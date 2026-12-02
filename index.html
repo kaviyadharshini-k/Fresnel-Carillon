@@ -11,19 +11,32 @@
     <header id="hud" class="hud" aria-label="Game status">
       <div class="hud-group">
         <div class="hud-chip">
-          <span class="hud-label">Chamber</span>
-          <span id="hud-level" class="hud-value">I · The Silent Beacon</span>
+          <span class="hud-label">Level</span>
+          <span id="hud-level" class="hud-value">Level 1 · The Silent Beacon</span>
         </div>
         <div class="hud-chip">
           <span class="hud-label">Status</span>
           <span id="hud-status" class="hud-value">Standby</span>
         </div>
+        <div id="hud-health-chip" class="hud-chip hud-chip-health" aria-live="polite">
+          <div class="hud-health-top">
+            <span class="hud-label">Health</span>
+            <span id="hud-health" class="hud-value hud-health-text">100 / 100</span>
+          </div>
+          <div class="health-bar" role="progressbar" aria-label="Player health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="hud-health-fill" class="health-bar-fill" style="width: 100%"></div>
+          </div>
+        </div>
         <div class="hud-chip hud-chip-wide">
-          <span class="hud-label">Carillon Sequence</span>
-          <span id="hud-puzzle" class="hud-value">0 / 5</span>
+          <span class="hud-label">Objective</span>
+          <span id="hud-objective" class="hud-value">Play C Major (C4 · E4 · G4)</span>
+        </div>
+        <div class="hud-chip hud-chip-wide">
+          <span id="hud-puzzle-label" class="hud-label">Carillon Chord</span>
+          <span id="hud-puzzle" class="hud-value">0 / 3 · C4 E4 G4</span>
         </div>
         <div class="hud-chip">
-          <span class="hud-label">Active Note</span>
+          <span id="hud-note-label" class="hud-label">Active Note</span>
           <span id="hud-note" class="hud-value">—</span>
         </div>
         <div class="hud-chip">
@@ -34,6 +47,10 @@
 
       <div class="hud-group hud-group-right">
         <div class="hud-chip">
+          <span class="hud-label">Progress</span>
+          <span id="hud-progress" class="hud-value">0 / 8</span>
+        </div>
+        <div class="hud-chip">
           <span class="hud-label">Time</span>
           <span id="hud-timer" class="hud-value">Untimed</span>
         </div>
@@ -42,9 +59,9 @@
           <span id="hud-score" class="hud-value">0</span>
         </div>
         <div class="hud-actions">
-          <button id="mute-btn" class="ui-btn ui-btn-ghost" type="button" aria-pressed="false" title="Toggle Audio (M)">Sound: On</button>
-          <button id="reset-btn" class="ui-btn ui-btn-secondary" type="button" title="Reset Level (R)">Reset</button>
-          <button id="pause-btn" class="ui-btn ui-btn-secondary" type="button" title="Pause (P / Esc)">Pause</button>
+          <button id="mute-btn" class="ui-btn ui-btn-ghost" type="button" aria-pressed="false" title="Toggle Audio (M)">Audio: On</button>
+          <button id="reset-btn" class="ui-btn ui-btn-secondary" type="button" title="Restart Current Level (R)">Reset</button>
+          <button id="pause-btn" class="ui-btn ui-btn-secondary" type="button" title="Pause / Resume (P / Esc)" aria-pressed="false">Pause</button>
           <button id="title-btn" class="ui-btn ui-btn-ghost" type="button">Title</button>
         </div>
       </div>
@@ -56,21 +73,23 @@
       <!-- Title Overlay -->
       <section id="title-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
         <div class="overlay-card">
-          <p class="overlay-eyebrow">Level 1 · The Silent Beacon</p>
+          <p class="overlay-eyebrow">Fresnel Carillon · Chapters I–II Playable (of 8)</p>
           <h1 id="title-heading" class="overlay-title">Fresnel Carillon</h1>
           <p class="overlay-subtitle">
             You arrive at an ancient sea-tower whose Beacon-Prism has fallen dark.
             Ascend the ledges, awaken the bronze bells with the <strong>C Major</strong> triad
             (<strong>C4 · E4 · G4</strong>), and unseal the Lantern Gate.
           </p>
+          <p id="title-progress" class="overlay-teaser">Campaign Progress: 0 / 8 Chambers Completed</p>
           <div class="controls-grid" aria-label="Controls">
             <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
             <div class="control-item"><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> <span>Jump</span></div>
-            <div class="control-item"><kbd>1</kbd>–<kbd>5</kbd> / <kbd>Click</kbd> / <kbd>E</kbd> <span>Strike Bell</span></div>
-            <div class="control-item"><kbd>Tab</kbd> / <kbd>P</kbd> <span>Select Bell / Pause</span></div>
+            <div class="control-item"><kbd>1</kbd>–<kbd>5</kbd> / <kbd>Click</kbd> / <kbd>E</kbd> <span>Interact</span></div>
+            <div class="control-item"><kbd>M</kbd> / <kbd>P</kbd> / <kbd>R</kbd> <span>Audio / Pause / Reset</span></div>
           </div>
           <div class="overlay-actions">
             <button id="start-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 1</button>
+            <button id="continue-level2-btn" class="ui-btn ui-btn-secondary" type="button" style="display:none">Continue to Level 2</button>
           </div>
         </div>
       </section>
@@ -78,13 +97,14 @@
       <!-- Pause Overlay -->
       <section id="pause-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
         <div class="overlay-card overlay-card-compact">
-          <p class="overlay-eyebrow">Carillon Suspended</p>
+          <p class="overlay-eyebrow">Game Paused</p>
           <h2 id="pause-heading" class="overlay-title">Paused</h2>
-          <p class="overlay-subtitle">The Fresnel beam rests between chimes.</p>
-          <div class="overlay-actions">
-            <button id="resume-btn" class="ui-btn ui-btn-primary" type="button">Resume</button>
-            <button id="pause-reset-btn" class="ui-btn ui-btn-secondary" type="button">Restart Chamber</button>
-            <button id="pause-title-btn" class="ui-btn ui-btn-ghost" type="button">Return to Title</button>
+          <p id="pause-level-info" class="overlay-subtitle">The Fresnel beam rests between chimes.</p>
+          <div class="overlay-actions overlay-actions-stack">
+            <button id="resume-btn" class="ui-btn ui-btn-primary" type="button">Resume Game</button>
+            <button id="pause-reset-btn" class="ui-btn ui-btn-secondary" type="button">Restart Current Level</button>
+            <button id="pause-mute-btn" class="ui-btn ui-btn-secondary" type="button" aria-pressed="false">Audio: On</button>
+            <button id="pause-title-btn" class="ui-btn ui-btn-ghost" type="button">Return to Title Screen</button>
           </div>
         </div>
       </section>
@@ -97,9 +117,44 @@
           <p id="complete-summary" class="overlay-subtitle"></p>
           <p id="complete-teaser" class="overlay-teaser">Another adventure awaits beyond the outer reef…</p>
           <div class="overlay-actions">
-            <button id="next-level-btn" class="ui-btn ui-btn-primary" type="button" style="display:none">Continue</button>
-            <button id="complete-replay-btn" class="ui-btn ui-btn-primary" type="button">Replay Level 1</button>
+            <button id="next-level-btn" class="ui-btn ui-btn-primary" type="button" style="display:none">Continue to Level 2</button>
+            <button id="complete-replay-btn" class="ui-btn ui-btn-secondary" type="button">Replay Level 1</button>
             <button id="complete-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Defeated / Recovery Overlay -->
+      <section id="gameover-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
+        <div class="overlay-card overlay-card-compact">
+          <p class="overlay-eyebrow">Vitality Depleted</p>
+          <h2 id="gameover-heading" class="overlay-title">The Light Faded</h2>
+          <p id="gameover-summary" class="overlay-subtitle">Your lantern bearer lost all health. Restore the chamber and try again.</p>
+          <div class="overlay-actions">
+            <button id="gameover-replay-btn" class="ui-btn ui-btn-primary" type="button">Restart Current Level</button>
+            <button id="gameover-title-btn" class="ui-btn ui-btn-ghost" type="button">Return to Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 2 Introduction Overlay -->
+      <section id="level2-intro-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="level2-intro-heading">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">Level 2 · The Refracted Storm</p>
+          <h2 id="level2-intro-heading" class="overlay-title">The Refracted Storm</h2>
+          <p class="overlay-subtitle">
+            After restoring the Silent Beacon, the lighthouse sends its light beyond the outer reef.
+            But something ancient is disturbing the ocean. A mysterious storm bends the lighthouse beam,
+            while strange fog formations conceal the path ahead. Explore the storm-covered coast and
+            align the <strong>Reflective Crystals</strong> to restore the fractured light.
+          </p>
+          <div class="controls-grid" aria-label="Level 2 Objective">
+            <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> / <kbd>W</kbd> <kbd>Space</kbd> <span>Explore Coast</span></div>
+            <div class="control-item"><kbd>E</kbd> / <kbd>Click</kbd> <span>Rotate Crystal Prism</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="begin-level2-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 2</button>
+            <button id="intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
           </div>
         </div>
       </section>
