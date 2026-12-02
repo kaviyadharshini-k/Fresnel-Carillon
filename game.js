@@ -62,7 +62,7 @@
     {
       id: 1,
       name: 'I · The Silent Beacon',
-      subtitle: 'Strike the five tuned bells arranged around the Beacon-Prism.',
+      subtitle: 'Strike the C Major triad (C4, E4, G4) in any order within 4 seconds.',
       spawn: { x: 135, y: 540 },
       lens: { x: 640, y: 158 },
       platforms: [
@@ -81,7 +81,11 @@
         { id: 'bell-5', label: 'V', note: 'B4', x: 1012, y: 435, radius: 23, scale: 0.85, color: '#f29cc0', targetOrder: 5 }
       ],
       puzzle: {
-        targetSequence: ['bell-1', 'bell-2', 'bell-3', 'bell-4', 'bell-5']
+        type: 'chord',
+        chordName: 'C Major',
+        requiredNotes: ['C4', 'E4', 'G4'],
+        timeWindow: 4.0,
+        targetSequence: ['bell-1', 'bell-3', 'bell-4']
       },
       gate: {
         x: 1100,
@@ -143,7 +147,11 @@
         { id: 'bell-5', label: 'V', note: 'C5', x: 660, y: 255, radius: 27, targetOrder: 5 }
       ],
       puzzle: {
-        targetSequence: ['bell-1', 'bell-2', 'bell-3', 'bell-4', 'bell-5']
+        type: 'chord',
+        chordName: 'C Major',
+        requiredNotes: ['C4', 'E4', 'G4'],
+        timeWindow: 4.0,
+        targetSequence: ['bell-1', 'bell-3', 'bell-4']
       },
       gate: {
         x: 626,
@@ -265,6 +273,22 @@
     },
     prismPulse: 0,
     prismTint: PALETTE.goldWarm
+  };
+
+  const chordState = {
+    enabled: false,
+    chordName: 'C Major',
+    requiredNotes: ['C4', 'E4', 'G4'],
+    registeredNotes: [],
+    registeredBellIds: [],
+    timeWindow: 4.0,
+    windowRemaining: 0,
+    isActive: false,
+    isSolved: false,
+    status: 'idle', // 'idle' | 'listening' | 'success' | 'failed'
+    statusMessage: '',
+    feedbackTimer: 0,
+    resonanceBurst: 0
   };
 
   const uiElements = {
@@ -507,6 +531,52 @@
       });
     },
 
+    playHarmonicResonance: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const notes = [261.63, 329.63, 392.00, 523.25];
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.11, now + 0.18);
+      master.gain.exponentialRampToValueAtTime(0.0005, now + 2.2);
+      master.connect(this.compressor || ctx.destination);
+
+      for (let i = 0; i < notes.length; i++) {
+        const osc = ctx.createOscillator();
+        const voiceGain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(notes[i], now + i * 0.045);
+        voiceGain.gain.setValueAtTime(0.28 - i * 0.03, now);
+        osc.connect(voiceGain);
+        voiceGain.connect(master);
+        osc.start(now + i * 0.045);
+        osc.stop(now + 2.28);
+      }
+    },
+
+    playSoftMismatch: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(175, now + 0.28);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
+
+      osc.connect(gain);
+      gain.connect(this.compressor || ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    },
+
     playErrorTone: function () {
       const ctx = this.ensureContext();
       if (!ctx) return;
@@ -679,6 +749,7 @@
         pulse: 0,
         beamFlash: 0,
         noteFlash: 0,
+        registered: false,
         lastStrikeTime: 0
       };
     });
@@ -695,13 +766,28 @@
     carillonState.prismPulse = 0;
     carillonState.prismTint = PALETTE.goldWarm;
 
-    // Reset puzzle
-    puzzleProgress.targetSequence = currentLevel.puzzle.targetSequence.slice();
+    // Reset puzzle & harmonic chord state
+    const puzzleCfg = currentLevel.puzzle || {};
+    puzzleProgress.targetSequence = (puzzleCfg.targetSequence || []).slice();
     puzzleProgress.sequenceEntered = [];
     puzzleProgress.currentStep = 0;
     puzzleProgress.totalSteps = puzzleProgress.targetSequence.length;
     puzzleProgress.isSolved = false;
     puzzleProgress.errorFlashTimer = 0;
+
+    chordState.enabled = puzzleCfg.type === 'chord';
+    chordState.chordName = puzzleCfg.chordName || 'C Major';
+    chordState.requiredNotes = (puzzleCfg.requiredNotes || ['C4', 'E4', 'G4']).slice();
+    chordState.registeredNotes = [];
+    chordState.registeredBellIds = [];
+    chordState.timeWindow = puzzleCfg.timeWindow || 4.0;
+    chordState.windowRemaining = 0;
+    chordState.isActive = false;
+    chordState.isSolved = false;
+    chordState.status = 'idle';
+    chordState.statusMessage = '';
+    chordState.feedbackTimer = 0;
+    chordState.resonanceBurst = 0;
 
     // Reset gate
     gateStatus.x = currentLevel.gate.x;
@@ -890,6 +976,101 @@
     }
   }
 
+  function resetChordAttempt(reasonMessage, sourceBell) {
+    chordState.registeredNotes = [];
+    chordState.registeredBellIds = [];
+    chordState.isActive = false;
+    chordState.windowRemaining = 0;
+    chordState.status = 'failed';
+    chordState.statusMessage = reasonMessage || 'Attempt reset — try again';
+    chordState.feedbackTimer = 2.2;
+
+    for (let i = 0; i < bellStates.length; i++) {
+      bellStates[i].registered = false;
+      bellStates[i].activated = false;
+      bellStates[i].lastStrikeTime = 0;
+    }
+
+    puzzleProgress.sequenceEntered = [];
+    puzzleProgress.currentStep = 0;
+    puzzleProgress.errorFlashTimer = 0.45;
+    score.combo = 0;
+
+    audioEngine.playSoftMismatch();
+    if (sourceBell) {
+      spawnWave(sourceBell.x, sourceBell.y, PALETTE.dangerRed);
+      addToast(chordState.statusMessage, sourceBell.x, sourceBell.y - 44, PALETTE.dangerRed);
+    } else {
+      const lens = currentLevel.lens;
+      spawnWave(lens.x, lens.y, PALETTE.dangerRed);
+      addToast(chordState.statusMessage, lens.x, lens.y + 62, PALETTE.dangerRed);
+    }
+    updateHud();
+  }
+
+  function handleChordStrike(bell) {
+    const freqText = Math.round(bell.frequency) + ' Hz';
+    if (chordState.isSolved) {
+      return '♪ ' + bell.label + ' · ' + bell.note + ' (' + freqText + ')';
+    }
+
+    const isRequired = chordState.requiredNotes.indexOf(bell.note) !== -1;
+    if (!isRequired) {
+      resetChordAttempt('Off-chord (' + bell.note + ') — Need C4, E4, G4', bell);
+      return null;
+    }
+
+    // Prevent duplicate strikes of the same note from counting twice
+    if (chordState.registeredNotes.indexOf(bell.note) !== -1) {
+      return '✓ ' + bell.note + ' already registered';
+    }
+
+    // Start 4-second chord window on the first registered note
+    if (!chordState.isActive) {
+      chordState.isActive = true;
+      chordState.windowRemaining = chordState.timeWindow;
+    }
+    chordState.status = 'listening';
+    chordState.statusMessage = 'Registered ' + bell.note;
+    chordState.feedbackTimer = 0;
+    chordState.registeredNotes.push(bell.note);
+    chordState.registeredBellIds.push(bell.id);
+
+    bell.registered = true;
+    bell.activated = true;
+    score.bellsActivated += 1;
+    score.combo += 1;
+    const points = 100 * score.combo;
+    score.total += points;
+
+    puzzleProgress.sequenceEntered = chordState.registeredBellIds.slice();
+    puzzleProgress.currentStep = chordState.registeredNotes.length;
+
+    if (chordState.registeredNotes.length >= chordState.requiredNotes.length) {
+      // C Major Chord Complete (Phase 5 triggers harmonic resonance success state only; gate unlocks in Phase 6)
+      chordState.isSolved = true;
+      chordState.isActive = false;
+      chordState.windowRemaining = 0;
+      chordState.status = 'success';
+      chordState.statusMessage = chordState.chordName + ' Chord Resonates!';
+      chordState.feedbackTimer = 4.0;
+      chordState.resonanceBurst = 1.0;
+
+      puzzleProgress.isSolved = true;
+      score.total += 250;
+
+      audioEngine.playHarmonicResonance();
+      const lens = currentLevel.lens;
+      spawnWave(lens.x, lens.y, PALETTE.goldBright);
+      spawnWave(lens.x, lens.y, '#63d8cb');
+      spawnSparkles(lens.x, lens.y, PALETTE.goldBright, 28);
+      addToast('✨ ' + chordState.chordName + ' Chord Resonates! +250', lens.x, lens.y + 68, PALETTE.goldBright);
+      return '✓ ' + bell.note + ' · Chord Aligned!';
+    }
+
+    return '+' + points + ' · ' + bell.note + ' (' + chordState.registeredNotes.length + '/' + chordState.requiredNotes.length + ')';
+  }
+
   function strikeBell(bell) {
     if (!bell) return;
 
@@ -928,8 +1109,10 @@
     const freqText = Math.round(bell.frequency) + ' Hz';
     let toastText = '♪ ' + bell.label + ' · ' + bell.note + ' (' + freqText + ')';
 
-    // Preserve existing Phase 1 sequential progression without harsh error buzzers
-    if (!bell.activated && !puzzleProgress.isSolved) {
+    if (chordState.enabled) {
+      toastText = handleChordStrike(bell);
+    } else if (!bell.activated && !puzzleProgress.isSolved) {
+      // Preserve sequential progression for later chambers
       const expectedBellId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
       if (bell.id === expectedBellId) {
         bell.activated = true;
@@ -953,7 +1136,9 @@
       }
     }
 
-    addToast(toastText, bell.x, bell.y - 44, bell.color);
+    if (toastText) {
+      addToast(toastText, bell.x, bell.y - 44, bell.color);
+    }
     updateHud();
   }
 
@@ -1039,6 +1224,24 @@
 
     if (puzzleProgress.errorFlashTimer > 0) {
       puzzleProgress.errorFlashTimer = Math.max(0, puzzleProgress.errorFlashTimer - dt);
+    }
+
+    // Harmonic chord window countdown & feedback decay
+    if (chordState.feedbackTimer > 0) {
+      chordState.feedbackTimer = Math.max(0, chordState.feedbackTimer - dt);
+      if (chordState.feedbackTimer === 0 && chordState.status === 'failed') {
+        chordState.status = 'idle';
+        chordState.statusMessage = '';
+      }
+    }
+    if (chordState.resonanceBurst > 0) {
+      chordState.resonanceBurst = Math.max(0, chordState.resonanceBurst - dt * 0.5);
+    }
+    if (chordState.enabled && chordState.isActive && !chordState.isSolved) {
+      chordState.windowRemaining = Math.max(0, chordState.windowRemaining - dt);
+      if (chordState.windowRemaining <= 0) {
+        resetChordAttempt('Chord window expired — try again', null);
+      }
     }
 
     // Gate animation
@@ -1633,9 +1836,9 @@
 
   function renderFresnelTower(ctx) {
     const lens = currentLevel.lens;
-    const solvedRatio = puzzleProgress.totalSteps > 0
-      ? puzzleProgress.currentStep / puzzleProgress.totalSteps
-      : 0;
+    const solvedRatio = chordState.enabled
+      ? (chordState.requiredNotes.length > 0 ? chordState.registeredNotes.length / chordState.requiredNotes.length : 0)
+      : (puzzleProgress.totalSteps > 0 ? puzzleProgress.currentStep / puzzleProgress.totalSteps : 0);
 
     const topY = lens.y + 30;
     const baseY = 595;
@@ -1761,7 +1964,8 @@
 
     // Smoothly rotating soft lighthouse beacon (always active, brightens with puzzle progress)
     const beaconAngle = Math.sin(runtime.ambientTime * 0.48) * 0.34;
-    const beamStrength = puzzleProgress.isSolved ? 0.38 : (0.14 + solvedRatio * 0.16);
+    const isPrismSolved = chordState.enabled ? chordState.isSolved : puzzleProgress.isSolved;
+    const beamStrength = isPrismSolved ? 0.4 : (0.12 + solvedRatio * 0.22);
     ctx.save();
     ctx.translate(lens.x, lens.y);
     ctx.rotate(beaconAngle);
@@ -1824,17 +2028,31 @@
     const cy = lens.y - 2 + hoverY;
     const pulse = carillonState.prismPulse;
     const activeTint = carillonState.prismTint || PALETTE.goldWarm;
+    const resonanceGlow = chordState.enabled && chordState.isSolved
+      ? (0.28 + 0.1 * Math.sin(runtime.ambientTime * 2.4) + chordState.resonanceBurst * 0.35)
+      : 0;
 
-    // Breathing & reactive internal glow
-    const glowRadius = 54 + solvedRatio * 48 + pulse * 36;
+    // Breathing & reactive internal glow (progressively brighter as chord notes register)
+    const glowRadius = 52 + solvedRatio * 68 + pulse * 36 + resonanceGlow * 45;
     const innerGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowRadius);
-    innerGlow.addColorStop(0, hexToRgba(activeTint, 0.48 + pulse * 0.36 + solvedRatio * 0.14));
-    innerGlow.addColorStop(0.42, 'rgba(135, 224, 248, ' + (0.2 + pulse * 0.24).toFixed(2) + ')');
+    innerGlow.addColorStop(0, hexToRgba(activeTint, Math.min(0.95, 0.36 + solvedRatio * 0.36 + pulse * 0.28 + resonanceGlow * 0.25)));
+    innerGlow.addColorStop(0.42, 'rgba(135, 224, 248, ' + Math.min(0.75, 0.16 + solvedRatio * 0.22 + pulse * 0.2 + resonanceGlow * 0.2).toFixed(2) + ')');
     innerGlow.addColorStop(1, 'rgba(244, 195, 92, 0)');
     ctx.fillStyle = innerGlow;
     ctx.beginPath();
     ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
     ctx.fill();
+
+    // Harmonic resonance ring when C Major chord succeeds
+    if (resonanceGlow > 0.02) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 232, 165, ' + (0.35 + Math.sin(runtime.ambientTime * 3) * 0.12).toFixed(2) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38 + Math.sin(runtime.ambientTime * 2.2) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Golden astrolabe gimbal rings rotating around the prism
     ctx.save();
@@ -2053,7 +2271,16 @@
       ctx.arc(b.x, b.y, haloRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Clear selection / hover reticle ring
+      // Clear selection / hover / registered chord ring
+      if (b.registered) {
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(b.color, 0.92);
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y + 2, (b.radius + 16) * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (isSelected || isHovered || isNearby) {
         ctx.save();
         ctx.translate(b.x, b.y + 2);
@@ -2137,8 +2364,11 @@
       const labelY = yokeTop - 10;
       ctx.textAlign = 'center';
       ctx.font = '700 13px Georgia, serif';
-      ctx.fillStyle = isSelected || isHovered || b.activated ? PALETTE.goldBright : PALETTE.silverBright;
-      ctx.fillText('[' + b.hotkey + '] ' + b.label + ' · ' + b.note, b.x, labelY);
+      ctx.fillStyle = b.registered
+        ? PALETTE.goldBright
+        : (isSelected || isHovered || b.activated ? PALETTE.goldBright : PALETTE.silverBright);
+      const regSuffix = b.registered ? ' ✓' : '';
+      ctx.fillText('[' + b.hotkey + '] ' + b.label + ' · ' + b.note + regSuffix, b.x, labelY);
 
       if (isHovered || isSelected || b.noteFlash > 0.05) {
         ctx.font = '600 11px Segoe UI, sans-serif';
@@ -2278,6 +2508,79 @@
       ctx.fillText(bannerText, WORLD_WIDTH * 0.5, byBanner + 17);
     }
 
+    // Clean Harmonic Chord tracker beneath the top banner (when chord puzzle is active)
+    if (chordState.enabled) {
+      const boxW = 304;
+      const boxH = chordState.isActive ? 40 : 32;
+      const rx = WORLD_WIDTH * 0.5 - boxW * 0.5;
+      const ry = 48;
+
+      drawRoundedRect(ctx, rx, ry, boxW, boxH, 8);
+      ctx.fillStyle = 'rgba(7, 17, 33, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = chordState.isSolved
+        ? 'rgba(244, 195, 92, 0.9)'
+        : (chordState.status === 'failed' && chordState.feedbackTimer > 0
+          ? 'rgba(232, 116, 116, 0.8)'
+          : 'rgba(159, 178, 199, 0.28)');
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.font = '600 11.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+
+      if (chordState.isSolved) {
+        ctx.fillStyle = PALETTE.goldBright;
+        ctx.fillText('✨ C Major Chord Resonates (C4 · E4 · G4)', WORLD_WIDTH * 0.5, ry + 20);
+      } else if (chordState.status === 'failed' && chordState.feedbackTimer > 0) {
+        ctx.fillStyle = PALETTE.dangerRed;
+        ctx.fillText(chordState.statusMessage || 'Attempt reset — try C4, E4, G4', WORLD_WIDTH * 0.5, ry + 20);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = PALETTE.silverMuted;
+        ctx.fillText('C Major:', rx + 12, ry + 20);
+
+        const slotStartX = rx + 76;
+        for (let i = 0; i < chordState.requiredNotes.length; i++) {
+          const reqNote = chordState.requiredNotes[i];
+          const isReg = chordState.registeredNotes.indexOf(reqNote) !== -1;
+          const matchingBell = bellStates.find(function (b) { return b.note === reqNote; });
+          const slotColor = matchingBell ? matchingBell.color : PALETTE.goldWarm;
+          const sx = slotStartX + i * 54;
+          const sy = ry + 6;
+
+          drawRoundedRect(ctx, sx, sy, 46, 20, 5);
+          ctx.fillStyle = isReg ? hexToRgba(slotColor, 0.26) : 'rgba(13, 27, 44, 0.75)';
+          ctx.fill();
+          ctx.strokeStyle = isReg ? slotColor : 'rgba(159, 178, 199, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
+          ctx.fillText(reqNote + (isReg ? ' ✓' : ''), sx + 23, sy + 14);
+        }
+
+        if (chordState.isActive) {
+          const timeText = chordState.windowRemaining.toFixed(1) + 's';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = chordState.windowRemaining < 1.3 ? PALETTE.dangerRed : PALETTE.goldBright;
+          ctx.fillText(timeText, rx + boxW - 12, ry + 20);
+
+          // Slim 4s window bar
+          const ratio = Math.max(0, Math.min(1, chordState.windowRemaining / chordState.timeWindow));
+          ctx.fillStyle = 'rgba(159, 178, 199, 0.16)';
+          ctx.fillRect(rx + 12, ry + 31, boxW - 24, 3);
+          ctx.fillStyle = chordState.windowRemaining < 1.3 ? PALETTE.dangerRed : PALETTE.goldWarm;
+          ctx.fillRect(rx + 12, ry + 31, (boxW - 24) * ratio, 3);
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = PALETTE.silverMuted;
+          ctx.fillText('4.0s', rx + boxW - 12, ry + 20);
+        }
+      }
+    }
+
     let label = null;
     let bx = playerStatus.x + playerStatus.width * 0.5;
     let by = playerStatus.y - 18;
@@ -2305,7 +2608,7 @@
     const boxW = textW + padX * 2;
     const boxH = 26;
     const rx = Math.max(12, Math.min(WORLD_WIDTH - boxW - 12, bx - boxW * 0.5));
-    const ry = Math.max(48, by - boxH);
+    const ry = Math.max(chordState.enabled ? 94 : 48, by - boxH);
 
     drawRoundedRect(ctx, rx, ry, boxW, boxH, 7);
     ctx.fillStyle = 'rgba(7, 17, 33, 0.88)';
@@ -2360,13 +2663,24 @@
     };
     uiElements.hudStatus.textContent = statusLabels[gameStatus.mode] || 'Active';
 
-    const nextExpectedId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
-    const nextBell = bellStates.find(function (b) {
-      return b.id === nextExpectedId;
-    });
-    uiElements.hudPuzzle.textContent = puzzleProgress.isSolved
-      ? puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + ' · Aligned'
-      : puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + (nextBell ? ' · Next ' + nextBell.label : '');
+    if (chordState.enabled) {
+      if (chordState.isSolved) {
+        uiElements.hudPuzzle.textContent = chordState.chordName + ' · Aligned';
+      } else if (chordState.isActive) {
+        uiElements.hudPuzzle.textContent =
+          chordState.registeredNotes.length + ' / ' + chordState.requiredNotes.length + ' · ' + chordState.windowRemaining.toFixed(1) + 's';
+      } else {
+        uiElements.hudPuzzle.textContent = '0 / ' + chordState.requiredNotes.length + ' · C4 E4 G4';
+      }
+    } else {
+      const nextExpectedId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
+      const nextBell = bellStates.find(function (b) {
+        return b.id === nextExpectedId;
+      });
+      uiElements.hudPuzzle.textContent = puzzleProgress.isSolved
+        ? puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + ' · Aligned'
+        : puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps + (nextBell ? ' · Next ' + nextBell.label : '');
+    }
 
     if (uiElements.hudNote) {
       const displayBell = bellStates.find(function (b) {
@@ -2673,6 +2987,7 @@
         playerStatus: playerStatus,
         bellStates: bellStates,
         carillonState: carillonState,
+        chordState: chordState,
         puzzleProgress: puzzleProgress,
         gateStatus: gateStatus,
         timer: timer,
