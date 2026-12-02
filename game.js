@@ -195,6 +195,9 @@
     vy: 0,
     facing: 1,
     onGround: false,
+    wasOnGround: false,
+    scaleX: 1,
+    scaleY: 1,
     coyoteTimer: 0,
     jumpBufferTimer: 0,
     walkCycle: 0,
@@ -296,9 +299,88 @@
   // 3. WEB AUDIO SYNTHESIS (CARILLON BELLS)
   // =========================================================================
 
+  const BELL_TIMBRES = {
+    // Bell I: Warm cathedral bronze carillon (deep body + classic minor-third tierce)
+    C4: {
+      duration: 2.15,
+      gainScale: 1.08,
+      filterFreq: 3200,
+      strikeRatio: 2.0,
+      strikeAmp: 0.22,
+      partials: [
+        { ratio: 1.0, amp: 0.68, type: 'sine', decay: 1.0 },
+        { ratio: 1.5, amp: 0.16, type: 'triangle', decay: 0.65 },
+        { ratio: 2.0, amp: 0.24, type: 'sine', decay: 0.72 },
+        { ratio: 2.4, amp: 0.11, type: 'sine', decay: 0.52 },
+        { ratio: 3.0, amp: 0.06, type: 'sine', decay: 0.35 }
+      ]
+    },
+    // Bell II: Sea-glass coastal chime (shimmering detuned octave pair)
+    D4: {
+      duration: 1.9,
+      gainScale: 1.0,
+      filterFreq: 4000,
+      strikeRatio: 3.0,
+      strikeAmp: 0.2,
+      partials: [
+        { ratio: 1.0, amp: 0.62, type: 'sine', decay: 1.0 },
+        { ratio: 2.0, amp: 0.26, type: 'triangle', decay: 0.78 },
+        { ratio: 2.006, amp: 0.14, type: 'sine', decay: 0.75 },
+        { ratio: 3.0, amp: 0.12, type: 'sine', decay: 0.48 },
+        { ratio: 4.02, amp: 0.05, type: 'sine', decay: 0.32 }
+      ]
+    },
+    // Bell III: Luminous crystal prism bell (pure harmonic clarity + crystalline crown)
+    E4: {
+      duration: 1.8,
+      gainScale: 0.96,
+      filterFreq: 4600,
+      strikeRatio: 4.0,
+      strikeAmp: 0.18,
+      partials: [
+        { ratio: 1.0, amp: 0.64, type: 'sine', decay: 1.0 },
+        { ratio: 2.0, amp: 0.22, type: 'sine', decay: 0.8 },
+        { ratio: 3.0, amp: 0.15, type: 'triangle', decay: 0.55 },
+        { ratio: 4.0, amp: 0.09, type: 'sine', decay: 0.38 },
+        { ratio: 5.02, amp: 0.05, type: 'sine', decay: 0.25 }
+      ]
+    },
+    // Bell IV: Amethyst brass chime (focused triangle body + resonant fifth/ring)
+    G4: {
+      duration: 1.65,
+      gainScale: 0.9,
+      filterFreq: 4400,
+      strikeRatio: 2.5,
+      strikeAmp: 0.22,
+      partials: [
+        { ratio: 1.0, amp: 0.58, type: 'sine', decay: 1.0 },
+        { ratio: 1.0, amp: 0.16, type: 'triangle', decay: 0.55 },
+        { ratio: 1.5, amp: 0.14, type: 'sine', decay: 0.62 },
+        { ratio: 2.0, amp: 0.24, type: 'sine', decay: 0.7 },
+        { ratio: 2.985, amp: 0.11, type: 'sine', decay: 0.45 }
+      ]
+    },
+    // Bell V: Rose-gold celestial spire bell (silvery upper sparkle, gentle level)
+    B4: {
+      duration: 1.5,
+      gainScale: 0.82,
+      filterFreq: 5200,
+      strikeRatio: 3.5,
+      strikeAmp: 0.16,
+      partials: [
+        { ratio: 1.0, amp: 0.64, type: 'sine', decay: 1.0 },
+        { ratio: 2.0, amp: 0.22, type: 'sine', decay: 0.74 },
+        { ratio: 2.5, amp: 0.1, type: 'triangle', decay: 0.5 },
+        { ratio: 3.99, amp: 0.09, type: 'sine', decay: 0.36 }
+      ]
+    }
+  };
+
   const audioEngine = {
     ctx: null,
     compressor: null,
+    activeVoices: [],
+    maxVoices: 3,
     muted: false,
 
     ensureContext: function () {
@@ -326,41 +408,103 @@
       return this.ctx;
     },
 
-    playBellNote: function (noteName, durationScale) {
+    fadeOutVoice: function (voice, fadeSeconds) {
+      if (!voice || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const fade = fadeSeconds || 0.055;
+      try {
+        voice.master.gain.cancelScheduledValues(now);
+        voice.master.gain.setValueAtTime(Math.max(0.0001, voice.master.gain.value), now);
+        voice.master.gain.exponentialRampToValueAtTime(0.0001, now + fade);
+        for (let i = 0; i < voice.oscs.length; i++) {
+          voice.oscs[i].stop(now + fade + 0.02);
+        }
+      } catch (err) {
+        // Ignore already-stopped oscillator nodes
+      }
+    },
+
+    playBellNote: function (noteName, durationScale, voiceKey) {
       const ctx = this.ensureContext();
       if (!ctx) return;
 
-      const freq = NOTE_FREQUENCIES[noteName] || 329.63;
       const now = ctx.currentTime;
-      const dur = 1.95 * (durationScale || 1);
+      // Prune finished voices
+      this.activeVoices = this.activeVoices.filter(function (v) {
+        return v.endTime > now;
+      });
+
+      // Fade out existing voice on the same bell to prevent muddy buildup
+      if (voiceKey) {
+        for (let i = this.activeVoices.length - 1; i >= 0; i--) {
+          if (this.activeVoices[i].key === voiceKey) {
+            this.fadeOutVoice(this.activeVoices[i], 0.045);
+            this.activeVoices.splice(i, 1);
+          }
+        }
+      }
+
+      // Limit concurrent bell voices for clean separation
+      while (this.activeVoices.length >= this.maxVoices) {
+        const oldest = this.activeVoices.shift();
+        this.fadeOutVoice(oldest, 0.06);
+      }
+
+      const freq = NOTE_FREQUENCIES[noteName] || 329.63;
+      const profile = BELL_TIMBRES[noteName] || BELL_TIMBRES.E4;
+      const dur = profile.duration * (durationScale || 1);
+      const peakGain = 0.17 * profile.gainScale;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(profile.filterFreq, now);
+      filter.Q.setValueAtTime(0.7, now);
+      filter.connect(this.compressor || ctx.destination);
 
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
-      master.gain.exponentialRampToValueAtTime(0.0006, now + dur);
-      master.connect(this.compressor || ctx.destination);
+      master.gain.exponentialRampToValueAtTime(peakGain, now + 0.012);
+      master.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+      master.connect(filter);
 
-      // Tuned carillon partials: clear fundamental + gentle octave & warm bell overtones
-      const partials = [
-        { ratio: 1.0, amp: 0.68, type: 'sine' },
-        { ratio: 2.0, amp: 0.22, type: 'sine' },
-        { ratio: 2.4, amp: 0.09, type: 'sine' },
-        { ratio: 3.0, amp: 0.05, type: 'triangle' }
-      ];
+      const oscs = [];
 
-      for (let i = 0; i < partials.length; i++) {
-        const p = partials[i];
+      // Crisp clapper strike transient for immediate pitch & metallic attack
+      const strikeOsc = ctx.createOscillator();
+      const strikeGain = ctx.createGain();
+      strikeOsc.type = 'triangle';
+      strikeOsc.frequency.setValueAtTime(freq * profile.strikeRatio, now);
+      strikeGain.gain.setValueAtTime(0.0001, now);
+      strikeGain.gain.exponentialRampToValueAtTime(profile.strikeAmp, now + 0.004);
+      strikeGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.095);
+      strikeOsc.connect(strikeGain);
+      strikeGain.connect(master);
+      strikeOsc.start(now);
+      strikeOsc.stop(now + 0.12);
+      oscs.push(strikeOsc);
+
+      // Sustained harmonic signature partials
+      for (let i = 0; i < profile.partials.length; i++) {
+        const p = profile.partials[i];
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = p.type;
         osc.frequency.setValueAtTime(freq * p.ratio, now);
         gain.gain.setValueAtTime(p.amp, now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur / (1 + i * 0.55));
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + dur * p.decay);
         osc.connect(gain);
         gain.connect(master);
         osc.start(now);
         osc.stop(now + dur + 0.05);
+        oscs.push(osc);
       }
+
+      this.activeVoices.push({
+        key: voiceKey || noteName,
+        master: master,
+        oscs: oscs,
+        endTime: now + dur
+      });
     },
 
     playErrorTone: function () {
@@ -482,6 +626,17 @@
   // 5. LEVEL LOADING, STATE RESET & GAME FLOW
   // =========================================================================
 
+  function clearInputs() {
+    inputState.left = false;
+    inputState.right = false;
+    inputState.up = false;
+    inputState.down = false;
+    inputState.jumpPressed = false;
+    inputState.interactPressed = false;
+    inputState.pointer.isDown = false;
+    inputState.pointer.clicked = false;
+  }
+
   function loadLevel(levelIndex, preserveScore) {
     currentLevelIndex = Math.max(0, Math.min(levelIndex, LEVELS.length - 1));
     currentLevel = LEVELS[currentLevelIndex];
@@ -493,6 +648,9 @@
     playerStatus.vy = 0;
     playerStatus.facing = 1;
     playerStatus.onGround = false;
+    playerStatus.wasOnGround = false;
+    playerStatus.scaleX = 1;
+    playerStatus.scaleY = 1;
     playerStatus.coyoteTimer = 0;
     playerStatus.jumpBufferTimer = 0;
     playerStatus.walkCycle = 0;
@@ -520,7 +678,8 @@
         vibration: 0,
         pulse: 0,
         beamFlash: 0,
-        noteFlash: 0
+        noteFlash: 0,
+        lastStrikeTime: 0
       };
     });
 
@@ -576,6 +735,7 @@
 
   function startGame() {
     audioEngine.ensureContext();
+    clearInputs();
     gameStatus.mode = 'playing';
     loadLevel(0, false);
     timer.isRunning = true;
@@ -585,6 +745,7 @@
 
   function resetCurrentChamber() {
     audioEngine.ensureContext();
+    clearInputs();
     gameStatus.mode = 'playing';
     loadLevel(currentLevelIndex, currentLevelIndex > 0);
     timer.isRunning = true;
@@ -593,6 +754,7 @@
   }
 
   function resetGame() {
+    clearInputs();
     loadLevel(0, false);
     if (gameStatus.mode === 'playing') {
       timer.isRunning = true;
@@ -602,6 +764,7 @@
   }
 
   function togglePause() {
+    clearInputs();
     if (gameStatus.mode === 'playing') {
       gameStatus.mode = 'paused';
       timer.isRunning = false;
@@ -614,6 +777,7 @@
   }
 
   function returnToTitle() {
+    clearInputs();
     gameStatus.mode = 'title';
     timer.isRunning = false;
     loadLevel(0, false);
@@ -623,6 +787,7 @@
 
   function completeCurrentLevel() {
     if (gameStatus.levelCompleted) return;
+    clearInputs();
     gameStatus.levelCompleted = true;
     timer.isRunning = false;
 
@@ -709,8 +874,30 @@
     updateHud();
   }
 
+  function spawnJumpDust(x, y, count) {
+    for (let i = 0; i < count; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      runtime.particles.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y - 2,
+        vx: dir * (25 + Math.random() * 55),
+        vy: -18 - Math.random() * 40,
+        life: 0,
+        maxLife: 0.28 + Math.random() * 0.2,
+        size: 1.8 + Math.random() * 1.8,
+        color: 'rgba(198, 218, 236, 0.85)'
+      });
+    }
+  }
+
   function strikeBell(bell) {
     if (!bell) return;
+
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (nowMs - (bell.lastStrikeTime || 0) < 45) {
+      return;
+    }
+    bell.lastStrikeTime = nowMs;
 
     carillonState.selectedBellId = bell.id;
 
@@ -733,8 +920,8 @@
       timer: 2.2
     };
 
-    // Play pleasant tuned bell tone
-    audioEngine.playBellNote(bell.note, 1);
+    // Play pleasant tuned bell tone with per-bell timbre & voice limiting
+    audioEngine.playBellNote(bell.note, 1, bell.id);
     spawnWave(bell.x, bell.y, bell.color);
     spawnSparkles(bell.x, bell.y, bell.color, 16);
 
@@ -778,15 +965,18 @@
       return;
     }
 
-    const targetId = playerStatus.nearbyBellId || carillonState.selectedBellId;
-    if (targetId) {
+    // Proximity interaction strictly requires the player to be within range of a bell
+    if (playerStatus.nearbyBellId) {
       const bell = bellStates.find(function (b) {
-        return b.id === targetId;
+        return b.id === playerStatus.nearbyBellId;
       });
       if (bell) {
         strikeBell(bell);
       }
+      return;
     }
+
+    addToast('Move closer to a bell to strike with E', playerStatus.x + playerStatus.width * 0.5, playerStatus.y - 16, PALETTE.silverBright);
   }
 
   function findBellAtWorldPoint(worldX, worldY) {
@@ -920,10 +1110,14 @@
       playerStatus.onGround = false;
       playerStatus.coyoteTimer = 0;
       playerStatus.jumpBufferTimer = 0;
+      playerStatus.scaleX = 0.84;
+      playerStatus.scaleY = 1.18;
+      spawnJumpDust(playerStatus.x + playerStatus.width * 0.5, playerStatus.y + playerStatus.height, 6);
     }
 
-    // Apply gravity
-    playerStatus.vy = Math.min(PHYSICS.maxFallSpeed, playerStatus.vy + PHYSICS.gravity * dt);
+    // Variable jump height & gravity
+    const gravityMultiplier = (!inputState.up && playerStatus.vy < -180) ? 2.15 : 1.0;
+    playerStatus.vy = Math.min(PHYSICS.maxFallSpeed, playerStatus.vy + PHYSICS.gravity * gravityMultiplier * dt);
 
     // Move horizontally & clamp to deck bounds
     playerStatus.x += playerStatus.vx * dt;
@@ -942,6 +1136,7 @@
     const prevBottom = playerStatus.y + playerStatus.height;
     playerStatus.y += playerStatus.vy * dt;
     const nextBottom = playerStatus.y + playerStatus.height;
+    const wasOnGround = playerStatus.onGround;
     playerStatus.onGround = false;
 
     for (let i = 0; i < currentLevel.platforms.length; i++) {
@@ -967,6 +1162,18 @@
         }
       }
     }
+
+    if (playerStatus.onGround && !wasOnGround) {
+      playerStatus.scaleX = 1.2;
+      playerStatus.scaleY = 0.82;
+      spawnJumpDust(playerStatus.x + playerStatus.width * 0.5, playerStatus.y + playerStatus.height, 7);
+    }
+    playerStatus.wasOnGround = playerStatus.onGround;
+
+    // Smooth squash & stretch recovery
+    const scaleLerp = Math.min(1, dt * 14);
+    playerStatus.scaleX += (1 - playerStatus.scaleX) * scaleLerp;
+    playerStatus.scaleY += (1 - playerStatus.scaleY) * scaleLerp;
 
     if (playerStatus.onGround && Math.abs(playerStatus.vx) > 15) {
       playerStatus.walkCycle += dt * 11;
@@ -999,11 +1206,6 @@
     if (inputState.interactPressed) {
       inputState.interactPressed = false;
       tryInteract();
-    }
-
-    if (inputState.pointer.clicked) {
-      inputState.pointer.clicked = false;
-      handleCanvasClick(inputState.pointer.x, inputState.pointer.y);
     }
 
     // Auto-enter once gate is sufficiently open and player stands inside portal
@@ -1949,17 +2151,22 @@
   function renderPlayer(ctx) {
     const p = playerStatus;
     const bob = p.onGround ? Math.abs(Math.sin(p.walkCycle)) * 2.5 : 0;
+    const lean = Math.max(-0.08, Math.min(0.08, p.vx * 0.00024));
 
     ctx.save();
-    ctx.translate(p.x + p.width * 0.5, p.y + p.height * 0.5 - bob);
+    ctx.translate(p.x + p.width * 0.5, p.y + p.height);
+    ctx.scale(p.scaleX, p.scaleY);
 
     // Ground shadow
     if (p.onGround) {
       ctx.fillStyle = 'rgba(2, 6, 14, 0.45)';
       ctx.beginPath();
-      ctx.ellipse(0, p.height * 0.5 + bob, 14, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 14 / p.scaleX, 4, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    ctx.translate(0, -p.height * 0.5 - bob);
+    ctx.rotate(lean);
 
     // Cloak body
     ctx.fillStyle = PALETTE.playerCloak;
@@ -1989,7 +2196,7 @@
 
     // Hand lantern
     const lanternX = p.facing * 16;
-    const lanternY = 4;
+    const lanternY = 4 + Math.sin(runtime.ambientTime * 4 + p.walkCycle) * 1.2;
     const lanternGlow = ctx.createRadialGradient(lanternX, lanternY, 2, lanternX, lanternY, 26);
     lanternGlow.addColorStop(0, 'rgba(255, 232, 165, 0.72)');
     lanternGlow.addColorStop(1, 'rgba(244, 195, 92, 0)');
@@ -2076,7 +2283,7 @@
     let by = playerStatus.y - 18;
 
     if (gateStatus.isOpen && playerStatus.atGate) {
-      label = 'Press E / Enter Gate';
+      label = 'Press E / Enter · Enter Gate';
       bx = gateStatus.x + gateStatus.width * 0.5;
       by = gateStatus.y - 18;
     } else if (playerStatus.nearbyBellId) {
@@ -2084,7 +2291,7 @@
         return b.id === playerStatus.nearbyBellId;
       });
       if (bell) {
-        label = 'Press E, [' + bell.hotkey + '], or Click · Strike ' + bell.label + ' (' + bell.note + ')';
+        label = 'Press E / Enter / F · Strike ' + bell.label + ' (' + bell.note + ')';
         bx = bell.x;
         by = bell.y - bell.radius - 42;
       }
@@ -2225,48 +2432,58 @@
   function bindInputs() {
     window.addEventListener('keydown', function (e) {
       const code = e.code;
+      const targetTag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      const isTextInput = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT';
+      if (isTextInput) return;
+
+      // Prevent browser scrolling and focus cycling during active gameplay
+      if (gameStatus.mode === 'playing' && (
+        code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || code === 'ArrowDown' ||
+        code === 'Space' || code === 'Tab'
+      )) {
+        e.preventDefault();
+      }
 
       if (code === 'ArrowLeft' || code === 'KeyA') {
         inputState.left = true;
       } else if (code === 'ArrowRight' || code === 'KeyD') {
         inputState.right = true;
       } else if (code === 'ArrowUp' || code === 'KeyW' || code === 'Space') {
-        if (!inputState.up) {
+        if (!e.repeat && !inputState.up) {
           inputState.jumpPressed = true;
         }
         inputState.up = true;
-        if (gameStatus.mode === 'playing') {
-          e.preventDefault();
-        }
       } else if (code === 'ArrowDown' || code === 'KeyS') {
         inputState.down = true;
       } else if (code === 'KeyE' || code === 'Enter' || code === 'KeyF') {
-        if (gameStatus.mode === 'playing') {
+        if (!e.repeat && gameStatus.mode === 'playing') {
           inputState.interactPressed = true;
           e.preventDefault();
         }
       } else if (code === 'Tab') {
-        if (gameStatus.mode === 'playing') {
+        if (!e.repeat && gameStatus.mode === 'playing') {
           cycleSelectedBell(e.shiftKey ? -1 : 1);
           e.preventDefault();
         }
       } else if (/^(Digit|Numpad)[1-9]$/.test(code)) {
-        if (gameStatus.mode === 'playing') {
+        if (!e.repeat && gameStatus.mode === 'playing') {
           const bellIndex = parseInt(code.slice(-1), 10) - 1;
           if (bellIndex >= 0 && bellIndex < bellStates.length) {
             strikeBell(bellStates[bellIndex]);
           }
         }
       } else if (code === 'KeyP' || code === 'Escape') {
-        if (gameStatus.mode === 'playing' || gameStatus.mode === 'paused') {
+        if (!e.repeat && (gameStatus.mode === 'playing' || gameStatus.mode === 'paused')) {
           togglePause();
         }
       } else if (code === 'KeyR') {
-        if (gameStatus.mode === 'playing' || gameStatus.mode === 'paused') {
+        if (!e.repeat && (gameStatus.mode === 'playing' || gameStatus.mode === 'paused')) {
           resetCurrentChamber();
         }
       } else if (code === 'KeyM') {
-        toggleMute();
+        if (!e.repeat) {
+          toggleMute();
+        }
       }
     });
 
@@ -2278,11 +2495,11 @@
       else if (code === 'ArrowDown' || code === 'KeyS') inputState.down = false;
     });
 
-    window.addEventListener('blur', function () {
-      inputState.left = false;
-      inputState.right = false;
-      inputState.up = false;
-      inputState.down = false;
+    window.addEventListener('blur', clearInputs);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        clearInputs();
+      }
     });
 
     runtime.canvas.addEventListener('pointermove', function (e) {
@@ -2310,12 +2527,15 @@
     });
 
     runtime.canvas.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
       audioEngine.ensureContext();
       const pos = screenToWorld(e.clientX, e.clientY);
       inputState.pointer.x = pos.x;
       inputState.pointer.y = pos.y;
       inputState.pointer.isDown = true;
-      inputState.pointer.clicked = true;
+      if (gameStatus.mode === 'playing') {
+        handleCanvasClick(pos.x, pos.y);
+      }
     });
 
     window.addEventListener('pointerup', function () {
@@ -2323,6 +2543,9 @@
     });
 
     window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined' && runtime.stageEl) {
+      new ResizeObserver(resizeCanvas).observe(runtime.stageEl);
+    }
 
     // Touch controls
     bindHoldButton('touch-left', function (down) { inputState.left = down; });
