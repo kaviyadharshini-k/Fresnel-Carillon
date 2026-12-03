@@ -131,39 +131,110 @@
     },
     {
       id: 3,
-      name: 'III · Zenith Lens',
-      subtitle: 'Sound all five bells in order before the tide-clock runs out.',
-      spawn: { x: 120, y: 565 },
-      lens: { x: 640, y: 125 },
+      name: 'III · The Forgotten Harbor',
+      subtitle: 'Restore the Harbor Drawbridge (D4 + G4) and awaken the Forgotten Beacon (C4 + E4 + B4).',
+      harbor: true,
+      spawn: { x: 112, y: 540 },
+      lens: { x: 1045, y: 165 },
       platforms: [
-        { x: 70, y: 615, width: 1140, height: 105, kind: 'deck' },
-        { x: 140, y: 505, width: 155, height: 22, kind: 'ledge' },
-        { x: 355, y: 410, width: 165, height: 22, kind: 'ledge' },
-        { x: 575, y: 315, width: 170, height: 22, kind: 'ledge' },
-        { x: 795, y: 410, width: 165, height: 22, kind: 'ledge' },
-        { x: 990, y: 500, width: 155, height: 22, kind: 'ledge' }
+        { x: 65, y: 590, width: 455, height: 130, kind: 'deck' },
+        { x: 520, y: 634, width: 170, height: 86, kind: 'deck' },
+        { x: 690, y: 590, width: 525, height: 130, kind: 'deck' },
+        { x: 185, y: 485, width: 165, height: 22, kind: 'ledge' },
+        { x: 80, y: 315, width: 150, height: 22, kind: 'ledge' },
+        { x: 360, y: 410, width: 165, height: 22, kind: 'ledge' },
+        { x: 545, y: 335, width: 150, height: 22, kind: 'ledge' },
+        { x: 710, y: 500, width: 120, height: 22, kind: 'ledge' },
+        { x: 750, y: 420, width: 175, height: 22, kind: 'ledge' },
+        { x: 965, y: 345, width: 160, height: 22, kind: 'ledge' }
+      ],
+      movingPlatforms: [
+        { id: 'west-hoist', label: 'Cargo Hoist', baseX: 255, baseY: 395, width: 92, height: 18, axis: 'y', amp: 65, speed: 1.05, phase: 0 },
+        { id: 'harbor-ferry', label: 'Crane Ferry', baseX: 595, baseY: 465, width: 108, height: 18, axis: 'x', amp: 65, speed: 0.9, phase: 0.5 }
+      ],
+      collectibles: [
+        { id: 'relic-3-1', label: 'Smuggler Relic', x: 148, y: 278, radius: 14, secretLoft: true },
+        { id: 'relic-3-2', label: 'Breakwater Relic', x: 605, y: 602, radius: 14, requiresBridge: true },
+        { id: 'relic-3-3', label: 'Crows-Nest Relic', x: 620, y: 204, radius: 14 }
       ],
       bells: [
-        { id: 'bell-1', label: 'I', note: 'C4', x: 217, y: 445, radius: 25, targetOrder: 1 },
-        { id: 'bell-2', label: 'II', note: 'G4', x: 877, y: 350, radius: 25, targetOrder: 2 },
-        { id: 'bell-3', label: 'III', note: 'E4', x: 437, y: 350, radius: 25, targetOrder: 3 },
-        { id: 'bell-4', label: 'IV', note: 'B4', x: 1067, y: 440, radius: 25, targetOrder: 4 },
-        { id: 'bell-5', label: 'V', note: 'C5', x: 660, y: 255, radius: 27, targetOrder: 5 }
+        { id: 'bell-1', label: 'I', note: 'C4', x: 267, y: 425, radius: 26, scale: 1.1, color: '#f4c35c', targetOrder: 1 },
+        { id: 'bell-2', label: 'II', note: 'D4', x: 442, y: 350, radius: 25, scale: 1.04, color: '#63d8cb', targetOrder: 2 },
+        { id: 'bell-3', label: 'III', note: 'E4', x: 620, y: 275, radius: 24, scale: 0.98, color: '#78baf8', targetOrder: 3 },
+        { id: 'bell-4', label: 'IV', note: 'G4', x: 837, y: 360, radius: 24, scale: 0.92, color: '#b798f8', targetOrder: 4 },
+        { id: 'bell-5', label: 'V', note: 'B4', x: 1045, y: 285, radius: 23, scale: 0.86, color: '#f29cc0', targetOrder: 5 }
       ],
       puzzle: {
-        type: 'chord',
-        chordName: 'C Major',
-        requiredNotes: ['C4', 'E4', 'G4'],
-        timeWindow: 4.0,
-        targetSequence: ['bell-1', 'bell-3', 'bell-4']
+        type: 'harbor',
+        bridgeNotes: ['D4', 'G4'],
+        beaconNotes: ['C4', 'E4', 'B4'],
+        timeWindow: 4.5,
+        bridgeRect: { x: 520, y: 590, width: 170, height: 22 },
+        targetSequence: ['bell-1', 'bell-3', 'bell-5']
       },
       gate: {
-        x: 626,
-        y: 479,
+        x: 1140,
+        y: 454,
         width: 68,
         height: 136
       },
-      timeLimit: 110
+      timeLimit: 0
+    },
+    {
+      id: 4,
+      name: 'IV · The Echoing Caverns',
+      subtitle: 'Answer the Echo Totem (C4 → G4 → E4), harmonize D4 · E4 · B4 to open the Resonance Door, and activate the Central Crystal.',
+      cavern: true,
+      spawn: { x: 96, y: 540 },
+      lens: { x: 640, y: 120 },
+      platforms: [
+        { x: 65, y: 590, width: 1150, height: 130, kind: 'deck' },
+        { x: 90, y: 490, width: 185, height: 22, kind: 'ledge' },
+        { x: 80, y: 365, width: 175, height: 22, kind: 'ledge' },
+        { x: 345, y: 410, width: 165, height: 22, kind: 'ledge' },
+        { x: 560, y: 335, width: 165, height: 22, kind: 'ledge' },
+        { x: 755, y: 420, width: 155, height: 22, kind: 'ledge' },
+        { x: 970, y: 495, width: 165, height: 22, kind: 'ledge' }
+      ],
+      movingPlatforms: [
+        { id: 'cavern-lift-west', label: 'Runestone Lift', baseX: 295, baseY: 425, width: 86, height: 18, axis: 'y', amp: 55, speed: 1.1, phase: 0 },
+        { id: 'cavern-drift-east', label: 'Sanctuary Stone', baseX: 980, baseY: 352, width: 90, height: 18, axis: 'x', amp: 45, speed: 0.95, phase: 1.0 }
+      ],
+      collectibles: [
+        { id: 'relic-4-1', label: 'Echo Vault Relic', x: 140, y: 325, radius: 14, secretVault: true },
+        { id: 'relic-4-2', label: 'Waterfall Relic', x: 495, y: 545, radius: 14 },
+        { id: 'relic-4-3', label: 'Sanctuary Relic', x: 1015, y: 296, radius: 14 }
+      ],
+      bells: [
+        { id: 'bell-1', label: 'I', note: 'C4', x: 182, y: 430, radius: 26, scale: 1.1, color: '#f4c35c', targetOrder: 1 },
+        { id: 'bell-2', label: 'II', note: 'D4', x: 427, y: 350, radius: 25, scale: 1.04, color: '#63d8cb', targetOrder: 2 },
+        { id: 'bell-3', label: 'III', note: 'E4', x: 642, y: 275, radius: 24, scale: 0.98, color: '#78baf8', targetOrder: 3 },
+        { id: 'bell-4', label: 'IV', note: 'G4', x: 832, y: 360, radius: 24, scale: 0.92, color: '#b798f8', targetOrder: 4 },
+        { id: 'bell-5', label: 'V', note: 'B4', x: 595, y: 530, radius: 24, scale: 0.88, color: '#f29cc0', targetOrder: 5 }
+      ],
+      puzzle: {
+        type: 'cavern',
+        echoSequence: ['C4', 'G4', 'E4'],
+        doorNotes: ['D4', 'E4', 'B4'],
+        timeWindow: 4.5,
+        echoTotem: { id: 'echo-totem', label: 'Echo Totem', x: 155, y: 540, radius: 26 },
+        centralCrystal: { id: 'central-crystal', label: 'Central Crystal', x: 1052, y: 445, radius: 28 },
+        hiddenBarrier: { x: 246, y: 240, width: 22, height: 125 },
+        resonanceDoor: { x: 925, y: 260, width: 26, height: 330 },
+        crystalClusters: [
+          { id: 'cc-1', note: 'D4', label: 'Aquamarine Cluster', x: 355, y: 535, color: '#63d8cb' },
+          { id: 'cc-2', note: 'E4', label: 'Cerulean Spire', x: 642, y: 215, color: '#78baf8' },
+          { id: 'cc-3', note: 'B4', label: 'Amethyst Geode', x: 765, y: 535, color: '#f29cc0' }
+        ],
+        targetSequence: ['bell-1', 'bell-4', 'bell-3']
+      },
+      gate: {
+        x: 1145,
+        y: 454,
+        width: 68,
+        height: 136
+      },
+      timeLimit: 0
     }
   ];
 
@@ -171,17 +242,27 @@
   // 2. RUNTIME, GAME STATE & MUTABLE CAMPAIGN DATA
   // =========================================================================
 
-  const TOTAL_PLANNED_LEVELS = 8;
-  const PLAYABLE_LEVELS = 2;
+  const TOTAL_PLANNED_LEVELS = 5;
+  const PLAYABLE_LEVELS = 4;
   const PROGRESS_STORAGE_KEY = 'fresnel_carillon_progress_v1';
 
+  const CAMPAIGN_CHAPTERS = [
+    { id: 1, title: 'The Silent Beacon', playable: true },
+    { id: 2, title: 'The Refracted Storm', playable: true },
+    { id: 3, title: 'The Forgotten Harbor', playable: true },
+    { id: 4, title: 'The Echoing Caverns', playable: true },
+    { id: 5, title: 'The Final Resonance', playable: false }
+  ];
+
   const VALID_TRANSITIONS = {
-    title: ['playing', 'level2_intro'],
+    title: ['playing', 'level2_intro', 'level3_intro', 'level4_intro'],
     level2_intro: ['playing', 'title'],
+    level3_intro: ['playing', 'title'],
+    level4_intro: ['playing', 'title'],
     playing: ['paused', 'completing', 'gameover', 'timeout', 'title'],
     paused: ['playing', 'title'],
     completing: ['complete', 'victory', 'title'],
-    complete: ['level2_intro', 'playing', 'title'],
+    complete: ['level2_intro', 'level3_intro', 'level4_intro', 'playing', 'title'],
     gameover: ['playing', 'title'],
     timeout: ['playing', 'title'],
     victory: ['playing', 'title']
@@ -205,6 +286,8 @@
     particles: [],
     waves: [],
     toasts: [],
+    movingPlatforms: [],
+    collectibles: [],
     gradientCache: {},
     textWidthCache: {},
     initialized: false
@@ -214,7 +297,7 @@
   let currentLevel = LEVELS[0];
 
   const gameStatus = {
-    mode: 'title', // 'title' | 'level2_intro' | 'playing' | 'paused' | 'completing' | 'complete' | 'gameover' | 'timeout' | 'victory'
+    mode: 'title', // 'title' | 'level2_intro' | 'level3_intro' | 'level4_intro' | 'playing' | 'paused' | 'completing' | 'complete' | 'gameover' | 'timeout' | 'victory'
     phase: 'title', // 'title' | 'intro' | 'playing' | 'paused' | 'puzzle_solved' | 'gate_unlocked' | 'completing' | 'completed' | 'gameover'
     previousMode: 'playing',
     prePauseTimerRunning: false,
@@ -250,6 +333,7 @@
     walkCycle: 0,
     nearbyBellId: null,
     nearbyCrystalId: null,
+    nearbyMechanismId: null,
     atGate: false,
     health: 100,
     maxHealth: 100,
@@ -369,6 +453,51 @@
     resonanceBurst: 0
   };
 
+  const harborState = {
+    enabled: false,
+    bridgeNotes: ['D4', 'G4'],
+    bridgeRegistered: [],
+    bridgeWindowRemaining: 0,
+    bridgeActive: false,
+    bridgeUnlocked: false,
+    bridgeAnimProgress: 0,
+    beaconNotes: ['C4', 'E4', 'B4'],
+    beaconRegistered: [],
+    beaconWindowRemaining: 0,
+    beaconActive: false,
+    beaconLit: false,
+    secretLoftUnlocked: false,
+    relicsCollected: 0,
+    totalRelics: 3,
+    isSolved: false
+  };
+
+  const cavernState = {
+    enabled: false,
+    echoSequence: ['C4', 'G4', 'E4'],
+    echoEntered: [],
+    echoSolved: false,
+    echoPlaying: false,
+    echoPlayTimer: 0,
+    echoPlayStep: -1,
+    echoPulseTimer: 0,
+    echoTotem: { id: 'echo-totem', label: 'Echo Totem', x: 155, y: 540, radius: 26 },
+    hiddenPassageOpen: false,
+    hiddenBarrier: { x: 246, y: 240, width: 22, height: 125 },
+    doorNotes: ['D4', 'E4', 'B4'],
+    doorRegistered: [],
+    doorWindowRemaining: 0,
+    doorActive: false,
+    resonanceDoorOpen: false,
+    doorAnimProgress: 0,
+    resonanceDoor: { x: 925, y: 260, width: 26, height: 330 },
+    crystalClusters: [],
+    centralCrystal: { id: 'central-crystal', label: 'Central Crystal', x: 1052, y: 445, radius: 28, activated: false, pulse: 0 },
+    relicsCollected: 0,
+    totalRelics: 3,
+    isSolved: false
+  };
+
   const guidanceState = {
     bellsDiscovered: [],
     hasStruckAnyBell: false
@@ -399,12 +528,15 @@
     hudScore: null,
     titleScreen: null,
     titleProgress: null,
+    titleChapters: null,
     continueLevel2Btn: null,
     pauseScreen: null,
     pauseLevelInfo: null,
     pauseMuteBtn: null,
     completeScreen: null,
     level2IntroScreen: null,
+    level3IntroScreen: null,
+    level4IntroScreen: null,
     gameoverScreen: null,
     gameoverReplayBtn: null,
     gameoverTitleBtn: null,
@@ -415,6 +547,10 @@
     startBtn: null,
     beginLevel2Btn: null,
     introTitleBtn: null,
+    beginLevel3Btn: null,
+    level3IntroTitleBtn: null,
+    beginLevel4Btn: null,
+    level4IntroTitleBtn: null,
     muteBtn: null,
     pauseBtn: null,
     resetBtn: null,
@@ -424,7 +560,8 @@
     pauseTitleBtn: null,
     nextLevelBtn: null,
     completeReplayBtn: null,
-    completeTitleBtn: null
+    completeTitleBtn: null,
+    touchInteract: null
   };
 
   // =========================================================================
@@ -844,6 +981,93 @@
       noise.stop(now + dur);
     },
 
+    playCollectible: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [659.25, 987.77];
+      for (let i = 0; i < notes.length; i++) {
+        const t = now + i * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(notes[i], t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.095, t + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.42);
+        osc.connect(gain);
+        gain.connect(this.compressor || ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.46);
+      }
+    },
+
+    playMechanismUnlock: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const tones = [196.00, 293.66, 392.00];
+      for (let i = 0; i < tones.length; i++) {
+        const t = now + i * 0.07;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(tones[i], t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.11 - i * 0.02, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0006, t + 0.72);
+        osc.connect(gain);
+        gain.connect(this.compressor || ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.78);
+      }
+    },
+
+    playCavernEcho: function (noteName, stepOffsetSeconds) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const freq = NOTE_FREQUENCIES[noteName] || 261.63;
+      const delay = stepOffsetSeconds || 0;
+      const echoes = [0, 0.24, 0.48];
+      const amps = [0.11, 0.055, 0.028];
+      const base = ctx.currentTime + delay;
+      for (let i = 0; i < echoes.length; i++) {
+        const t = base + echoes[i];
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(amps[i], t + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0004, t + 0.52);
+        osc.connect(gain);
+        gain.connect(this.compressor || ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.56);
+      }
+    },
+
+    playCentralCrystal: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const chord = [261.63, 329.63, 392.00, 493.88, 523.25];
+      for (let i = 0; i < chord.length; i++) {
+        const t = now + i * 0.06;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(chord[i], t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.085, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0005, t + 1.85);
+        osc.connect(gain);
+        gain.connect(this.compressor || ctx.destination);
+        osc.start(t);
+        osc.stop(t + 1.9);
+      }
+    },
+
     playGateChord: function () {
       const self = this;
       const chord = ['C4', 'E4', 'G4', 'C5'];
@@ -1015,6 +1239,9 @@
   }
 
   function loadCampaignProgress() {
+    campaignProgress.completedLevels = [];
+    campaignProgress.currentLevel = 1;
+    campaignProgress.bestScore = 0;
     try {
       if (typeof window === 'undefined' || !window.localStorage) {
         campaignProgress.storageAvailable = false;
@@ -1083,7 +1310,7 @@
       } else {
         gameStatus.phase = 'playing';
       }
-    } else if (gameStatus.mode === 'level2_intro') {
+    } else if (gameStatus.mode === 'level2_intro' || gameStatus.mode === 'level3_intro' || gameStatus.mode === 'level4_intro') {
       gameStatus.phase = 'intro';
     } else if (gameStatus.mode === 'complete' || gameStatus.mode === 'victory') {
       gameStatus.phase = 'completed';
@@ -1159,6 +1386,7 @@
     playerStatus.walkCycle = 0;
     playerStatus.nearbyBellId = null;
     playerStatus.nearbyCrystalId = null;
+    playerStatus.nearbyMechanismId = null;
     playerStatus.atGate = false;
     playerStatus.health = playerStatus.maxHealth;
     playerStatus.damageFlashTimer = 0;
@@ -1279,6 +1507,111 @@
       refractionState.receiver.lit = false;
     }
 
+    // Reset moving platforms & collectibles (Levels 3 & 4)
+    runtime.movingPlatforms = (currentLevel.movingPlatforms || []).map(function (mp) {
+      const phase = mp.phase || 0;
+      const offset = Math.sin(phase) * (mp.amp || 0);
+      const ix = mp.axis === 'x' ? mp.baseX + offset : mp.baseX;
+      const iy = mp.axis === 'y' ? mp.baseY + offset : mp.baseY;
+      return {
+        id: mp.id,
+        label: mp.label || '',
+        baseX: mp.baseX,
+        baseY: mp.baseY,
+        x: ix,
+        y: iy,
+        dx: 0,
+        dy: 0,
+        width: mp.width,
+        height: mp.height || 18,
+        axis: mp.axis || 'x',
+        amp: mp.amp || 40,
+        speed: mp.speed || 1,
+        phase: phase,
+        kind: 'ledge'
+      };
+    });
+
+    runtime.collectibles = (currentLevel.collectibles || []).map(function (col) {
+      return {
+        id: col.id,
+        label: col.label,
+        x: col.x,
+        y: col.y,
+        radius: col.radius || 14,
+        secretLoft: Boolean(col.secretLoft),
+        requiresBridge: Boolean(col.requiresBridge),
+        secretVault: Boolean(col.secretVault),
+        collected: false
+      };
+    });
+
+    // Reset Level 3: The Forgotten Harbor
+    harborState.enabled = puzzleCfg.type === 'harbor';
+    harborState.bridgeNotes = (puzzleCfg.bridgeNotes || ['D4', 'G4']).slice();
+    harborState.bridgeRegistered = [];
+    harborState.bridgeWindowRemaining = 0;
+    harborState.bridgeActive = false;
+    harborState.bridgeUnlocked = false;
+    harborState.bridgeAnimProgress = 0;
+    harborState.beaconNotes = (puzzleCfg.beaconNotes || ['C4', 'E4', 'B4']).slice();
+    harborState.beaconRegistered = [];
+    harborState.beaconWindowRemaining = 0;
+    harborState.beaconActive = false;
+    harborState.beaconLit = false;
+    harborState.secretLoftUnlocked = false;
+    harborState.relicsCollected = 0;
+    harborState.totalRelics = runtime.collectibles.length;
+    harborState.isSolved = false;
+    if (harborState.enabled && stormState.fogBands.length === 0) {
+      stormState.fogBands = createStormFogBands();
+    }
+
+    // Reset Level 4: The Echoing Caverns
+    cavernState.enabled = puzzleCfg.type === 'cavern';
+    cavernState.echoSequence = (puzzleCfg.echoSequence || ['C4', 'G4', 'E4']).slice();
+    cavernState.echoEntered = [];
+    cavernState.echoSolved = false;
+    cavernState.echoPlaying = false;
+    cavernState.echoPlayTimer = 0;
+    cavernState.echoPlayStep = -1;
+    cavernState.echoPulseTimer = 0;
+    cavernState.hiddenPassageOpen = false;
+    cavernState.hiddenBarrier = puzzleCfg.hiddenBarrier ? Object.assign({}, puzzleCfg.hiddenBarrier) : { x: 246, y: 240, width: 22, height: 125 };
+    cavernState.doorNotes = (puzzleCfg.doorNotes || ['D4', 'E4', 'B4']).slice();
+    cavernState.doorRegistered = [];
+    cavernState.doorWindowRemaining = 0;
+    cavernState.doorActive = false;
+    cavernState.resonanceDoorOpen = false;
+    cavernState.doorAnimProgress = 0;
+    cavernState.resonanceDoor = puzzleCfg.resonanceDoor ? Object.assign({}, puzzleCfg.resonanceDoor) : { x: 925, y: 260, width: 26, height: 330 };
+    cavernState.echoTotem = puzzleCfg.echoTotem ? Object.assign({}, puzzleCfg.echoTotem) : { id: 'echo-totem', label: 'Echo Totem', x: 155, y: 540, radius: 26 };
+    const cc = puzzleCfg.centralCrystal || { id: 'central-crystal', label: 'Central Crystal', x: 1052, y: 445, radius: 28 };
+    cavernState.centralCrystal = {
+      id: cc.id,
+      label: cc.label,
+      x: cc.x,
+      y: cc.y,
+      radius: cc.radius || 28,
+      activated: false,
+      pulse: 0
+    };
+    cavernState.crystalClusters = (puzzleCfg.crystalClusters || []).map(function (cl) {
+      return {
+        id: cl.id,
+        note: cl.note,
+        label: cl.label,
+        x: cl.x,
+        y: cl.y,
+        color: cl.color,
+        pulse: 0,
+        attuned: false
+      };
+    });
+    cavernState.relicsCollected = 0;
+    cavernState.totalRelics = runtime.collectibles.length;
+    cavernState.isSolved = false;
+
     // Reset gate
     gateStatus.x = currentLevel.gate.x;
     gateStatus.y = currentLevel.gate.y;
@@ -1324,6 +1657,20 @@
     updateHud();
   }
 
+  function isLevelUnlocked(levelNumber) {
+    if (levelNumber < 1 || levelNumber > PLAYABLE_LEVELS) return false;
+    if (levelNumber === 1) return true;
+    return campaignProgress.completedLevels.indexOf(levelNumber - 1) !== -1;
+  }
+
+  function getHighestUnlockedLevel() {
+    let highest = 1;
+    for (let lvl = 2; lvl <= PLAYABLE_LEVELS; lvl++) {
+      if (isLevelUnlocked(lvl)) highest = lvl;
+    }
+    return highest;
+  }
+
   function startGame() {
     audioEngine.ensureContext();
     clearInputs();
@@ -1334,10 +1681,44 @@
     updateHud();
   }
 
+  function openLevelIntro(levelIndex) {
+    const idx = Math.max(0, Math.min(levelIndex, PLAYABLE_LEVELS - 1));
+    if (idx === 0) {
+      startGame();
+      return;
+    }
+    const introMode = 'level' + (idx + 1) + '_intro';
+    audioEngine.ensureContext();
+    clearInputs();
+    if (!transitionGameMode(introMode, gameStatus.mode === 'title')) return;
+    loadLevel(idx, idx > 0);
+    timer.isRunning = false;
+    syncOverlays();
+    updateHud();
+  }
+
+  function beginLevel(levelIndex) {
+    const idx = Math.max(0, Math.min(levelIndex, PLAYABLE_LEVELS - 1));
+    audioEngine.ensureContext();
+    clearInputs();
+    if (!transitionGameMode('playing', gameStatus.mode === 'title')) return;
+    loadLevel(idx, idx > 0);
+    timer.isRunning = true;
+    syncOverlays();
+    updateHud();
+  }
+
+  function launchChapterFromTitle(levelNumber) {
+    if (gameStatus.mode !== 'title') return;
+    if (!isLevelUnlocked(levelNumber)) return;
+    openLevelIntro(levelNumber - 1);
+  }
+
   function continueFromTitle() {
     if (gameStatus.mode !== 'title') return;
-    if (campaignProgress.completedLevels.indexOf(1) !== -1) {
-      openLevel2Intro();
+    const highest = getHighestUnlockedLevel();
+    if (highest > 1) {
+      openLevelIntro(highest - 1);
     } else {
       startGame();
     }
@@ -1437,30 +1818,18 @@
     updateHud();
   }
 
-  function openLevel2Intro() {
-    audioEngine.ensureContext();
-    clearInputs();
-    if (!transitionGameMode('level2_intro', gameStatus.mode === 'title')) return;
-    loadLevel(1, true);
-    timer.isRunning = false;
-    syncOverlays();
-    updateHud();
-  }
+  function openLevel2Intro() { openLevelIntro(1); }
+  function openLevel3Intro() { openLevelIntro(2); }
+  function openLevel4Intro() { openLevelIntro(3); }
 
-  function beginLevel2() {
-    audioEngine.ensureContext();
-    clearInputs();
-    if (!transitionGameMode('playing', gameStatus.mode === 'title')) return;
-    loadLevel(1, true);
-    timer.isRunning = true;
-    syncOverlays();
-    updateHud();
-  }
+  function beginLevel2() { beginLevel(1); }
+  function beginLevel3() { beginLevel(2); }
+  function beginLevel4() { beginLevel(3); }
 
   function advanceToNextLevel() {
     if (gameStatus.mode !== 'complete') return;
-    if (currentLevelIndex === 0) {
-      openLevel2Intro();
+    if (currentLevelIndex < PLAYABLE_LEVELS - 1) {
+      openLevelIntro(currentLevelIndex + 1);
     }
   }
 
@@ -1676,14 +2045,270 @@
     return '+' + points + ' · ' + bell.note + ' (' + chordState.registeredNotes.length + '/' + chordState.requiredNotes.length + ')';
   }
 
+  function collectRelic(col) {
+    if (!col || col.collected) return false;
+    if (col.secretLoft && harborState.enabled && !harborState.secretLoftUnlocked) return false;
+    if (col.requiresBridge && harborState.enabled && !harborState.bridgeUnlocked) return false;
+    if (col.secretVault && cavernState.enabled && !cavernState.hiddenPassageOpen) return false;
+
+    col.collected = true;
+    score.total += 150;
+    if (harborState.enabled) harborState.relicsCollected += 1;
+    if (cavernState.enabled) cavernState.relicsCollected += 1;
+    if (playerStatus.health < playerStatus.maxHealth) {
+      healPlayer(15, '+15 Vitality');
+    }
+    audioEngine.playCollectible();
+    spawnWave(col.x, col.y, PALETTE.goldBright);
+    spawnSparkles(col.x, col.y, '#63d8cb', 14);
+    addToast('✦ ' + col.label + ' (+150)', col.x, col.y - 24, PALETTE.goldBright);
+    updateHud();
+    return true;
+  }
+
+  function handleHarborBellStrike(bell) {
+    const freqText = Math.round(bell.frequency) + ' Hz';
+    if (bell.note === 'C4' && !harborState.secretLoftUnlocked) {
+      harborState.secretLoftUnlocked = true;
+      audioEngine.playMechanismUnlock();
+      spawnSparkles(148, 278, PALETTE.goldBright, 16);
+      addToast('✦ Secret Warehouse Loft Unlocked!', 205, 315, '#63d8cb');
+    }
+
+    if (harborState.isSolved) {
+      return '♪ ' + bell.label + ' · ' + bell.note + ' (' + freqText + ')';
+    }
+
+    // Stage 1: Lower the Harbor Drawbridge with D4 + G4
+    if (!harborState.bridgeUnlocked) {
+      if (harborState.bridgeNotes.indexOf(bell.note) === -1) {
+        if (harborState.bridgeActive) {
+          harborState.bridgeRegistered = [];
+          harborState.bridgeActive = false;
+          harborState.bridgeWindowRemaining = 0;
+          audioEngine.playSoftMismatch();
+        }
+        return 'Drawbridge needs D4 + G4';
+      }
+      if (harborState.bridgeRegistered.indexOf(bell.note) !== -1) {
+        return '✓ ' + bell.note + ' ready for Drawbridge';
+      }
+      if (!harborState.bridgeActive) {
+        harborState.bridgeActive = true;
+        harborState.bridgeWindowRemaining = currentLevel.puzzle.timeWindow || 4.5;
+      }
+      harborState.bridgeRegistered.push(bell.note);
+      bell.activated = true;
+      bell.registered = true;
+      score.total += 100;
+
+      if (harborState.bridgeRegistered.length >= harborState.bridgeNotes.length) {
+        harborState.bridgeUnlocked = true;
+        harborState.bridgeActive = false;
+        harborState.bridgeWindowRemaining = 0;
+        score.total += 200;
+        for (let i = 0; i < bellStates.length; i++) bellStates[i].registered = false;
+        audioEngine.playMechanismUnlock();
+        spawnWave(605, 588, '#63d8cb');
+        spawnSparkles(605, 588, PALETTE.goldBright, 22);
+        addToast('⚓ Harbor Drawbridge Lowered! +200', 605, 540, PALETTE.goldBright);
+        return '⚓ Drawbridge Lowered!';
+      }
+      return 'Drawbridge: ' + bell.note + ' (need D4 + G4)';
+    }
+
+    // Stage 2: Awaken the Forgotten Beacon with C4 + E4 + B4
+    if (harborState.beaconNotes.indexOf(bell.note) === -1) {
+      harborState.beaconRegistered = [];
+      harborState.beaconActive = false;
+      harborState.beaconWindowRemaining = 0;
+      for (let i = 0; i < bellStates.length; i++) bellStates[i].registered = false;
+      audioEngine.playSoftMismatch();
+      return 'Beacon reset — Need C4, E4, B4';
+    }
+
+    if (harborState.beaconRegistered.indexOf(bell.note) !== -1) {
+      return '✓ ' + bell.note + ' already resonating';
+    }
+
+    if (!harborState.beaconActive) {
+      harborState.beaconActive = true;
+      harborState.beaconWindowRemaining = currentLevel.puzzle.timeWindow || 4.5;
+    }
+    harborState.beaconRegistered.push(bell.note);
+    bell.activated = true;
+    bell.registered = true;
+    score.total += 120;
+    puzzleProgress.currentStep = harborState.beaconRegistered.length;
+
+    if (harborState.beaconRegistered.length >= harborState.beaconNotes.length) {
+      harborState.beaconLit = true;
+      harborState.beaconActive = false;
+      harborState.beaconWindowRemaining = 0;
+      harborState.isSolved = true;
+      puzzleProgress.isSolved = true;
+      gameStatus.puzzleState = 'solved';
+      syncGamePhase();
+      score.total += 400;
+
+      audioEngine.playHarmonicResonance();
+      const lens = currentLevel.lens;
+      spawnWave(lens.x, lens.y, PALETTE.goldBright);
+      spawnSparkles(lens.x, lens.y, PALETTE.goldBright, 28);
+      addToast('✨ Forgotten Beacon Awakened! +400', lens.x - 30, lens.y + 42, PALETTE.goldBright);
+      beginAcousticGateUnlock();
+      return '✨ Beacon Awakened!';
+    }
+
+    return 'Beacon: ' + harborState.beaconRegistered.length + '/3 (' + bell.note + ')';
+  }
+
+  function triggerEchoTotem() {
+    if (!cavernState.enabled || gameStatus.mode !== 'playing') return;
+    cavernState.echoPlaying = true;
+    cavernState.echoPlayStep = 0;
+    cavernState.echoPlayTimer = 0.01;
+    cavernState.echoPulseTimer = 1.8;
+    const totem = cavernState.echoTotem;
+    spawnWave(totem.x, totem.y, '#63d8cb');
+    addToast('Echo Call: ' + cavernState.echoSequence.join(' → '), totem.x + 25, totem.y - 46, '#63d8cb');
+    updateHud();
+  }
+
+  function activateCentralCrystal() {
+    if (!cavernState.enabled || gameStatus.mode !== 'playing') return;
+    if (!cavernState.resonanceDoorOpen) {
+      addToast('Unseal the Resonance Door first (D4 · E4 · B4)', cavernState.centralCrystal.x - 40, cavernState.centralCrystal.y - 48, PALETTE.silverBright);
+      return;
+    }
+    if (cavernState.centralCrystal.activated) {
+      addToast('Central Crystal already glowing', cavernState.centralCrystal.x, cavernState.centralCrystal.y - 48, PALETTE.goldBright);
+      return;
+    }
+    cavernState.centralCrystal.activated = true;
+    cavernState.centralCrystal.pulse = 1;
+    cavernState.isSolved = true;
+    puzzleProgress.isSolved = true;
+    gameStatus.puzzleState = 'solved';
+    syncGamePhase();
+    score.total += 500;
+
+    audioEngine.playCentralCrystal();
+    const cc = cavernState.centralCrystal;
+    spawnWave(cc.x, cc.y, '#63d8cb');
+    spawnWave(cc.x, cc.y, PALETTE.goldBright);
+    spawnSparkles(cc.x, cc.y, PALETTE.goldBright, 28);
+    spawnSparkles(cc.x, cc.y, '#63d8cb', 20);
+    addToast('✨ Central Crystal Ignited! Gate Unsealing +500', cc.x - 50, cc.y - 54, PALETTE.goldBright);
+    beginAcousticGateUnlock();
+    updateHud();
+  }
+
+  function handleCavernBellStrike(bell) {
+    const freqText = Math.round(bell.frequency) + ' Hz';
+    audioEngine.playCavernEcho(bell.note, 0.1);
+
+    // Pulse matching resonant crystal clusters visually
+    for (let i = 0; i < cavernState.crystalClusters.length; i++) {
+      const cl = cavernState.crystalClusters[i];
+      if (cl.note === bell.note) {
+        cl.pulse = 1;
+        spawnSparkles(cl.x, cl.y, cl.color, 10);
+      }
+    }
+
+    if (cavernState.isSolved) {
+      return '♪ ' + bell.label + ' · ' + bell.note + ' (' + freqText + ')';
+    }
+
+    // Stage 1: Ordered Echo-Response (C4 -> G4 -> E4)
+    if (!cavernState.echoSolved) {
+      const expected = cavernState.echoSequence[cavernState.echoEntered.length];
+      if (bell.note === expected) {
+        cavernState.echoEntered.push(bell.note);
+        bell.activated = true;
+        score.total += 120;
+        const totem = cavernState.echoTotem;
+        spawnWave(totem.x, totem.y, bell.color);
+
+        if (cavernState.echoEntered.length >= cavernState.echoSequence.length) {
+          cavernState.echoSolved = true;
+          cavernState.hiddenPassageOpen = true;
+          score.total += 300;
+          audioEngine.playMechanismUnlock();
+          const hb = cavernState.hiddenBarrier;
+          spawnWave(hb.x + hb.width * 0.5, hb.y + hb.height * 0.5, '#63d8cb');
+          spawnSparkles(hb.x + hb.width * 0.5, hb.y + hb.height * 0.5, PALETTE.goldBright, 24);
+          addToast('✨ Hidden Crystal Passage Unveiled! +300', hb.x + 40, hb.y - 18, '#63d8cb');
+          return '✨ Echo Answered!';
+        }
+        return 'Echo ' + cavernState.echoEntered.length + '/3 · ' + bell.note;
+      }
+
+      cavernState.echoEntered = [];
+      for (let j = 0; j < bellStates.length; j++) bellStates[j].activated = false;
+      audioEngine.playSoftMismatch();
+      return 'Echo reset — Need ' + cavernState.echoSequence.join(' → ');
+    }
+
+    // Stage 2: Harmonic Triad for Resonance Door (D4 + E4 + B4)
+    if (!cavernState.resonanceDoorOpen) {
+      if (cavernState.doorNotes.indexOf(bell.note) === -1) {
+        cavernState.doorRegistered = [];
+        cavernState.doorActive = false;
+        cavernState.doorWindowRemaining = 0;
+        for (let k = 0; k < bellStates.length; k++) bellStates[k].registered = false;
+        for (let c = 0; c < cavernState.crystalClusters.length; c++) cavernState.crystalClusters[c].attuned = false;
+        audioEngine.playSoftMismatch();
+        return 'Door reset — Need D4, E4, B4';
+      }
+
+      if (cavernState.doorRegistered.indexOf(bell.note) !== -1) {
+        return '✓ ' + bell.note + ' cluster attuned';
+      }
+
+      if (!cavernState.doorActive) {
+        cavernState.doorActive = true;
+        cavernState.doorWindowRemaining = currentLevel.puzzle.timeWindow || 4.5;
+      }
+      cavernState.doorRegistered.push(bell.note);
+      bell.registered = true;
+      bell.activated = true;
+      score.total += 130;
+
+      for (let c = 0; c < cavernState.crystalClusters.length; c++) {
+        if (cavernState.crystalClusters[c].note === bell.note) {
+          cavernState.crystalClusters[c].attuned = true;
+        }
+      }
+
+      if (cavernState.doorRegistered.length >= cavernState.doorNotes.length) {
+        cavernState.resonanceDoorOpen = true;
+        cavernState.doorActive = false;
+        cavernState.doorWindowRemaining = 0;
+        score.total += 350;
+        audioEngine.playMechanismUnlock();
+        const rd = cavernState.resonanceDoor;
+        spawnWave(rd.x, rd.y + rd.height * 0.5, PALETTE.goldBright);
+        spawnSparkles(rd.x, rd.y + rd.height * 0.5, '#63d8cb', 26);
+        addToast('💠 Resonance Door Unsealed! +350', rd.x - 45, rd.y + 80, PALETTE.goldBright);
+        return '💠 Resonance Door Open!';
+      }
+
+      return 'Door: ' + cavernState.doorRegistered.length + '/3 (' + bell.note + ')';
+    }
+
+    return 'Interact with Central Crystal in East Sanctuary!';
+  }
+
   function strikeBell(bell) {
     if (!bell) return;
 
-    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (nowMs - (bell.lastStrikeTime || 0) < 45) {
+    const nowSec = runtime.ambientTime;
+    if (bell.lastStrikeSimTime !== undefined && nowSec >= bell.lastStrikeSimTime && nowSec - bell.lastStrikeSimTime < 0.015) {
       return;
     }
-    bell.lastStrikeTime = nowMs;
+    bell.lastStrikeSimTime = nowSec;
 
     carillonState.selectedBellId = bell.id;
     guidanceState.hasStruckAnyBell = true;
@@ -1720,6 +2345,10 @@
 
     if (chordState.enabled) {
       toastText = handleChordStrike(bell);
+    } else if (harborState.enabled) {
+      toastText = handleHarborBellStrike(bell);
+    } else if (cavernState.enabled) {
+      toastText = handleCavernBellStrike(bell);
     } else if (!bell.activated && !puzzleProgress.isSolved) {
       // Preserve sequential progression for later chambers
       const expectedBellId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
@@ -1849,6 +2478,16 @@
       return;
     }
 
+    if (cavernState.enabled && playerStatus.nearbyMechanismId === 'echo-totem') {
+      triggerEchoTotem();
+      return;
+    }
+
+    if (cavernState.enabled && playerStatus.nearbyMechanismId === 'central-crystal') {
+      activateCentralCrystal();
+      return;
+    }
+
     if (refractionState.enabled && playerStatus.nearbyCrystalId) {
       const crystal = refractionState.crystals.find(function (c) {
         return c.id === playerStatus.nearbyCrystalId;
@@ -1871,7 +2510,9 @@
     }
 
     addToast(
-      refractionState.enabled ? 'Move near a Prism Crystal to rotate with E' : 'Move closer to a bell to strike with E',
+      refractionState.enabled
+        ? 'Move near a Prism Crystal to rotate with E'
+        : (cavernState.enabled ? 'Move near a Bell, Echo Totem, or Central Crystal (E)' : 'Move closer to a bell to strike with E'),
       playerStatus.x + playerStatus.width * 0.5,
       playerStatus.y - 16,
       PALETTE.silverBright
@@ -1891,10 +2532,38 @@
   function handleCanvasClick(worldX, worldY) {
     if (gameStatus.mode !== 'playing') return;
 
+    if (cavernState.enabled) {
+      const totem = cavernState.echoTotem;
+      if (distance(worldX, worldY, totem.x, totem.y) <= totem.radius + 18) {
+        triggerEchoTotem();
+        return;
+      }
+      const cc = cavernState.centralCrystal;
+      if (distance(worldX, worldY, cc.x, cc.y) <= cc.radius + 20) {
+        activateCentralCrystal();
+        return;
+      }
+    }
+
     if (refractionState.enabled) {
       const clickedCrystal = findCrystalAtWorldPoint(worldX, worldY);
       if (clickedCrystal) {
         rotateCrystal(clickedCrystal);
+        return;
+      }
+    }
+
+    // Check clickable revealed collectibles within reach
+    for (let i = 0; i < runtime.collectibles.length; i++) {
+      const col = runtime.collectibles[i];
+      if (!col.collected && distance(worldX, worldY, col.x, col.y) <= col.radius + 18) {
+        const pCx = playerStatus.x + playerStatus.width * 0.5;
+        const pCy = playerStatus.y + playerStatus.height * 0.5;
+        if (distance(pCx, pCy, col.x, col.y) <= 95) {
+          collectRelic(col);
+        } else {
+          addToast('Move closer to gather ' + col.label, col.x, col.y - 22, '#63d8cb');
+        }
         return;
       }
     }
@@ -2007,6 +2676,104 @@
       if (chordState.windowRemaining <= 0) {
         resetChordAttempt('Chord window expired — try again', null);
       }
+    }
+
+    // Level 3 Harbor stage timers & bridge animation
+    if (harborState.enabled) {
+      if (harborState.bridgeActive && !harborState.bridgeUnlocked) {
+        harborState.bridgeWindowRemaining = Math.max(0, harborState.bridgeWindowRemaining - dt);
+        if (harborState.bridgeWindowRemaining <= 0) {
+          harborState.bridgeActive = false;
+          harborState.bridgeRegistered = [];
+          for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+          audioEngine.playSoftMismatch();
+          addToast('Drawbridge window expired — Play D4 + G4', 520, 500, PALETTE.dangerRed);
+        }
+      }
+      if (harborState.beaconActive && !harborState.beaconLit) {
+        harborState.beaconWindowRemaining = Math.max(0, harborState.beaconWindowRemaining - dt);
+        if (harborState.beaconWindowRemaining <= 0) {
+          harborState.beaconActive = false;
+          harborState.beaconRegistered = [];
+          for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+          audioEngine.playSoftMismatch();
+          addToast('Beacon chord window expired — Play C4 + E4 + B4', currentLevel.lens.x - 40, 260, PALETTE.dangerRed);
+        }
+      }
+      if (harborState.bridgeUnlocked && harborState.bridgeAnimProgress < 1) {
+        harborState.bridgeAnimProgress = Math.min(1, harborState.bridgeAnimProgress + dt * 1.6);
+      }
+    }
+
+    // Level 4 Cavern echo sequencer, door chord window & crystal pulses
+    if (cavernState.enabled) {
+      if (cavernState.echoPulseTimer > 0) {
+        cavernState.echoPulseTimer = Math.max(0, cavernState.echoPulseTimer - dt);
+      }
+      if (cavernState.echoPlaying) {
+        cavernState.echoPlayTimer -= dt;
+        if (cavernState.echoPlayTimer <= 0) {
+          if (cavernState.echoPlayStep < cavernState.echoSequence.length) {
+            const noteName = cavernState.echoSequence[cavernState.echoPlayStep];
+            audioEngine.playBellNote(noteName, 0.85, 'echo-' + noteName);
+            audioEngine.playCavernEcho(noteName, 0.14);
+            spawnWave(cavernState.echoTotem.x, cavernState.echoTotem.y, '#63d8cb');
+            cavernState.echoPlayStep += 1;
+            cavernState.echoPlayTimer = 0.62;
+          } else {
+            cavernState.echoPlaying = false;
+            cavernState.echoPlayStep = -1;
+          }
+        }
+      }
+      if (cavernState.doorActive && !cavernState.resonanceDoorOpen) {
+        cavernState.doorWindowRemaining = Math.max(0, cavernState.doorWindowRemaining - dt);
+        if (cavernState.doorWindowRemaining <= 0) {
+          cavernState.doorActive = false;
+          cavernState.doorRegistered = [];
+          for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+          for (let ci = 0; ci < cavernState.crystalClusters.length; ci++) cavernState.crystalClusters[ci].attuned = false;
+          audioEngine.playSoftMismatch();
+          addToast('Resonance Door window expired — Play D4 + E4 + B4', cavernState.resonanceDoor.x - 90, 400, PALETTE.dangerRed);
+        }
+      }
+      if (cavernState.resonanceDoorOpen && cavernState.doorAnimProgress < 1) {
+        cavernState.doorAnimProgress = Math.min(1, cavernState.doorAnimProgress + dt * 1.4);
+      }
+      for (let ci = 0; ci < cavernState.crystalClusters.length; ci++) {
+        if (cavernState.crystalClusters[ci].pulse > 0) {
+          cavernState.crystalClusters[ci].pulse = Math.max(0, cavernState.crystalClusters[ci].pulse - dt * 1.4);
+        }
+      }
+      if (cavernState.centralCrystal.pulse > 0) {
+        cavernState.centralCrystal.pulse = Math.max(0, cavernState.centralCrystal.pulse - dt * 1.2);
+      }
+    }
+
+    // Update moving platforms (cargo hoists / ferries / cavern runestones)
+    let standingPlat = null;
+    for (let mi = 0; mi < runtime.movingPlatforms.length; mi++) {
+      const mp = runtime.movingPlatforms[mi];
+      const prevX = mp.x;
+      const prevY = mp.y;
+      const offset = Math.sin(runtime.ambientTime * mp.speed + mp.phase) * mp.amp;
+      mp.x = mp.axis === 'x' ? mp.baseX + offset : mp.baseX;
+      mp.y = mp.axis === 'y' ? mp.baseY + offset : mp.baseY;
+      mp.dx = mp.x - prevX;
+      mp.dy = mp.y - prevY;
+
+      if (
+        playerStatus.onGround &&
+        Math.abs((playerStatus.y + playerStatus.height) - prevY) <= 5 &&
+        playerStatus.x + playerStatus.width > prevX + 4 &&
+        playerStatus.x < prevX + mp.width - 4
+      ) {
+        standingPlat = mp;
+      }
+    }
+    if (standingPlat) {
+      playerStatus.x += standingPlat.dx;
+      playerStatus.y += standingPlat.dy;
     }
 
     // Gate acoustic resonating -> unlock animation & portal particles
@@ -2131,18 +2898,49 @@
     const gravityMultiplier = (!inputState.up && playerStatus.vy < -180) ? 2.15 : 1.0;
     playerStatus.vy = Math.min(PHYSICS.maxFallSpeed, playerStatus.vy + PHYSICS.gravity * gravityMultiplier * dt);
 
-    // Move horizontally & clamp to deck bounds
+    // Move horizontally & clamp to full stage deck bounds
     const prevPlayerCenterX = playerStatus.x + playerStatus.width * 0.5;
     playerStatus.x += playerStatus.vx * dt;
-    const deck = currentLevel.platforms[0];
-    const minX = deck.x + 8;
-    const maxX = deck.x + deck.width - playerStatus.width - 8;
+    let minX = currentLevel.platforms[0].x + 8;
+    let maxRight = currentLevel.platforms[0].x + currentLevel.platforms[0].width;
+    for (let i = 1; i < currentLevel.platforms.length; i++) {
+      const plat = currentLevel.platforms[i];
+      if (plat.kind === 'deck') {
+        minX = Math.min(minX, plat.x + 8);
+        maxRight = Math.max(maxRight, plat.x + plat.width);
+      }
+    }
+    const maxX = maxRight - playerStatus.width - 8;
     if (playerStatus.x < minX) {
       playerStatus.x = minX;
       playerStatus.vx = 0;
     } else if (playerStatus.x > maxX) {
       playerStatus.x = maxX;
       playerStatus.vx = 0;
+    }
+
+    // Cavern locked barrier collisions (Hidden Passage veil & Resonance Door)
+    if (cavernState.enabled) {
+      if (!cavernState.hiddenPassageOpen) {
+        const hb = cavernState.hiddenBarrier;
+        if (rectIntersectsRect(playerStatus, hb)) {
+          const hbCx = hb.x + hb.width * 0.5;
+          playerStatus.x = prevPlayerCenterX >= hbCx ? hb.x + hb.width : hb.x - playerStatus.width;
+          playerStatus.vx = 0;
+        }
+      }
+      if (!cavernState.resonanceDoorOpen) {
+        const rd = cavernState.resonanceDoor;
+        if (rectIntersectsRect(playerStatus, rd)) {
+          const rdCx = rd.x + rd.width * 0.5;
+          playerStatus.x = prevPlayerCenterX <= rdCx ? rd.x - playerStatus.width : rd.x + rd.width;
+          playerStatus.vx = 0;
+          if (gateStatus.sealedToastCooldown <= 0) {
+            gateStatus.sealedToastCooldown = 1.8;
+            addToast('Resonance Door Sealed — Play D4 · E4 · B4', rd.x - 95, 380, '#63d8cb');
+          }
+        }
+      }
     }
 
     // Solid gate barrier collision until Lantern Gate is unlocked and sufficiently open
@@ -2166,17 +2964,16 @@
 
         if (gateStatus.lockState === 'sealed' && gateStatus.sealedToastCooldown <= 0) {
           gateStatus.sealedToastCooldown = 2.0;
-          addToast(
-            refractionState.enabled ? 'Gate Sealed — Align Prism Crystals I–III' : 'Gate Sealed — Play C Major (C4 · E4 · G4)',
-            gateCenterX - 30,
-            gateStatus.y - 20,
-            PALETTE.silverBright
-          );
+          let sealedMsg = 'Gate Sealed — Play C Major (C4 · E4 · G4)';
+          if (refractionState.enabled) sealedMsg = 'Gate Sealed — Align Prism Crystals I–III';
+          else if (harborState.enabled) sealedMsg = 'Gate Sealed — Awaken the Forgotten Beacon';
+          else if (cavernState.enabled) sealedMsg = 'Gate Sealed — Ignite the Central Crystal';
+          addToast(sealedMsg, gateCenterX - 30, gateStatus.y - 20, PALETTE.silverBright);
         }
       }
     }
 
-    // Move vertically & resolve platform landings
+    // Move vertically & resolve platform + drawbridge + moving platform landings
     const prevBottom = playerStatus.y + playerStatus.height;
     playerStatus.y += playerStatus.vy * dt;
     const nextBottom = playerStatus.y + playerStatus.height;
@@ -2192,7 +2989,7 @@
       if (!overlapsX) continue;
 
       if (plat.kind === 'deck') {
-        if (nextBottom >= plat.y && playerStatus.vy >= 0) {
+        if (nextBottom >= plat.y && prevBottom <= plat.y + 20 && playerStatus.vy >= 0) {
           playerStatus.y = plat.y - playerStatus.height;
           playerStatus.vy = 0;
           playerStatus.onGround = true;
@@ -2205,6 +3002,45 @@
           playerStatus.onGround = true;
         }
       }
+    }
+
+    // Harbor Drawbridge solid deck when lowered
+    if (harborState.enabled && harborState.bridgeUnlocked && harborState.bridgeAnimProgress > 0.55) {
+      const br = currentLevel.puzzle.bridgeRect || { x: 520, y: 590, width: 170, height: 22 };
+      if (
+        playerStatus.x + playerStatus.width > br.x + 2 &&
+        playerStatus.x < br.x + br.width - 2 &&
+        nextBottom >= br.y &&
+        prevBottom <= br.y + 18 &&
+        playerStatus.vy >= 0
+      ) {
+        playerStatus.y = br.y - playerStatus.height;
+        playerStatus.vy = 0;
+        playerStatus.onGround = true;
+      }
+    }
+
+    // Moving platforms (one-way landing with carry offset)
+    for (let mi = 0; mi < runtime.movingPlatforms.length; mi++) {
+      const mp = runtime.movingPlatforms[mi];
+      if (
+        !inputState.down &&
+        playerStatus.vy >= 0 &&
+        playerStatus.x + playerStatus.width > mp.x + 4 &&
+        playerStatus.x < mp.x + mp.width - 4 &&
+        prevBottom <= mp.y + 12 &&
+        nextBottom >= mp.y
+      ) {
+        playerStatus.y = mp.y - playerStatus.height;
+        playerStatus.vy = 0;
+        playerStatus.onGround = true;
+      }
+    }
+
+    if (playerStatus.y + playerStatus.height > WORLD_HEIGHT) {
+      playerStatus.y = 590 - playerStatus.height;
+      playerStatus.vy = 0;
+      playerStatus.onGround = true;
     }
 
     if (playerStatus.onGround && !wasOnGround) {
@@ -2225,7 +3061,7 @@
       playerStatus.walkCycle = 0;
     }
 
-    // Proximity checks for bells & gate
+    // Proximity checks for bells, crystals, mechanisms, collectibles & gate
     const playerCenterX = playerStatus.x + playerStatus.width * 0.5;
     const playerCenterY = playerStatus.y + playerStatus.height * 0.5;
     let closestDistance = Infinity;
@@ -2266,6 +3102,26 @@
     }
     playerStatus.nearbyCrystalId = closestCrystalId;
 
+    let closestMechId = null;
+    if (cavernState.enabled) {
+      const totem = cavernState.echoTotem;
+      const cc = cavernState.centralCrystal;
+      if (distance(playerCenterX, playerCenterY, totem.x, totem.y) <= totem.radius + 56) {
+        closestMechId = 'echo-totem';
+      } else if (distance(playerCenterX, playerCenterY, cc.x, cc.y) <= cc.radius + 58) {
+        closestMechId = 'central-crystal';
+      }
+    }
+    playerStatus.nearbyMechanismId = closestMechId;
+
+    // Collectible pickup check
+    for (let ci = 0; ci < runtime.collectibles.length; ci++) {
+      const col = runtime.collectibles[ci];
+      if (!col.collected && distance(playerCenterX, playerCenterY, col.x, col.y) <= col.radius + 26) {
+        collectRelic(col);
+      }
+    }
+
     // Gate overlap check
     playerStatus.atGate = rectIntersectsRect(playerStatus, gateStatus);
 
@@ -2291,6 +3147,18 @@
       c.x += c.speed * dt;
       if (c.x - c.width * 0.6 > WORLD_WIDTH + 80) {
         c.x = -c.width * 0.6 - 80;
+      }
+    }
+
+    if (harborState.enabled && !stormState.enabled) {
+      for (let i = 0; i < stormState.fogBands.length; i++) {
+        const band = stormState.fogBands[i];
+        band.x += band.speed * 0.6 * dt;
+        if (band.speed > 0 && band.x - band.width * 0.5 > WORLD_WIDTH + 60) {
+          band.x = -band.width * 0.5 - 60;
+        } else if (band.speed < 0 && band.x + band.width * 0.5 < -60) {
+          band.x = WORLD_WIDTH + band.width * 0.5 + 60;
+        }
       }
     }
 
@@ -2459,19 +3327,36 @@
     ctx.clip();
 
     renderBackdrop(ctx);
-    renderFresnelTower(ctx);
-    renderCoastalRocks(ctx);
+    if (cavernState.enabled) {
+      renderCavernScenery(ctx);
+    } else {
+      renderFresnelTower(ctx);
+      renderCoastalRocks(ctx);
+    }
+    if (harborState.enabled) {
+      renderHarborScenery(ctx);
+    }
     renderAmbientMotes(ctx);
     renderResonanceBeams(ctx);
     if (stormState.enabled) {
       renderRotatingSpotlight(ctx);
       renderMovingFog(ctx);
+    } else if (harborState.enabled) {
+      renderMovingFog(ctx);
     }
     renderPlatforms(ctx);
+    renderMovingPlatforms(ctx);
+    if (harborState.enabled) {
+      renderHarborMechanisms(ctx);
+    }
+    if (cavernState.enabled) {
+      renderCavernMechanisms(ctx);
+    }
     renderGate(ctx);
     if (refractionState.enabled) {
       renderRefractionPuzzle(ctx);
     }
+    renderCollectibles(ctx);
     renderBells(ctx);
     renderPlayer(ctx);
     if (stormState.enabled) {
@@ -2508,15 +3393,30 @@
   }
 
   function renderBackdrop(ctx) {
-    const isStorm = stormState.enabled;
+    if (cavernState.enabled) {
+      ctx.fillStyle = getCachedGradient(ctx, 'skyCavern', function (c) {
+        const grad = c.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+        grad.addColorStop(0, '#04060f');
+        grad.addColorStop(0.38, '#091124');
+        grad.addColorStop(0.76, '#0d1d33');
+        grad.addColorStop(1, '#061221');
+        return grad;
+      });
+      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      return;
+    }
 
-    // Evening coastal sky gradient (cached per calm/storm theme)
-    ctx.fillStyle = getCachedGradient(ctx, isStorm ? 'skyStorm' : 'skyCalm', function (c) {
+    const isStorm = stormState.enabled;
+    const isHarbor = harborState.enabled;
+    const skyKey = isStorm ? 'skyStorm' : (isHarbor ? 'skyHarbor' : 'skyCalm');
+
+    // Evening coastal sky gradient (cached per calm/harbor/storm theme)
+    ctx.fillStyle = getCachedGradient(ctx, skyKey, function (c) {
       const grad = c.createLinearGradient(0, 0, 0, 525);
-      grad.addColorStop(0, isStorm ? '#030812' : PALETTE.skyTop);
-      grad.addColorStop(0.5, isStorm ? '#081526' : PALETTE.skyMid);
-      grad.addColorStop(0.84, isStorm ? '#0f253c' : PALETTE.skyBottom);
-      grad.addColorStop(1, isStorm ? '#17344d' : PALETTE.skyHorizon);
+      grad.addColorStop(0, isStorm ? '#030812' : (isHarbor ? '#05101f' : PALETTE.skyTop));
+      grad.addColorStop(0.5, isStorm ? '#081526' : (isHarbor ? '#0d2238' : PALETTE.skyMid));
+      grad.addColorStop(0.84, isStorm ? '#0f253c' : (isHarbor ? '#183750' : PALETTE.skyBottom));
+      grad.addColorStop(1, isStorm ? '#17344d' : (isHarbor ? '#27465c' : PALETTE.skyHorizon));
       return grad;
     });
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -2526,7 +3426,7 @@
     }
 
     // Subtle stars (veiled by storm clouds in Level 2)
-    const starVis = isStorm ? 0.25 : 0.8;
+    const starVis = isStorm ? 0.25 : (isHarbor ? 0.55 : 0.8);
     for (let i = 0; i < runtime.stars.length; i++) {
       const s = runtime.stars[i];
       const horizonFade = Math.max(0.15, 1 - s.y / 320);
@@ -2538,10 +3438,10 @@
     }
 
     // Moon & cached atmospheric halo
-    const moonX = 1045;
-    const moonY = 112;
-    const moonAlpha = isStorm ? 0.36 : 0.92;
-    ctx.fillStyle = getCachedGradient(ctx, isStorm ? 'moonStorm' : 'moonCalm', function (c) {
+    const moonX = isHarbor ? 915 : 1045;
+    const moonY = isHarbor ? 104 : 112;
+    const moonAlpha = isStorm ? 0.36 : (isHarbor ? 0.78 : 0.92);
+    ctx.fillStyle = getCachedGradient(ctx, isStorm ? 'moonStorm' : (isHarbor ? 'moonHarbor' : 'moonCalm'), function (c) {
       const halo = c.createRadialGradient(moonX, moonY, 16, moonX, moonY, 150);
       halo.addColorStop(0, 'rgba(233, 241, 250, ' + (isStorm ? '0.11' : '0.22') + ')');
       halo.addColorStop(0.45, 'rgba(130, 178, 204, ' + (isStorm ? '0.04' : '0.08') + ')');
@@ -3653,46 +4553,627 @@
   }
 
   function renderPlatforms(ctx) {
+    const isHarbor = harborState.enabled;
+    const isCavern = cavernState.enabled;
     for (let i = 0; i < currentLevel.platforms.length; i++) {
       const plat = currentLevel.platforms[i];
       if (plat.kind === 'deck') {
-        const deckGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.height);
-        deckGrad.addColorStop(0, PALETTE.stoneBody);
-        deckGrad.addColorStop(0.55, '#0f2033');
-        deckGrad.addColorStop(1, '#07121f');
-        ctx.fillStyle = deckGrad;
-        ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+        if (isHarbor) {
+          // Timber harbor wharf planks & pilings descending into the bay
+          for (let px = plat.x + 18; px < plat.x + plat.width - 10; px += 76) {
+            ctx.fillStyle = '#120d0a';
+            ctx.fillRect(px, plat.y + 18, 12, plat.height - 18);
+            ctx.fillStyle = 'rgba(244, 195, 92, 0.22)';
+            ctx.fillRect(px + 2, plat.y + 22, 3, plat.height - 26);
+          }
+          const dockGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + 42);
+          dockGrad.addColorStop(0, '#3a2a20');
+          dockGrad.addColorStop(0.45, '#251a14');
+          dockGrad.addColorStop(1, '#130e0c');
+          ctx.fillStyle = dockGrad;
+          ctx.fillRect(plat.x, plat.y, plat.width, 32);
 
-        // Masonry block lines & horizontal stone seam
-        ctx.strokeStyle = 'rgba(87, 120, 153, 0.22)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(plat.x, plat.y + 34);
-        ctx.lineTo(plat.x + plat.width, plat.y + 34);
-        ctx.stroke();
+          ctx.strokeStyle = 'rgba(244, 195, 92, 0.22)';
+          ctx.lineWidth = 1;
+          for (let bx = plat.x + 28; bx < plat.x + plat.width; bx += 28) {
+            ctx.beginPath();
+            ctx.moveTo(bx, plat.y + 2);
+            ctx.lineTo(bx, plat.y + 30);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#c58f4b';
+          ctx.fillRect(plat.x, plat.y, plat.width, 3);
+        } else if (isCavern) {
+          // Carved obsidian cavern floor with crystal-teal mineral veins
+          const cavGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.height);
+          cavGrad.addColorStop(0, '#18263b');
+          cavGrad.addColorStop(0.5, '#0e1828');
+          cavGrad.addColorStop(1, '#060b14');
+          ctx.fillStyle = cavGrad;
+          ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
-        for (let bx = plat.x + 80; bx < plat.x + plat.width; bx += 80) {
+          ctx.strokeStyle = 'rgba(99, 216, 203, 0.2)';
+          ctx.lineWidth = 1.4;
+          for (let vx = plat.x + 64; vx < plat.x + plat.width - 40; vx += 140) {
+            ctx.beginPath();
+            ctx.moveTo(vx, plat.y + 8);
+            ctx.lineTo(vx + 22, plat.y + 38);
+            ctx.lineTo(vx + 8, plat.y + 72);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#4bb5b2';
+          ctx.fillRect(plat.x, plat.y, plat.width, 3);
+        } else {
+          const deckGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.height);
+          deckGrad.addColorStop(0, PALETTE.stoneBody);
+          deckGrad.addColorStop(0.55, '#0f2033');
+          deckGrad.addColorStop(1, '#07121f');
+          ctx.fillStyle = deckGrad;
+          ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+
+          // Masonry block lines & horizontal stone seam
+          ctx.strokeStyle = 'rgba(87, 120, 153, 0.22)';
+          ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(bx, plat.y + 4);
-          ctx.lineTo(bx, plat.y + plat.height);
+          ctx.moveTo(plat.x, plat.y + 34);
+          ctx.lineTo(plat.x + plat.width, plat.y + 34);
           ctx.stroke();
+
+          for (let bx = plat.x + 80; bx < plat.x + plat.width; bx += 80) {
+            ctx.beginPath();
+            ctx.moveTo(bx, plat.y + 4);
+            ctx.lineTo(bx, plat.y + plat.height);
+            ctx.stroke();
+          }
+          ctx.fillStyle = PALETTE.stoneTrim;
+          ctx.fillRect(plat.x, plat.y, plat.width, 3);
         }
       } else {
         drawRoundedRect(ctx, plat.x, plat.y, plat.width, plat.height, 6);
-        ctx.fillStyle = PALETTE.ledgeBody;
+        ctx.fillStyle = isHarbor ? '#32231a' : (isCavern ? '#192a40' : PALETTE.ledgeBody);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(159, 178, 199, 0.32)';
+        ctx.strokeStyle = isHarbor ? 'rgba(218, 168, 96, 0.42)' : (isCavern ? 'rgba(99, 216, 203, 0.42)' : 'rgba(159, 178, 199, 0.32)');
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Subtle brass anchor rivets
-        ctx.fillStyle = 'rgba(244, 195, 92, 0.48)';
+        ctx.fillStyle = isCavern ? 'rgba(99, 216, 203, 0.6)' : 'rgba(244, 195, 92, 0.48)';
         ctx.fillRect(plat.x + 10, plat.y + 9, 4, 4);
         ctx.fillRect(plat.x + plat.width - 14, plat.y + 9, 4, 4);
+        ctx.fillStyle = isHarbor ? '#c58f4b' : (isCavern ? '#5accc4' : PALETTE.stoneTrim);
+        ctx.fillRect(plat.x, plat.y, plat.width, 3);
       }
+    }
+  }
 
-      ctx.fillStyle = PALETTE.stoneTrim;
-      ctx.fillRect(plat.x, plat.y, plat.width, 3);
+  function renderMovingPlatforms(ctx) {
+    if (!runtime.movingPlatforms || runtime.movingPlatforms.length === 0) return;
+    const isHarbor = harborState.enabled;
+    for (let i = 0; i < runtime.movingPlatforms.length; i++) {
+      const mp = runtime.movingPlatforms[i];
+      ctx.save();
+
+      // Guide cable / track
+      ctx.strokeStyle = isHarbor ? 'rgba(218, 168, 96, 0.36)' : 'rgba(99, 216, 203, 0.32)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      if (mp.axis === 'y') {
+        const cx = mp.x + mp.width * 0.5;
+        ctx.moveTo(cx, mp.baseY - mp.amp - 16);
+        ctx.lineTo(cx, mp.y);
+      } else {
+        const cy = mp.y + mp.height * 0.5;
+        ctx.moveTo(mp.baseX - mp.amp, cy);
+        ctx.lineTo(mp.baseX + mp.width + mp.amp, cy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawRoundedRect(ctx, mp.x, mp.y, mp.width, mp.height, 5);
+      ctx.fillStyle = isHarbor ? '#463022' : '#1d364d';
+      ctx.fill();
+      ctx.strokeStyle = isHarbor ? '#f4c35c' : '#63d8cb';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Rune trim & directional chevrons
+      ctx.fillStyle = isHarbor ? PALETTE.goldBright : '#9ff5eb';
+      ctx.fillRect(mp.x + 6, mp.y + 3, mp.width - 12, 2.5);
+      ctx.font = '700 9.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(233, 241, 250, 0.78)';
+      ctx.fillText(mp.axis === 'y' ? '▲▼' : '◄►', mp.x + mp.width * 0.5, mp.y + 14);
+      ctx.restore();
+    }
+  }
+
+  function renderHarborScenery(ctx) {
+    const t = runtime.ambientTime;
+    ctx.save();
+
+    // Abandoned weathered schooner drifting gently in the outer bay (x: 345..500)
+    const shipBob = Math.sin(t * 0.95) * 2.5;
+    ctx.save();
+    ctx.translate(425, 514 + shipBob);
+    ctx.rotate(-0.045 + Math.sin(t * 0.7) * 0.015);
+    ctx.fillStyle = '#0d1828';
+    ctx.beginPath();
+    ctx.moveTo(-78, 0);
+    ctx.lineTo(74, -4);
+    ctx.lineTo(54, 24);
+    ctx.lineTo(-56, 24);
+    ctx.closePath();
+    ctx.fill();
+    // Broken mainmast & rigging silhouette
+    ctx.strokeStyle = '#182b42';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(-10, -86);
+    ctx.moveTo(26, -2);
+    ctx.lineTo(28, -58);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(24, 43, 66, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(-10, -82);
+    ctx.quadraticCurveTo(18, -54, 22, -26);
+    ctx.lineTo(-10, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Small derelict skiff floating near breakwater pilings
+    const boatBob = Math.sin(t * 1.45 + 1.2) * 3;
+    ctx.save();
+    ctx.translate(585, 558 + boatBob);
+    ctx.rotate(0.03 * Math.cos(t * 1.1));
+    ctx.fillStyle = '#141b24';
+    ctx.beginPath();
+    ctx.moveTo(-28, 0);
+    ctx.lineTo(28, -2);
+    ctx.lineTo(18, 12);
+    ctx.lineTo(-18, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Timber Harbor Warehouses perched along West & East Quays
+    const warehouses = [
+      { x: 92, y: 458, w: 138, h: 132, roofH: 34 },
+      { x: 785, y: 468, w: 158, h: 122, roofH: 36 }
+    ];
+    for (let i = 0; i < warehouses.length; i++) {
+      const wh = warehouses[i];
+      ctx.fillStyle = 'rgba(13, 22, 34, 0.86)';
+      ctx.fillRect(wh.x, wh.y, wh.w, wh.h);
+      ctx.strokeStyle = 'rgba(92, 118, 145, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(wh.x, wh.y, wh.w, wh.h);
+      // Gable roof
+      ctx.fillStyle = '#09111c';
+      ctx.beginPath();
+      ctx.moveTo(wh.x - 10, wh.y);
+      ctx.lineTo(wh.x + wh.w * 0.5, wh.y - wh.roofH);
+      ctx.lineTo(wh.x + wh.w + 10, wh.y);
+      ctx.closePath();
+      ctx.fill();
+      // Warm shuttered warehouse window slits
+      ctx.fillStyle = 'rgba(244, 195, 92, 0.28)';
+      ctx.fillRect(wh.x + 24, wh.y + 32, 18, 26);
+      ctx.fillRect(wh.x + wh.w - 44, wh.y + 32, 18, 26);
+    }
+
+    // Swaying Harbor Lantern Posts along the docks
+    const lanterns = [
+      { x: 118, y: 506 },
+      { x: 356, y: 512 },
+      { x: 726, y: 510 },
+      { x: 956, y: 510 }
+    ];
+    for (let i = 0; i < lanterns.length; i++) {
+      const lt = lanterns[i];
+      const sway = Math.sin(t * 1.9 + i * 1.4) * 3.5;
+      ctx.strokeStyle = '#182433';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(lt.x, 590);
+      ctx.lineTo(lt.x, lt.y);
+      ctx.lineTo(lt.x + 14, lt.y);
+      ctx.stroke();
+
+      const lx = lt.x + 14 + sway;
+      const ly = lt.y + 11;
+      const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, 36);
+      glow.addColorStop(0, 'rgba(255, 224, 140, 0.72)');
+      glow.addColorStop(0.5, 'rgba(244, 195, 92, 0.2)');
+      glow.addColorStop(1, 'rgba(244, 195, 92, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffe59c';
+      ctx.fillRect(lx - 4, ly - 5, 8, 10);
+    }
+
+    ctx.restore();
+  }
+
+  function renderHarborMechanisms(ctx) {
+    const br = (currentLevel.puzzle && currentLevel.puzzle.bridgeRect) || { x: 520, y: 590, width: 170, height: 22 };
+    const prog = harborState.bridgeAnimProgress;
+    const halfW = br.width * 0.5;
+    ctx.save();
+
+    // Hinged double-leaf Harbor Drawbridge
+    const raiseAngle = (1 - prog) * 1.18;
+    // Left leaf pivot at br.x
+    ctx.save();
+    ctx.translate(br.x, br.y + 4);
+    ctx.rotate(-raiseAngle);
+    ctx.fillStyle = prog > 0.9 ? '#4f3726' : '#352419';
+    ctx.fillRect(0, -4, halfW, br.height);
+    ctx.strokeStyle = harborState.bridgeUnlocked ? PALETTE.goldWarm : 'rgba(159, 178, 199, 0.4)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(0, -4, halfW, br.height);
+    ctx.restore();
+
+    // Right leaf pivot at br.x + br.width
+    ctx.save();
+    ctx.translate(br.x + br.width, br.y + 4);
+    ctx.rotate(raiseAngle);
+    ctx.fillStyle = prog > 0.9 ? '#4f3726' : '#352419';
+    ctx.fillRect(-halfW, -4, halfW, br.height);
+    ctx.strokeStyle = harborState.bridgeUnlocked ? PALETTE.goldWarm : 'rgba(159, 178, 199, 0.4)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(-halfW, -4, halfW, br.height);
+    ctx.restore();
+
+    // Drawbridge rune plaque well above the raised bridge leaves
+    if (!harborState.bridgeUnlocked) {
+      ctx.font = '700 11.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#63d8cb';
+      ctx.fillText('Drawbridge · Play D4 + G4', br.x + halfW, br.y - 76);
+    }
+
+    // Secret Loft Sound-Clue Rune beside West Loft (80, 315)
+    ctx.font = '700 10.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = harborState.secretLoftUnlocked ? PALETTE.goldBright : 'rgba(244, 195, 92, 0.72)';
+    ctx.fillText(harborState.secretLoftUnlocked ? 'Loft Unsealed ✓' : 'Sound-Clue: C4', 155, 298);
+
+    // Harbor Beacon Alignment Tablet on East Pier
+    const px = 995;
+    const py = 548;
+    drawRoundedRect(ctx, px - 58, py - 24, 116, 40, 7);
+    ctx.fillStyle = 'rgba(8, 18, 32, 0.85)';
+    ctx.fill();
+    ctx.strokeStyle = harborState.beaconLit ? PALETTE.goldWarm : 'rgba(99, 216, 203, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.font = '700 10.5px Segoe UI, sans-serif';
+    ctx.fillStyle = harborState.beaconLit ? PALETTE.goldBright : '#9fc2db';
+    ctx.fillText(harborState.beaconLit ? 'Harbor Beacon Lit ✓' : 'Beacon: C4 · E4 · B4', px, py - 5);
+    for (let i = 0; i < harborState.beaconNotes.length; i++) {
+      const note = harborState.beaconNotes[i];
+      const lit = harborState.beaconRegistered.indexOf(note) !== -1;
+      ctx.fillStyle = lit ? PALETTE.goldBright : 'rgba(159, 178, 199, 0.25)';
+      ctx.beginPath();
+      ctx.arc(px - 24 + i * 24, py + 7, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function renderCavernScenery(ctx) {
+    const t = runtime.ambientTime;
+    ctx.save();
+
+    // Arched subterranean vault ceiling ribs & hanging stalactites
+    ctx.fillStyle = '#050914';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(WORLD_WIDTH, 0);
+    ctx.lineTo(WORLD_WIDTH, 130);
+    const roofPts = [
+      [1210, 96], [1120, 62], [1040, 108], [945, 58], [860, 102],
+      [760, 52], [640, 44], [520, 56], [420, 98], [325, 58],
+      [235, 112], [140, 66], [48, 106], [0, 135]
+    ];
+    for (let i = 0; i < roofPts.length; i++) {
+      ctx.lineTo(roofPts[i][0], roofPts[i][1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Hanging cavern stalactites & flanking cave rock pillars
+    const stalactites = [
+      { x: 92, w: 34, h: 98 }, { x: 210, w: 28, h: 124 }, { x: 385, w: 32, h: 94 },
+      { x: 540, w: 24, h: 82 }, { x: 745, w: 30, h: 92 }, { x: 910, w: 36, h: 122 },
+      { x: 1090, w: 32, h: 96 }, { x: 1200, w: 38, h: 132 }
+    ];
+    ctx.fillStyle = '#091224';
+    for (let i = 0; i < stalactites.length; i++) {
+      const s = stalactites[i];
+      ctx.beginPath();
+      ctx.moveTo(s.x - s.w * 0.5, 0);
+      ctx.lineTo(s.x + s.w * 0.5, 0);
+      ctx.lineTo(s.x, s.h);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Glowing overhead cavern Sanctuary Crystal Fissure above center vault (640, 120)
+    const archGlow = ctx.createRadialGradient(640, 120, 10, 640, 120, 195);
+    archGlow.addColorStop(0, cavernState.centralCrystal.activated ? 'rgba(255, 232, 165, 0.42)' : 'rgba(99, 216, 203, 0.25)');
+    archGlow.addColorStop(0.6, 'rgba(120, 186, 248, 0.08)');
+    archGlow.addColorStop(1, 'rgba(10, 22, 42, 0)');
+    ctx.fillStyle = archGlow;
+    ctx.beginPath();
+    ctx.arc(640, 120, 195, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cascading subterranean waterfalls (at x = 495 & x = 845)
+    const waterfalls = [
+      { x: 482, w: 26, topY: 90, botY: 590 },
+      { x: 842, w: 20, topY: 110, botY: 590 }
+    ];
+    for (let i = 0; i < waterfalls.length; i++) {
+      const wf = waterfalls[i];
+      const wfGrad = ctx.createLinearGradient(wf.x, wf.topY, wf.x, wf.botY);
+      wfGrad.addColorStop(0, 'rgba(99, 216, 203, 0.06)');
+      wfGrad.addColorStop(0.5, 'rgba(120, 186, 248, 0.22)');
+      wfGrad.addColorStop(1, 'rgba(159, 245, 235, 0.36)');
+      ctx.fillStyle = wfGrad;
+      ctx.fillRect(wf.x, wf.topY, wf.w, wf.botY - wf.topY);
+
+      ctx.strokeStyle = 'rgba(210, 245, 255, 0.34)';
+      ctx.lineWidth = 1.4;
+      for (let s = 0; s < 4; s++) {
+        const dropY = wf.topY + ((t * 140 + s * 115) % (wf.botY - wf.topY));
+        ctx.beginPath();
+        ctx.moveTo(wf.x + 5 + s * 5, dropY);
+        ctx.lineTo(wf.x + 5 + s * 5, Math.min(wf.botY, dropY + 34));
+        ctx.stroke();
+      }
+      // Misty spray at waterfall basin
+      const mist = ctx.createRadialGradient(wf.x + wf.w * 0.5, wf.botY, 4, wf.x + wf.w * 0.5, wf.botY, 44);
+      mist.addColorStop(0, 'rgba(159, 245, 235, 0.32)');
+      mist.addColorStop(1, 'rgba(99, 216, 203, 0)');
+      ctx.fillStyle = mist;
+      ctx.beginPath();
+      ctx.arc(wf.x + wf.w * 0.5, wf.botY, 44, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Reflective luminous crystal pool along cavern floor
+    const poolGrad = ctx.createLinearGradient(0, 594, 0, 710);
+    poolGrad.addColorStop(0, 'rgba(32, 96, 128, 0.35)');
+    poolGrad.addColorStop(1, 'rgba(8, 22, 40, 0.85)');
+    ctx.fillStyle = poolGrad;
+    ctx.fillRect(280, 610, 540, 95);
+    for (let r = 0; r < 6; r++) {
+      const rw = 24 + r * 14 + Math.sin(t * 2 + r) * 5;
+      ctx.strokeStyle = 'rgba(99, 216, 203, 0.24)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(495 - rw, 618 + r * 11);
+      ctx.lineTo(495 + rw, 618 + r * 11);
+      ctx.stroke();
+    }
+
+    // Bioluminescent cavern flora (glowing mushroom clusters)
+    const flora = [
+      { x: 112, y: 590, color: '#63d8cb' },
+      { x: 256, y: 590, color: '#78baf8' },
+      { x: 678, y: 590, color: '#b798f8' },
+      { x: 890, y: 590, color: '#63d8cb' },
+      { x: 1098, y: 590, color: '#f29cc0' }
+    ];
+    for (let i = 0; i < flora.length; i++) {
+      const fl = flora[i];
+      const pulse = 0.45 + 0.25 * Math.sin(t * 1.8 + i * 1.1);
+      const flGlow = ctx.createRadialGradient(fl.x, fl.y - 12, 2, fl.x, fl.y - 12, 26);
+      flGlow.addColorStop(0, hexToRgba(fl.color, pulse));
+      flGlow.addColorStop(1, hexToRgba(fl.color, 0));
+      ctx.fillStyle = flGlow;
+      ctx.beginPath();
+      ctx.arc(fl.x, fl.y - 12, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#1f3b4d';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(fl.x, fl.y);
+      ctx.lineTo(fl.x - 2, fl.y - 12);
+      ctx.stroke();
+
+      ctx.fillStyle = fl.color;
+      ctx.beginPath();
+      ctx.arc(fl.x - 2, fl.y - 14, 7, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function renderCavernMechanisms(ctx) {
+    const t = runtime.ambientTime;
+    ctx.save();
+
+    // 1. Acoustic Crystal Clusters (D4 / E4 / B4 resonance markers)
+    for (let i = 0; i < cavernState.crystalClusters.length; i++) {
+      const cc = cavernState.crystalClusters[i];
+      const isLit = cavernState.doorRegistered.indexOf(cc.note) !== -1 || cavernState.resonanceDoorOpen;
+      const glow = ctx.createRadialGradient(cc.x, cc.y, 4, cc.x, cc.y, isLit ? 46 : 28);
+      glow.addColorStop(0, hexToRgba(cc.color, isLit ? 0.65 : 0.28));
+      glow.addColorStop(1, hexToRgba(cc.color, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cc.x, cc.y, isLit ? 46 : 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isLit ? cc.color : hexToRgba(cc.color, 0.45);
+      ctx.beginPath();
+      ctx.moveTo(cc.x - 12, cc.y + 18);
+      ctx.lineTo(cc.x - 5, cc.y - 18);
+      ctx.lineTo(cc.x + 2, cc.y + 18);
+      ctx.moveTo(cc.x - 2, cc.y + 18);
+      ctx.lineTo(cc.x + 7, cc.y - 24);
+      ctx.lineTo(cc.x + 15, cc.y + 18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = '700 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isLit ? PALETTE.goldBright : '#9fc2db';
+      ctx.fillText(cc.note, cc.x + 2, cc.y - 28);
+    }
+
+    // 2. Echo Totem (C4 -> G4 -> E4)
+    const totem = cavernState.echoTotem;
+    const isTotemHot = cavernState.echoPlaying || cavernState.echoPulseTimer > 0;
+    const totGlow = ctx.createRadialGradient(totem.x, totem.y, 4, totem.x, totem.y, isTotemHot ? 58 : 34);
+    totGlow.addColorStop(0, cavernState.echoSolved ? 'rgba(244, 195, 92, 0.5)' : 'rgba(99, 216, 203, 0.42)');
+    totGlow.addColorStop(1, 'rgba(99, 216, 203, 0)');
+    ctx.fillStyle = totGlow;
+    ctx.beginPath();
+    ctx.arc(totem.x, totem.y, isTotemHot ? 58 : 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#182b3f';
+    ctx.fillRect(totem.x - 16, totem.y - 16, 32, 66);
+    ctx.strokeStyle = cavernState.echoSolved ? PALETTE.goldWarm : '#63d8cb';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(totem.x - 16, totem.y - 16, 32, 66);
+
+    for (let s = 0; s < cavernState.echoSequence.length; s++) {
+      const note = cavernState.echoSequence[s];
+      const activePlay = cavernState.echoPlaying && cavernState.echoPlayStep === s;
+      const answered = s < cavernState.echoEntered.length || cavernState.echoSolved;
+      ctx.fillStyle = (activePlay || answered) ? PALETTE.goldBright : 'rgba(159, 178, 199, 0.28)';
+      ctx.beginPath();
+      ctx.arc(totem.x, totem.y - 2 + s * 16, activePlay ? 7 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '700 8.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = (activePlay || answered) ? PALETTE.goldBright : '#9fc2db';
+      ctx.fillText(note, totem.x + 21, totem.y + 1 + s * 16);
+    }
+
+    ctx.font = '700 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = cavernState.echoSolved ? PALETTE.goldBright : '#8eeae0';
+    ctx.fillText(cavernState.echoSolved ? 'Echo Answered ✓' : 'Echo Totem', totem.x, totem.y - 26);
+
+    // 3. Hidden Echo Barrier blocking upper-left Echo Vault
+    const hb = cavernState.hiddenBarrier;
+    if (!cavernState.hiddenPassageOpen) {
+      const pulse = 0.72 + 0.22 * Math.sin(t * 2.8);
+      ctx.fillStyle = 'rgba(20, 42, 68, 0.88)';
+      ctx.fillRect(hb.x, hb.y, hb.width, hb.height);
+      ctx.strokeStyle = 'rgba(99, 216, 203, ' + pulse.toFixed(2) + ')';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(hb.x, hb.y, hb.width, hb.height);
+    }
+
+    // 4. Resonance Door (opened by D4 + E4 + B4)
+    const rd = cavernState.resonanceDoor;
+    const liftOffset = cavernState.doorAnimProgress * 225;
+    const drawHeight = Math.max(24, rd.height - liftOffset);
+    ctx.fillStyle = '#122236';
+    ctx.fillRect(rd.x, rd.y, rd.width, drawHeight);
+    ctx.strokeStyle = cavernState.resonanceDoorOpen ? PALETTE.goldWarm : '#78baf8';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(rd.x, rd.y, rd.width, drawHeight);
+
+    if (!cavernState.resonanceDoorOpen) {
+      ctx.font = '700 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#9ff5eb';
+      ctx.fillText('Resonance Door · D4 E4 B4', rd.x + rd.width * 0.5, rd.y - 10);
+    }
+
+    // 5. Central Crystal Sanctuary Mechanism
+    const cc = cavernState.centralCrystal;
+    const cGlowR = cc.activated ? 84 : 38;
+    const cGlow = ctx.createRadialGradient(cc.x, cc.y, 6, cc.x, cc.y, cGlowR);
+    cGlow.addColorStop(0, cc.activated ? 'rgba(255, 240, 185, 0.92)' : 'rgba(120, 186, 248, 0.45)');
+    cGlow.addColorStop(0.55, cc.activated ? 'rgba(99, 216, 203, 0.45)' : 'rgba(99, 216, 203, 0.14)');
+    cGlow.addColorStop(1, 'rgba(99, 216, 203, 0)');
+    ctx.fillStyle = cGlow;
+    ctx.beginPath();
+    ctx.arc(cc.x, cc.y, cGlowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Altar base
+    ctx.fillStyle = '#182b3f';
+    ctx.fillRect(cc.x - 24, cc.y + 18, 48, 32);
+    ctx.strokeStyle = cc.activated ? PALETTE.goldWarm : '#63d8cb';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cc.x - 24, cc.y + 18, 48, 32);
+
+    // Floating prism crystal
+    const floatY = cc.y - 4 + Math.sin(t * 2.1) * 4;
+    ctx.fillStyle = cc.activated ? PALETTE.goldBright : '#78baf8';
+    ctx.beginPath();
+    ctx.moveTo(cc.x, floatY - 24);
+    ctx.lineTo(cc.x + 15, floatY);
+    ctx.lineTo(cc.x, floatY + 20);
+    ctx.lineTo(cc.x - 15, floatY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.font = '700 11.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = cc.activated ? PALETTE.goldBright : PALETTE.silverBright;
+    ctx.fillText(cc.activated ? 'Central Crystal Awakened ✓' : 'Central Crystal', cc.x, cc.y - 36);
+
+    ctx.restore();
+  }
+
+  function renderCollectibles(ctx) {
+    if (!runtime.collectibles || runtime.collectibles.length === 0) return;
+    const t = runtime.ambientTime;
+    for (let i = 0; i < runtime.collectibles.length; i++) {
+      const col = runtime.collectibles[i];
+      if (col.collected) continue;
+      const hoverY = col.y + Math.sin(t * 2.5 + i * 1.3) * 4;
+
+      ctx.save();
+      const glow = ctx.createRadialGradient(col.x, hoverY, 2, col.x, hoverY, 24);
+      glow.addColorStop(0, 'rgba(255, 232, 165, 0.72)');
+      glow.addColorStop(0.55, 'rgba(99, 216, 203, 0.28)');
+      glow.addColorStop(1, 'rgba(99, 216, 203, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(col.x, hoverY, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = PALETTE.goldBright;
+      ctx.beginPath();
+      ctx.moveTo(col.x, hoverY - 11);
+      ctx.lineTo(col.x + 9, hoverY);
+      ctx.lineTo(col.x, hoverY + 11);
+      ctx.lineTo(col.x - 9, hoverY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#63d8cb';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.font = '600 9.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255, 232, 165, 0.9)';
+      ctx.fillText(col.label, col.x, hoverY - 16);
+      ctx.restore();
     }
   }
 
@@ -4151,6 +5632,147 @@
       }
     }
 
+    if (harborState.enabled) {
+      const boxW = 324;
+      const boxH = (!harborState.bridgeUnlocked && harborState.bridgeActive) || (!harborState.beaconLit && harborState.beaconActive) ? 40 : 32;
+      const rx = WORLD_WIDTH * 0.5 - boxW * 0.5;
+      const ry = 48;
+
+      drawRoundedRect(ctx, rx, ry, boxW, boxH, 8);
+      ctx.fillStyle = 'rgba(7, 17, 33, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = harborState.isSolved ? 'rgba(244, 195, 92, 0.9)' : 'rgba(99, 216, 203, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.font = '600 11.5px Segoe UI, sans-serif';
+      if (harborState.beaconLit) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PALETTE.goldBright;
+        ctx.fillText('✨ Harbor Beacon Lit (C4 · E4 · B4) · Relics ' + harborState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
+      } else {
+        const isStage1 = !harborState.bridgeUnlocked;
+        const notes = isStage1 ? harborState.bridgeNotes : harborState.beaconNotes;
+        const reg = isStage1 ? harborState.bridgeRegistered : harborState.beaconRegistered;
+        const active = isStage1 ? harborState.bridgeActive : harborState.beaconActive;
+        const rem = isStage1 ? harborState.bridgeWindowRemaining : harborState.beaconWindowRemaining;
+        const winLen = (currentLevel.puzzle && currentLevel.puzzle.timeWindow) || 4.5;
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = PALETTE.silverMuted;
+        ctx.fillText(isStage1 ? 'Bridge:' : 'Beacon:', rx + 12, ry + 20);
+
+        const slotStartX = rx + 76;
+        for (let i = 0; i < notes.length; i++) {
+          const reqNote = notes[i];
+          const isReg = reg.indexOf(reqNote) !== -1;
+          const sx = slotStartX + i * 54;
+          const sy = ry + 6;
+          drawRoundedRect(ctx, sx, sy, 46, 20, 5);
+          ctx.fillStyle = isReg ? 'rgba(99, 216, 203, 0.28)' : 'rgba(13, 27, 44, 0.75)';
+          ctx.fill();
+          ctx.strokeStyle = isReg ? '#63d8cb' : 'rgba(159, 178, 199, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
+          ctx.fillText(reqNote + (isReg ? ' ✓' : ''), sx + 23, sy + 14);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = active ? (rem < 1.3 ? PALETTE.dangerRed : PALETTE.goldBright) : PALETTE.silverMuted;
+        ctx.fillText(active ? rem.toFixed(1) + 's' : winLen.toFixed(1) + 's', rx + boxW - 12, ry + 20);
+
+        if (active) {
+          const ratio = Math.max(0, Math.min(1, rem / winLen));
+          ctx.fillStyle = 'rgba(159, 178, 199, 0.16)';
+          ctx.fillRect(rx + 12, ry + 31, boxW - 24, 3);
+          ctx.fillStyle = rem < 1.3 ? PALETTE.dangerRed : PALETTE.goldWarm;
+          ctx.fillRect(rx + 12, ry + 31, (boxW - 24) * ratio, 3);
+        }
+      }
+    } else if (cavernState.enabled) {
+      const boxW = 340;
+      const activeDoor = cavernState.echoSolved && !cavernState.resonanceDoorOpen && cavernState.doorActive;
+      const boxH = activeDoor ? 40 : 32;
+      const rx = WORLD_WIDTH * 0.5 - boxW * 0.5;
+      const ry = 48;
+
+      drawRoundedRect(ctx, rx, ry, boxW, boxH, 8);
+      ctx.fillStyle = 'rgba(7, 17, 33, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = cavernState.isSolved ? 'rgba(244, 195, 92, 0.9)' : 'rgba(120, 186, 248, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.font = '600 11.5px Segoe UI, sans-serif';
+      if (cavernState.centralCrystal.activated) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PALETTE.goldBright;
+        ctx.fillText('✨ Central Crystal Awakened · Relics ' + cavernState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
+      } else if (cavernState.resonanceDoorOpen) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#8eeae0';
+        ctx.fillText('Resonance Door Open · Activate Central Crystal →', WORLD_WIDTH * 0.5, ry + 20);
+      } else if (!cavernState.echoSolved) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = PALETTE.silverMuted;
+        ctx.fillText('Echo Call:', rx + 12, ry + 20);
+        const slotStartX = rx + 88;
+        for (let i = 0; i < cavernState.echoSequence.length; i++) {
+          const reqNote = cavernState.echoSequence[i];
+          const isDone = i < cavernState.echoEntered.length;
+          const isCur = cavernState.echoPlaying && cavernState.echoPlayStep === i;
+          const sx = slotStartX + i * 58;
+          const sy = ry + 6;
+          drawRoundedRect(ctx, sx, sy, 48, 20, 5);
+          ctx.fillStyle = isCur ? 'rgba(244, 195, 92, 0.36)' : (isDone ? 'rgba(99, 216, 203, 0.28)' : 'rgba(13, 27, 44, 0.75)');
+          ctx.fill();
+          ctx.strokeStyle = isCur ? PALETTE.goldBright : (isDone ? '#63d8cb' : 'rgba(159, 178, 199, 0.28)');
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = (isDone || isCur) ? PALETTE.goldBright : PALETTE.silverMuted;
+          ctx.fillText(reqNote + (isDone ? ' ✓' : ''), sx + 24, sy + 14);
+        }
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#8eeae0';
+        ctx.fillText('In Order', rx + boxW - 12, ry + 20);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = PALETTE.silverMuted;
+        ctx.fillText('Door Chord:', rx + 12, ry + 20);
+        const slotStartX = rx + 94;
+        for (let i = 0; i < cavernState.doorNotes.length; i++) {
+          const reqNote = cavernState.doorNotes[i];
+          const isReg = cavernState.doorRegistered.indexOf(reqNote) !== -1;
+          const sx = slotStartX + i * 54;
+          const sy = ry + 6;
+          drawRoundedRect(ctx, sx, sy, 46, 20, 5);
+          ctx.fillStyle = isReg ? 'rgba(120, 186, 248, 0.3)' : 'rgba(13, 27, 44, 0.75)';
+          ctx.fill();
+          ctx.strokeStyle = isReg ? '#78baf8' : 'rgba(159, 178, 199, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
+          ctx.fillText(reqNote + (isReg ? ' ✓' : ''), sx + 23, sy + 14);
+        }
+        const winLen = (currentLevel.puzzle && currentLevel.puzzle.timeWindow) || 4.5;
+        const rem = cavernState.doorWindowRemaining;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = activeDoor ? (rem < 1.3 ? PALETTE.dangerRed : PALETTE.goldBright) : PALETTE.silverMuted;
+        ctx.fillText(activeDoor ? rem.toFixed(1) + 's' : winLen.toFixed(1) + 's', rx + boxW - 12, ry + 20);
+        if (activeDoor) {
+          const ratio = Math.max(0, Math.min(1, rem / winLen));
+          ctx.fillStyle = 'rgba(159, 178, 199, 0.16)';
+          ctx.fillRect(rx + 12, ry + 31, boxW - 24, 3);
+          ctx.fillStyle = rem < 1.3 ? PALETTE.dangerRed : PALETTE.goldWarm;
+          ctx.fillRect(rx + 12, ry + 31, (boxW - 24) * ratio, 3);
+        }
+      }
+    }
+
     let label = null;
     let bx = playerStatus.x + playerStatus.width * 0.5;
     let by = playerStatus.y - 18;
@@ -4159,6 +5781,14 @@
       label = 'Press E / Enter · Enter Gate';
       bx = gateStatus.x + gateStatus.width * 0.5;
       by = gateStatus.y - 18;
+    } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'echo-totem') {
+      label = 'Press E / Enter · Sound Echo Totem';
+      bx = cavernState.echoTotem.x;
+      by = cavernState.echoTotem.y - 46;
+    } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'central-crystal') {
+      label = 'Press E / Enter · Activate Central Crystal';
+      bx = cavernState.centralCrystal.x;
+      by = cavernState.centralCrystal.y - 48;
     } else if (refractionState.enabled && playerStatus.nearbyCrystalId) {
       const crystal = refractionState.crystals.find(function (c) {
         return c.id === playerStatus.nearbyCrystalId;
@@ -4187,7 +5817,7 @@
     const boxW = textW + padX * 2;
     const boxH = 26;
     const rx = Math.max(12, Math.min(WORLD_WIDTH - boxW - 12, bx - boxW * 0.5));
-    const ry = Math.max(chordState.enabled ? 94 : 48, by - boxH);
+    const ry = Math.max((chordState.enabled || harborState.enabled || cavernState.enabled) ? 94 : 48, by - boxH);
 
     drawRoundedRect(ctx, rx, ry, boxW, boxH, 7);
     ctx.fillStyle = 'rgba(7, 17, 33, 0.88)';
@@ -4202,13 +5832,46 @@
   }
 
   function renderGuidanceBanner(ctx) {
-    if (gameStatus.mode !== 'playing' || (currentLevelIndex !== 0 && currentLevelIndex !== 1)) return;
+    if (gameStatus.mode !== 'playing' || currentLevelIndex > 3) return;
 
     let hint = '';
     let borderColor = 'rgba(159, 178, 199, 0.3)';
     let textColor = PALETTE.silverBright;
 
-    if (currentLevelIndex === 1) {
+    if (currentLevelIndex === 3) {
+      if (gateStatus.lockState === 'unlocked') {
+        hint = 'Objective: Walk through the Crystal Gate to complete Level 4!';
+        borderColor = 'rgba(244, 195, 92, 0.72)';
+        textColor = PALETTE.goldBright;
+      } else if (gateStatus.lockState === 'resonating') {
+        hint = 'Central Crystal Awakened! Unsealing the Crystal Gate…';
+        borderColor = 'rgba(99, 216, 203, 0.78)';
+        textColor = '#8eeae0';
+      } else if (!cavernState.echoSolved) {
+        hint = 'Stage 1: Trigger Echo Totem (E/Click) & play C4 → G4 → E4 in order to unveil the Hidden Vault.';
+      } else if (!cavernState.resonanceDoorOpen) {
+        hint = 'Stage 2: Play D4 · E4 · B4 within 4.5s to open the Resonance Door (' +
+          cavernState.doorRegistered.length + '/3 · ' + cavernState.relicsCollected + '/3 Relics).';
+      } else {
+        hint = 'Stage 3: Enter the eastern Sanctuary & press E / Click the Central Crystal!';
+        borderColor = 'rgba(99, 216, 203, 0.72)';
+      }
+    } else if (currentLevelIndex === 2) {
+      if (gateStatus.lockState === 'unlocked') {
+        hint = 'Objective: Cross the harbor wharf & enter the glowing Gate to complete Level 3!';
+        borderColor = 'rgba(244, 195, 92, 0.72)';
+        textColor = PALETTE.goldBright;
+      } else if (gateStatus.lockState === 'resonating') {
+        hint = 'Harbor Beacon Awakened! Unsealing the Harbor Gate…';
+        borderColor = 'rgba(99, 216, 203, 0.78)';
+        textColor = '#8eeae0';
+      } else if (!harborState.bridgeUnlocked) {
+        hint = 'Stage 1: Play D4 + G4 within 4.5s to lower the Drawbridge (Strike C4 to unseal Smuggler Loft!).';
+      } else {
+        hint = 'Stage 2: Play C4 · E4 · B4 within 4.5s to awaken the Forgotten Beacon (' +
+          harborState.relicsCollected + '/3 Relics).';
+      }
+    } else if (currentLevelIndex === 1) {
       if (gateStatus.lockState === 'unlocked') {
         hint = 'Objective: Walk through the glowing Lantern Gate to complete Level 2!';
         borderColor = 'rgba(244, 195, 92, 0.72)';
@@ -4283,15 +5946,32 @@
   }
 
   function getCurrentObjectiveText() {
-    if (gameStatus.mode === 'title') return 'Begin Level 1';
+    if (gameStatus.mode === 'title') {
+      return getHighestUnlockedLevel() > 1 ? 'Select Chapter or Play' : 'Begin Level 1';
+    }
     if (gameStatus.mode === 'level2_intro') return 'Begin Level 2';
+    if (gameStatus.mode === 'level3_intro') return 'Begin Level 3';
+    if (gameStatus.mode === 'level4_intro') return 'Begin Level 4';
     if (gameStatus.mode === 'paused') return 'Resume Game';
     if (gameStatus.mode === 'gameover') return 'Restart Level';
     if (gameStatus.mode === 'complete') {
-      return currentLevelIndex === 0 ? 'Continue to Level 2' : 'Level 2 Cleared';
+      if (currentLevelIndex === 0) return 'Continue to Level 2';
+      if (currentLevelIndex === 1) return 'Continue to Level 3';
+      if (currentLevelIndex === 2) return 'Continue to Level 4';
+      return 'Level 4 Cleared';
     }
     if (gateStatus.lockState === 'unlocked') return 'Enter Lantern Gate';
     if (gateStatus.lockState === 'resonating') return 'Gate Unsealing…';
+    if (harborState.enabled) {
+      return harborState.bridgeUnlocked
+        ? 'Light Beacon (C4 · E4 · B4)'
+        : 'Lower Drawbridge (D4 + G4)';
+    }
+    if (cavernState.enabled) {
+      if (!cavernState.echoSolved) return 'Answer Echo (C4 → G4 → E4)';
+      if (!cavernState.resonanceDoorOpen) return 'Open Door (D4 · E4 · B4)';
+      return 'Activate Central Crystal';
+    }
     return refractionState.enabled
       ? 'Align 3 Prism Crystals'
       : 'Play C Major (C4 · E4 · G4)';
@@ -4376,6 +6056,26 @@
       } else {
         setHudText(uiElements.hudPuzzle, 'puzzleVal', '0 / ' + chordState.requiredNotes.length + ' · C4 E4 G4');
       }
+    } else if (harborState.enabled) {
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Harbor Stage');
+      if (harborState.isSolved) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Beacon Lit · Relics ' + harborState.relicsCollected + '/3 ✓');
+      } else if (!harborState.bridgeUnlocked) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Bridge ' + harborState.bridgeRegistered.length + '/2 · Relics ' + harborState.relicsCollected + '/3');
+      } else {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Beacon ' + harborState.beaconRegistered.length + '/3 · Relics ' + harborState.relicsCollected + '/3');
+      }
+    } else if (cavernState.enabled) {
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Cavern Stage');
+      if (cavernState.isSolved) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Crystal Lit · Relics ' + cavernState.relicsCollected + '/3 ✓');
+      } else if (!cavernState.echoSolved) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Echo ' + cavernState.echoEntered.length + '/3 · Relics ' + cavernState.relicsCollected + '/3');
+      } else if (!cavernState.resonanceDoorOpen) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Door ' + cavernState.doorRegistered.length + '/3 · Relics ' + cavernState.relicsCollected + '/3');
+      } else {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Sanctuary · Relics ' + cavernState.relicsCollected + '/3');
+      }
     } else if (refractionState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Prism Refraction');
       setHudText(uiElements.hudPuzzle, 'puzzleVal', refractionState.isSolved
@@ -4447,9 +6147,14 @@
     );
 
     if (uiElements.touchInteract) {
-      const touchLabel = (gateStatus.isOpen && playerStatus.atGate)
-        ? 'Gate'
-        : (refractionState.enabled ? 'Prism' : 'Ring');
+      let touchLabel = refractionState.enabled ? 'Prism' : 'Ring';
+      if (gateStatus.isOpen && playerStatus.atGate) {
+        touchLabel = 'Gate';
+      } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'echo-totem') {
+        touchLabel = 'Echo';
+      } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'central-crystal') {
+        touchLabel = 'Crystal';
+      }
       setHudText(uiElements.touchInteract, 'touchInteract', touchLabel);
     }
   }
@@ -4459,10 +6164,14 @@
       uiElements.resumeBtn.focus();
     } else if (gameStatus.mode === 'level2_intro' && uiElements.beginLevel2Btn) {
       uiElements.beginLevel2Btn.focus();
+    } else if (gameStatus.mode === 'level3_intro' && uiElements.beginLevel3Btn) {
+      uiElements.beginLevel3Btn.focus();
+    } else if (gameStatus.mode === 'level4_intro' && uiElements.beginLevel4Btn) {
+      uiElements.beginLevel4Btn.focus();
     } else if (gameStatus.mode === 'gameover' && uiElements.gameoverReplayBtn) {
       uiElements.gameoverReplayBtn.focus();
     } else if (gameStatus.mode === 'complete') {
-      if (currentLevelIndex === 0 && uiElements.nextLevelBtn) {
+      if (currentLevelIndex < PLAYABLE_LEVELS - 1 && uiElements.nextLevelBtn) {
         uiElements.nextLevelBtn.focus();
       } else if (uiElements.completeReplayBtn) {
         uiElements.completeReplayBtn.focus();
@@ -4478,13 +6187,37 @@
     if (uiElements.level2IntroScreen) {
       uiElements.level2IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level2_intro');
     }
+    if (uiElements.level3IntroScreen) {
+      uiElements.level3IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level3_intro');
+    }
+    if (uiElements.level4IntroScreen) {
+      uiElements.level4IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level4_intro');
+    }
     if (uiElements.gameoverScreen) {
       uiElements.gameoverScreen.classList.toggle('is-hidden', gameStatus.mode !== 'gameover');
     }
 
     if (uiElements.continueLevel2Btn) {
-      const hasClearedL1 = campaignProgress.completedLevels.indexOf(1) !== -1;
-      uiElements.continueLevel2Btn.style.display = hasClearedL1 ? '' : 'none';
+      const highestUnlocked = getHighestUnlockedLevel();
+      const showContinue = highestUnlocked > 1 || campaignProgress.completedLevels.indexOf(1) !== -1;
+      uiElements.continueLevel2Btn.style.display = showContinue ? '' : 'none';
+      if (showContinue) {
+        uiElements.continueLevel2Btn.textContent = 'Continue Level ' + highestUnlocked;
+      }
+    }
+
+    if (uiElements.titleChapters) {
+      const chapterButtons = uiElements.titleChapters.querySelectorAll('.chapter-btn[data-level]');
+      for (let i = 0; i < chapterButtons.length; i++) {
+        const btn = chapterButtons[i];
+        const chNum = Number(btn.getAttribute('data-level'));
+        const completed = campaignProgress.completedLevels.indexOf(chNum) !== -1;
+        const unlocked = isLevelUnlocked(chNum);
+        btn.classList.toggle('is-completed', completed);
+        btn.classList.toggle('is-unlocked', unlocked);
+        btn.classList.toggle('is-locked', !unlocked);
+        btn.disabled = !unlocked;
+      }
     }
 
     const showComplete = gameStatus.mode === 'complete' || gameStatus.mode === 'victory' || gameStatus.mode === 'timeout';
@@ -4499,12 +6232,14 @@
           '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
           'Beyond the unsealed Lantern Gate, distant lightning flickers over the outer spire.';
         if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.textContent =
+            'Next Chamber Preview: Level 2 – The Refracted Storm awakens across the fog-bound reef.';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = '';
         uiElements.nextLevelBtn.textContent = 'Continue to Level 2';
         uiElements.completeReplayBtn.textContent = 'Replay Level 1';
-      } else {
+      } else if (currentLevelIndex === 1) {
         uiElements.completeEyebrow.textContent = 'The Refracted Storm Calms';
         uiElements.completeHeading.textContent = 'LEVEL 2 COMPLETED';
         uiElements.completeSummary.textContent =
@@ -4512,10 +6247,44 @@
           '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
-          uiElements.completeTeaser.style.display = 'none';
+          uiElements.completeTeaser.textContent =
+            'Next Chamber Preview: Level 3 – The Forgotten Harbor awaits beyond the outer breakwater.';
+          uiElements.completeTeaser.style.display = '';
+        }
+        uiElements.nextLevelBtn.style.display = '';
+        uiElements.nextLevelBtn.textContent = 'Continue to Level 3';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 2';
+      } else if (currentLevelIndex === 2) {
+        uiElements.completeEyebrow.textContent = 'The Forgotten Harbor Awakens';
+        uiElements.completeHeading.textContent = 'LEVEL 3 COMPLETED';
+        uiElements.completeSummary.textContent =
+          'You lowered the harbor drawbridge, awakened the Forgotten Beacon, and recovered ' +
+          harborState.relicsCollected + ' / ' + harborState.totalRelics + ' Harbor Relics ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+          'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
+        if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.textContent =
+            'Next Chamber Preview: Level 4 – The Echoing Caverns descend beneath the sea-cliffs.';
+          uiElements.completeTeaser.style.display = '';
+        }
+        uiElements.nextLevelBtn.style.display = '';
+        uiElements.nextLevelBtn.textContent = 'Continue to Level 4';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 3';
+      } else {
+        uiElements.completeEyebrow.textContent = 'The Echoing Caverns Resonate';
+        uiElements.completeHeading.textContent = 'LEVEL 4 COMPLETED';
+        uiElements.completeSummary.textContent =
+          'You answered the Echo Totem, unsealed the Resonance Door, awakened the Central Crystal, and gathered ' +
+          cavernState.relicsCollected + ' / ' + cavernState.totalRelics + ' Cavern Relics ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+          'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
+        if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.textContent =
+            'Level 5 – The Final Resonance unlocked as the concluding chapter (coming soon).';
+          uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = 'none';
-        uiElements.completeReplayBtn.textContent = 'Replay Level 2';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 4';
       }
     } else if (gameStatus.mode === 'victory') {
       uiElements.completeEyebrow.textContent = 'Grand Carillon Restored';
@@ -4656,7 +6425,12 @@
         updateHud();
       }
       const overOpenGate = gateStatus.isOpen && pointInRect(pos.x, pos.y, gateStatus);
-      runtime.canvas.style.cursor = (hoveredBell || hoveredCrystal || overOpenGate) ? 'pointer' : 'default';
+      const overCavernMech = cavernState.enabled && (
+        distance(pos.x, pos.y, cavernState.echoTotem.x, cavernState.echoTotem.y) <= cavernState.echoTotem.radius + 10 ||
+        (cavernState.resonanceDoorOpen &&
+          distance(pos.x, pos.y, cavernState.centralCrystal.x, cavernState.centralCrystal.y) <= cavernState.centralCrystal.radius + 10)
+      );
+      runtime.canvas.style.cursor = (hoveredBell || hoveredCrystal || overOpenGate || overCavernMech) ? 'pointer' : 'default';
     });
 
     runtime.canvas.addEventListener('pointerleave', function () {
@@ -4757,8 +6531,11 @@
 
     uiElements.titleScreen = document.getElementById('title-screen');
     uiElements.titleProgress = document.getElementById('title-progress');
+    uiElements.titleChapters = document.getElementById('title-chapters');
     uiElements.continueLevel2Btn = document.getElementById('continue-level2-btn');
     uiElements.level2IntroScreen = document.getElementById('level2-intro-screen');
+    uiElements.level3IntroScreen = document.getElementById('level3-intro-screen');
+    uiElements.level4IntroScreen = document.getElementById('level4-intro-screen');
     uiElements.pauseScreen = document.getElementById('pause-screen');
     uiElements.pauseLevelInfo = document.getElementById('pause-level-info');
     uiElements.pauseMuteBtn = document.getElementById('pause-mute-btn');
@@ -4774,6 +6551,10 @@
     uiElements.startBtn = document.getElementById('start-btn');
     uiElements.beginLevel2Btn = document.getElementById('begin-level2-btn');
     uiElements.introTitleBtn = document.getElementById('intro-title-btn');
+    uiElements.beginLevel3Btn = document.getElementById('begin-level3-btn');
+    uiElements.level3IntroTitleBtn = document.getElementById('level3-intro-title-btn');
+    uiElements.beginLevel4Btn = document.getElementById('begin-level4-btn');
+    uiElements.level4IntroTitleBtn = document.getElementById('level4-intro-title-btn');
     uiElements.muteBtn = document.getElementById('mute-btn');
     uiElements.pauseBtn = document.getElementById('pause-btn');
     uiElements.resetBtn = document.getElementById('reset-btn');
@@ -4788,6 +6569,13 @@
 
     if (runtime.listenersBound) return;
     uiElements.startBtn.addEventListener('click', startGame);
+    if (uiElements.titleChapters) {
+      uiElements.titleChapters.addEventListener('click', function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest('.chapter-btn[data-level]') : null;
+        if (!btn || btn.disabled) return;
+        launchChapterFromTitle(Number(btn.getAttribute('data-level')));
+      });
+    }
     if (uiElements.continueLevel2Btn) {
       uiElements.continueLevel2Btn.addEventListener('click', continueFromTitle);
     }
@@ -4796,6 +6584,22 @@
     }
     if (uiElements.introTitleBtn) {
       uiElements.introTitleBtn.addEventListener('click', returnToTitle);
+    }
+    if (uiElements.beginLevel3Btn) {
+      uiElements.beginLevel3Btn.addEventListener('click', function () {
+        beginLevel(2);
+      });
+    }
+    if (uiElements.level3IntroTitleBtn) {
+      uiElements.level3IntroTitleBtn.addEventListener('click', returnToTitle);
+    }
+    if (uiElements.beginLevel4Btn) {
+      uiElements.beginLevel4Btn.addEventListener('click', function () {
+        beginLevel(3);
+      });
+    }
+    if (uiElements.level4IntroTitleBtn) {
+      uiElements.level4IntroTitleBtn.addEventListener('click', returnToTitle);
     }
     uiElements.muteBtn.addEventListener('click', toggleMute);
     if (uiElements.pauseMuteBtn) {
@@ -4880,6 +6684,10 @@
     destroy: cleanupGame,
     damagePlayer: damagePlayer,
     healPlayer: healPlayer,
+    stepFrame: function (dt) {
+      updateSimulation(dt);
+      renderFrame();
+    },
     getState: function () {
       return {
         currentLevel: currentLevel,
@@ -4891,6 +6699,10 @@
         chordState: chordState,
         stormState: stormState,
         refractionState: refractionState,
+        harborState: harborState,
+        cavernState: cavernState,
+        movingPlatforms: runtime.movingPlatforms,
+        collectibles: runtime.collectibles,
         puzzleProgress: puzzleProgress,
         gateStatus: gateStatus,
         guidanceState: guidanceState,

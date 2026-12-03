@@ -322,6 +322,51 @@ kbd {
   margin: 0 auto;
 }
 
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.chapter-btn {
+  appearance: none;
+  padding: 7px 6px;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--silver-bright);
+  background: rgba(12, 31, 56, 0.72);
+  border: 1px solid rgba(159, 178, 199, 0.25);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+
+.chapter-btn.is-unlocked:hover {
+  border-color: var(--fresnel-gold);
+  background: rgba(24, 63, 100, 0.88);
+  transform: translateY(-1px);
+}
+
+.chapter-btn.is-completed {
+  border-color: rgba(99, 216, 203, 0.65);
+  color: #8eeae0;
+}
+
+.chapter-btn.is-locked,
+.chapter-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ---------- Buttons ---------- */
 
 .ui-btn {

@@ -48,7 +48,7 @@
       <div class="hud-group hud-group-right">
         <div class="hud-chip">
           <span class="hud-label">Progress</span>
-          <span id="hud-progress" class="hud-value">0 / 8</span>
+          <span id="hud-progress" class="hud-value">0 / 5</span>
         </div>
         <div class="hud-chip">
           <span class="hud-label">Time</span>
@@ -73,14 +73,20 @@
       <!-- Title Overlay -->
       <section id="title-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
         <div class="overlay-card">
-          <p class="overlay-eyebrow">Fresnel Carillon · Chapters I–II Playable (of 8)</p>
+          <p class="overlay-eyebrow">Fresnel Carillon · Chapters I–IV Playable (of 5)</p>
           <h1 id="title-heading" class="overlay-title">Fresnel Carillon</h1>
           <p class="overlay-subtitle">
-            You arrive at an ancient sea-tower whose Beacon-Prism has fallen dark.
-            Ascend the ledges, awaken the bronze bells with the <strong>C Major</strong> triad
-            (<strong>C4 · E4 · G4</strong>), and unseal the Lantern Gate.
+            Awaken the ancient coastal beacons through tuned harmonic bells, prism refraction,
+            abandoned harbor mechanisms, and echoing underground caverns.
           </p>
-          <p id="title-progress" class="overlay-teaser">Campaign Progress: 0 / 8 Chambers Completed</p>
+          <p id="title-progress" class="overlay-teaser">Campaign Progress: 0 / 5 Chambers Completed</p>
+          <div id="title-chapters" class="chapter-grid" aria-label="Campaign Chapters">
+            <button class="chapter-btn is-unlocked" type="button" data-level="1">1 · Silent Beacon</button>
+            <button class="chapter-btn is-locked" type="button" data-level="2" disabled>2 · Refracted Storm</button>
+            <button class="chapter-btn is-locked" type="button" data-level="3" disabled>3 · Forgotten Harbor</button>
+            <button class="chapter-btn is-locked" type="button" data-level="4" disabled>4 · Echoing Caverns</button>
+            <button class="chapter-btn is-locked is-future" type="button" data-level="5" disabled title="Chapter 5 is not yet implemented">5 · Final Resonance (Locked)</button>
+          </div>
           <div class="controls-grid" aria-label="Controls">
             <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
             <div class="control-item"><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> <span>Jump</span></div>
@@ -89,7 +95,7 @@
           </div>
           <div class="overlay-actions">
             <button id="start-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 1</button>
-            <button id="continue-level2-btn" class="ui-btn ui-btn-secondary" type="button" style="display:none">Continue to Level 2</button>
+            <button id="continue-level2-btn" class="ui-btn ui-btn-secondary" type="button" style="display:none">Continue Campaign</button>
           </div>
         </div>
       </section>
@@ -155,6 +161,52 @@
           <div class="overlay-actions">
             <button id="begin-level2-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 2</button>
             <button id="intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 3 Introduction Overlay -->
+      <section id="level3-intro-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="level3-intro-heading">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">Level 3 · The Forgotten Harbor</p>
+          <h2 id="level3-intro-heading" class="overlay-title">The Forgotten Harbor</h2>
+          <p class="overlay-subtitle">
+            Beyond the storm reef lies a timber port abandoned beneath lantern-lit fog. Broken bridges span dark hulls,
+            cargo hoists drift silent, and maritime relics wait in locked lofts. Sound <strong>D4 + G4</strong> to lower the
+            Harbor Drawbridge, then ring <strong>C4 + E4 + B4</strong> to awaken the Forgotten Beacon.
+          </p>
+          <div class="controls-grid" aria-label="Level 3 Objective">
+            <div class="control-item"><kbd>D4</kbd> + <kbd>G4</kbd> <span>Lower Drawbridge</span></div>
+            <div class="control-item"><kbd>C4</kbd> + <kbd>E4</kbd> + <kbd>B4</kbd> <span>Awaken Beacon</span></div>
+            <div class="control-item"><kbd>C4</kbd> near Loft <span>Reveal Secret Relic</span></div>
+            <div class="control-item"><kbd>Hoist</kbd> / <kbd>Jump</kbd> <span>Explore Harbor Ships</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="begin-level3-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 3</button>
+            <button id="level3-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 4 Introduction Overlay -->
+      <section id="level4-intro-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="level4-intro-heading">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">Level 4 · The Echoing Caverns</p>
+          <h2 id="level4-intro-heading" class="overlay-title">The Echoing Caverns</h2>
+          <p class="overlay-subtitle">
+            Beneath the lighthouse foundations stretches a luminous abyss of waterfalls, crystal formations, and sealed stone vaults.
+            Listen to the <strong>Echo Totem</strong> and answer its call (<strong>C4 → G4 → E4</strong>) to unveil hidden passages,
+            then harmonize <strong>D4 · E4 · B4</strong> to unseal the Resonance Door and awaken the Central Crystal.
+          </p>
+          <div class="controls-grid" aria-label="Level 4 Objective">
+            <div class="control-item"><kbd>C4</kbd> → <kbd>G4</kbd> → <kbd>E4</kbd> <span>Echo Response (Hidden Path)</span></div>
+            <div class="control-item"><kbd>D4</kbd> + <kbd>E4</kbd> + <kbd>B4</kbd> <span>Unlock Resonance Door</span></div>
+            <div class="control-item"><kbd>E</kbd> / <kbd>Click</kbd> Totem <span>Replay Cavern Echo</span></div>
+            <div class="control-item"><kbd>E</kbd> / <kbd>Click</kbd> Core <span>Activate Central Crystal</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="begin-level4-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 4</button>
+            <button id="level4-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
           </div>
         </div>
       </section>
