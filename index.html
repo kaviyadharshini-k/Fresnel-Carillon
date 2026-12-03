@@ -73,11 +73,11 @@
       <!-- Title Overlay -->
       <section id="title-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
         <div class="overlay-card">
-          <p class="overlay-eyebrow">Fresnel Carillon · Chapters I–IV Playable (of 5)</p>
+          <p class="overlay-eyebrow">Fresnel Carillon · Five-Chapter Campaign</p>
           <h1 id="title-heading" class="overlay-title">Fresnel Carillon</h1>
           <p class="overlay-subtitle">
             Awaken the ancient coastal beacons through tuned harmonic bells, prism refraction,
-            abandoned harbor mechanisms, and echoing underground caverns.
+            abandoned harbor mechanisms, echoing caverns, and the celestial sanctuary.
           </p>
           <p id="title-progress" class="overlay-teaser">Campaign Progress: 0 / 5 Chambers Completed</p>
           <div id="title-chapters" class="chapter-grid" aria-label="Campaign Chapters">
@@ -85,7 +85,7 @@
             <button class="chapter-btn is-locked" type="button" data-level="2" disabled>2 · Refracted Storm</button>
             <button class="chapter-btn is-locked" type="button" data-level="3" disabled>3 · Forgotten Harbor</button>
             <button class="chapter-btn is-locked" type="button" data-level="4" disabled>4 · Echoing Caverns</button>
-            <button class="chapter-btn is-locked is-future" type="button" data-level="5" disabled title="Chapter 5 is not yet implemented">5 · Final Resonance (Locked)</button>
+            <button class="chapter-btn is-locked" type="button" data-level="5" disabled>5 · Final Resonance</button>
           </div>
           <div class="controls-grid" aria-label="Controls">
             <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
@@ -207,6 +207,30 @@
           <div class="overlay-actions">
             <button id="begin-level4-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 4</button>
             <button id="level4-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 5 Introduction Overlay -->
+      <section id="level5-intro-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="level5-intro-heading">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">Level 5 · The Final Resonance</p>
+          <h2 id="level5-intro-heading" class="overlay-title">The Final Resonance</h2>
+          <p class="overlay-subtitle">
+            Having restored the resonance of four forgotten regions, you ascend into the ancient celestial musical sanctuary.
+            Awaken the <strong>Three Ancient Bells</strong> (<strong>C4 · E4 · B4</strong>), harmonize the
+            <strong>Harmonic Chamber</strong> (<strong>C4 · E4 · G4 · B4</strong>), unseal the <strong>Resonance Gates</strong>
+            (<strong>D4 · G4 · E4</strong>), and ignite the <strong>Central Resonance Tower</strong> to restore the original source of resonance.
+          </p>
+          <div class="controls-grid" aria-label="Level 5 Objective">
+            <div class="control-item"><kbd>C4</kbd> · <kbd>E4</kbd> · <kbd>B4</kbd> <span>Stage 1 · Three Ancient Bells</span></div>
+            <div class="control-item"><kbd>C4</kbd> <kbd>E4</kbd> <kbd>G4</kbd> <kbd>B4</kbd> <span>Stage 2 · Harmonic Chamber</span></div>
+            <div class="control-item"><kbd>D4</kbd> · <kbd>G4</kbd> · <kbd>E4</kbd> <span>Stage 3 · Resonance Gates</span></div>
+            <div class="control-item"><kbd>E</kbd> / <kbd>Click</kbd> Tower <span>Stage 4 · Core Resonance</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="begin-level5-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 5</button>
+            <button id="level5-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
           </div>
         </div>
       </section>

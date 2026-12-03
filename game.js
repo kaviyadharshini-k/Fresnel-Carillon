@@ -235,6 +235,69 @@
         height: 136
       },
       timeLimit: 0
+    },
+    {
+      id: 5,
+      name: 'V · The Final Resonance',
+      subtitle: 'Awaken the Three Ancient Bells (C4 · E4 · B4), harmonize the Chamber (C4 · E4 · G4 · B4), unseal the Resonance Gates (D4 · G4 · E4), and ignite the Central Tower.',
+      sanctuary: true,
+      spawn: { x: 100, y: 540 },
+      lens: { x: 1015, y: 120 },
+      platforms: [
+        { x: 65, y: 590, width: 350, height: 130, kind: 'deck' },
+        { x: 415, y: 632, width: 70, height: 88, kind: 'deck' },
+        { x: 485, y: 590, width: 330, height: 130, kind: 'deck' },
+        { x: 815, y: 632, width: 70, height: 88, kind: 'deck' },
+        { x: 885, y: 590, width: 330, height: 130, kind: 'deck' },
+        { x: 110, y: 495, width: 155, height: 22, kind: 'ledge' },
+        { x: 265, y: 390, width: 150, height: 22, kind: 'ledge' },
+        { x: 80, y: 345, width: 145, height: 22, kind: 'ledge' },
+        { x: 495, y: 485, width: 175, height: 22, kind: 'ledge' },
+        { x: 635, y: 355, width: 165, height: 22, kind: 'ledge' },
+        { x: 895, y: 485, width: 165, height: 22, kind: 'ledge' }
+      ],
+      movingPlatforms: [
+        { id: 'sanctuary-lift-west', label: 'Astral Lift', baseX: 342, baseY: 420, width: 88, height: 18, axis: 'y', amp: 56, speed: 1.0, phase: 0 },
+        { id: 'sanctuary-ferry-east', label: 'Starlight Bridge', baseX: 775, baseY: 385, width: 92, height: 18, axis: 'x', amp: 52, speed: 0.9, phase: 0.6 }
+      ],
+      collectibles: [
+        { id: 'relic-5-1', label: 'Astral Tuning Fork', x: 145, y: 305, radius: 14 },
+        { id: 'relic-5-2', label: 'Choir Prism Shard', x: 718, y: 200, radius: 14 },
+        { id: 'relic-5-3', label: 'Crown Harmonic Sigil', x: 850, y: 552, radius: 14 }
+      ],
+      bells: [
+        { id: 'bell-1', label: 'I', note: 'C4', x: 188, y: 435, radius: 26, scale: 1.1, color: '#f4c35c', targetOrder: 1 },
+        { id: 'bell-2', label: 'II', note: 'D4', x: 340, y: 330, radius: 25, scale: 1.04, color: '#63d8cb', targetOrder: 2 },
+        { id: 'bell-3', label: 'III', note: 'E4', x: 582, y: 425, radius: 25, scale: 1.0, color: '#78baf8', targetOrder: 3 },
+        { id: 'bell-4', label: 'IV', note: 'G4', x: 718, y: 295, radius: 24, scale: 0.94, color: '#b798f8', targetOrder: 4 },
+        { id: 'bell-5', label: 'V', note: 'B4', x: 978, y: 425, radius: 24, scale: 0.9, color: '#f29cc0', targetOrder: 5 }
+      ],
+      puzzle: {
+        type: 'sanctuary',
+        ancientNotes: ['C4', 'E4', 'B4'],
+        chamberNotes: ['C4', 'E4', 'G4', 'B4'],
+        gateNotes: ['D4', 'G4', 'E4'],
+        chamberTimeWindow: 6.5,
+        gateTimeWindow: 6.0,
+        ancientBells: [
+          { id: 'ab-1', note: 'C4', label: 'Ancient I · C4', x: 255, y: 182 },
+          { id: 'ab-2', note: 'E4', label: 'Ancient II · E4', x: 565, y: 156 },
+          { id: 'ab-3', note: 'B4', label: 'Ancient III · B4', x: 805, y: 182 }
+        ],
+        bridge1Rect: { x: 415, y: 590, width: 70, height: 18 },
+        bridge2Rect: { x: 815, y: 590, width: 70, height: 18 },
+        gate1Rect: { x: 438, y: 260, width: 24, height: 330 },
+        gate2Rect: { x: 838, y: 260, width: 24, height: 330 },
+        centralAltar: { id: 'central-altar', label: 'Central Resonance Altar', x: 1055, y: 540, radius: 28 },
+        targetSequence: ['bell-1', 'bell-3', 'bell-4', 'bell-5']
+      },
+      gate: {
+        x: 1138,
+        y: 454,
+        width: 68,
+        height: 136
+      },
+      timeLimit: 0
     }
   ];
 
@@ -243,7 +306,7 @@
   // =========================================================================
 
   const TOTAL_PLANNED_LEVELS = 5;
-  const PLAYABLE_LEVELS = 4;
+  const PLAYABLE_LEVELS = 5;
   const PROGRESS_STORAGE_KEY = 'fresnel_carillon_progress_v1';
 
   const CAMPAIGN_CHAPTERS = [
@@ -251,18 +314,19 @@
     { id: 2, title: 'The Refracted Storm', playable: true },
     { id: 3, title: 'The Forgotten Harbor', playable: true },
     { id: 4, title: 'The Echoing Caverns', playable: true },
-    { id: 5, title: 'The Final Resonance', playable: false }
+    { id: 5, title: 'The Final Resonance', playable: true }
   ];
 
   const VALID_TRANSITIONS = {
-    title: ['playing', 'level2_intro', 'level3_intro', 'level4_intro'],
+    title: ['playing', 'level2_intro', 'level3_intro', 'level4_intro', 'level5_intro'],
     level2_intro: ['playing', 'title'],
     level3_intro: ['playing', 'title'],
     level4_intro: ['playing', 'title'],
+    level5_intro: ['playing', 'title'],
     playing: ['paused', 'completing', 'gameover', 'timeout', 'title'],
     paused: ['playing', 'title'],
     completing: ['complete', 'victory', 'title'],
-    complete: ['level2_intro', 'level3_intro', 'level4_intro', 'playing', 'title'],
+    complete: ['level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'playing', 'title'],
     gameover: ['playing', 'title'],
     timeout: ['playing', 'title'],
     victory: ['playing', 'title']
@@ -498,6 +562,38 @@
     isSolved: false
   };
 
+  const sanctuaryState = {
+    enabled: false,
+    ancientNotes: ['C4', 'E4', 'B4'],
+    ancientAwakened: [],
+    ancientSolved: false,
+    ancientBells: [],
+    gate1Open: false,
+    gate1Anim: 0,
+    gate1Rect: { x: 438, y: 260, width: 24, height: 330 },
+    bridge1Rect: { x: 415, y: 590, width: 70, height: 18 },
+    chamberNotes: ['C4', 'E4', 'G4', 'B4'],
+    chamberRegistered: [],
+    chamberActive: false,
+    chamberWindowRemaining: 0,
+    chamberTimeWindow: 6.5,
+    chamberSolved: false,
+    gateNotes: ['D4', 'G4', 'E4'],
+    gateRegistered: [],
+    gateActive: false,
+    gateWindowRemaining: 0,
+    gateTimeWindow: 6.0,
+    gate2Open: false,
+    gate2Anim: 0,
+    gate2Rect: { x: 838, y: 260, width: 24, height: 330 },
+    bridge2Rect: { x: 815, y: 590, width: 70, height: 18 },
+    centralAltar: { id: 'central-altar', label: 'Central Resonance Altar', x: 1055, y: 540, radius: 28, activated: false, pulse: 0 },
+    finaleBurst: 0,
+    relicsCollected: 0,
+    totalRelics: 3,
+    isSolved: false
+  };
+
   const guidanceState = {
     bellsDiscovered: [],
     hasStruckAnyBell: false
@@ -537,6 +633,7 @@
     level2IntroScreen: null,
     level3IntroScreen: null,
     level4IntroScreen: null,
+    level5IntroScreen: null,
     gameoverScreen: null,
     gameoverReplayBtn: null,
     gameoverTitleBtn: null,
@@ -551,6 +648,8 @@
     level3IntroTitleBtn: null,
     beginLevel4Btn: null,
     level4IntroTitleBtn: null,
+    beginLevel5Btn: null,
+    level5IntroTitleBtn: null,
     muteBtn: null,
     pauseBtn: null,
     resetBtn: null,
@@ -1068,6 +1167,23 @@
       }
     },
 
+    playFinaleChord: function () {
+      const self = this;
+      const arpeggio = ['C4', 'D4', 'E4', 'G4', 'B4', 'C5'];
+      for (let i = 0; i < arpeggio.length; i++) {
+        (function (idx) {
+          const timerId = setTimeout(function () {
+            const pos = self.pendingTimers.indexOf(timerId);
+            if (pos !== -1) self.pendingTimers.splice(pos, 1);
+            if (!self.muted && gameStatus.mode !== 'paused') {
+              self.playBellNote(arpeggio[idx], 1.15);
+            }
+          }, idx * 85);
+          self.pendingTimers.push(timerId);
+        })(i);
+      }
+    },
+
     playGateChord: function () {
       const self = this;
       const chord = ['C4', 'E4', 'G4', 'C5'];
@@ -1310,7 +1426,12 @@
       } else {
         gameStatus.phase = 'playing';
       }
-    } else if (gameStatus.mode === 'level2_intro' || gameStatus.mode === 'level3_intro' || gameStatus.mode === 'level4_intro') {
+    } else if (
+      gameStatus.mode === 'level2_intro' ||
+      gameStatus.mode === 'level3_intro' ||
+      gameStatus.mode === 'level4_intro' ||
+      gameStatus.mode === 'level5_intro'
+    ) {
       gameStatus.phase = 'intro';
     } else if (gameStatus.mode === 'complete' || gameStatus.mode === 'victory') {
       gameStatus.phase = 'completed';
@@ -1612,6 +1733,56 @@
     cavernState.totalRelics = runtime.collectibles.length;
     cavernState.isSolved = false;
 
+    // Reset Level 5: The Final Resonance Sanctuary
+    sanctuaryState.enabled = puzzleCfg.type === 'sanctuary';
+    sanctuaryState.ancientNotes = (puzzleCfg.ancientNotes || ['C4', 'E4', 'B4']).slice();
+    sanctuaryState.ancientAwakened = [];
+    sanctuaryState.ancientSolved = false;
+    sanctuaryState.ancientBells = (puzzleCfg.ancientBells || []).map(function (ab) {
+      return {
+        id: ab.id,
+        note: ab.note,
+        label: ab.label,
+        x: ab.x,
+        y: ab.y,
+        awakened: false,
+        pulse: 0
+      };
+    });
+    sanctuaryState.gate1Open = false;
+    sanctuaryState.gate1Anim = 0;
+    sanctuaryState.gate1Rect = puzzleCfg.gate1Rect ? Object.assign({}, puzzleCfg.gate1Rect) : { x: 438, y: 260, width: 24, height: 330 };
+    sanctuaryState.bridge1Rect = puzzleCfg.bridge1Rect ? Object.assign({}, puzzleCfg.bridge1Rect) : { x: 415, y: 590, width: 70, height: 18 };
+    sanctuaryState.chamberNotes = (puzzleCfg.chamberNotes || ['C4', 'E4', 'G4', 'B4']).slice();
+    sanctuaryState.chamberRegistered = [];
+    sanctuaryState.chamberActive = false;
+    sanctuaryState.chamberWindowRemaining = 0;
+    sanctuaryState.chamberTimeWindow = puzzleCfg.chamberTimeWindow || 6.5;
+    sanctuaryState.chamberSolved = false;
+    sanctuaryState.gateNotes = (puzzleCfg.gateNotes || ['D4', 'G4', 'E4']).slice();
+    sanctuaryState.gateRegistered = [];
+    sanctuaryState.gateActive = false;
+    sanctuaryState.gateWindowRemaining = 0;
+    sanctuaryState.gateTimeWindow = puzzleCfg.gateTimeWindow || 6.0;
+    sanctuaryState.gate2Open = false;
+    sanctuaryState.gate2Anim = 0;
+    sanctuaryState.gate2Rect = puzzleCfg.gate2Rect ? Object.assign({}, puzzleCfg.gate2Rect) : { x: 838, y: 260, width: 24, height: 330 };
+    sanctuaryState.bridge2Rect = puzzleCfg.bridge2Rect ? Object.assign({}, puzzleCfg.bridge2Rect) : { x: 815, y: 590, width: 70, height: 18 };
+    const ca = puzzleCfg.centralAltar || { id: 'central-altar', label: 'Central Resonance Altar', x: 1055, y: 540, radius: 28 };
+    sanctuaryState.centralAltar = {
+      id: ca.id,
+      label: ca.label,
+      x: ca.x,
+      y: ca.y,
+      radius: ca.radius || 28,
+      activated: false,
+      pulse: 0
+    };
+    sanctuaryState.finaleBurst = 0;
+    sanctuaryState.relicsCollected = 0;
+    sanctuaryState.totalRelics = runtime.collectibles.length;
+    sanctuaryState.isSolved = false;
+
     // Reset gate
     gateStatus.x = currentLevel.gate.x;
     gateStatus.y = currentLevel.gate.y;
@@ -1779,7 +1950,11 @@
     completionSequence.playerAlpha = 0;
 
     recordLevelCompleted(currentLevel.id, score.total);
-    transitionGameMode('complete');
+    if (currentLevel.id >= PLAYABLE_LEVELS) {
+      transitionGameMode('victory');
+    } else {
+      transitionGameMode('complete');
+    }
 
     syncOverlays();
     updateHud();
@@ -1796,7 +1971,20 @@
       score.total += Math.round(timer.remaining * 5);
     }
 
-    audioEngine.playGateChord();
+    if (sanctuaryState.enabled) {
+      audioEngine.playFinaleChord();
+      sanctuaryState.finaleBurst = 1;
+      for (let i = 0; i < bellStates.length; i++) {
+        bellStates[i].activated = true;
+        bellStates[i].swingVel = (i % 2 === 0 ? 1 : -1) * 9.2;
+        bellStates[i].pulse = 1;
+        bellStates[i].beamFlash = 1;
+      }
+      completionSequence.duration = 1.65;
+    } else {
+      audioEngine.playGateChord();
+      completionSequence.duration = 0.95;
+    }
 
     const gx = gateStatus.x + gateStatus.width * 0.5;
     const gy = gateStatus.y + gateStatus.height * 0.5;
@@ -1808,7 +1996,12 @@
     const lens = currentLevel.lens;
     spawnWave(lens.x, lens.y, PALETTE.goldBright);
     spawnSparkles(lens.x, lens.y, '#63d8cb', 20);
-    addToast('✨ Entering the Lantern Gate...', gx - 20, gateStatus.y - 28, PALETTE.goldBright);
+    addToast(
+      sanctuaryState.enabled ? '✨ Ascending into The Final Resonance...' : '✨ Entering the Lantern Gate...',
+      gx - 20,
+      gateStatus.y - 28,
+      PALETTE.goldBright
+    );
 
     transitionGameMode('completing');
     completionSequence.active = true;
@@ -1821,12 +2014,18 @@
   function openLevel2Intro() { openLevelIntro(1); }
   function openLevel3Intro() { openLevelIntro(2); }
   function openLevel4Intro() { openLevelIntro(3); }
+  function openLevel5Intro() { openLevelIntro(4); }
 
   function beginLevel2() { beginLevel(1); }
   function beginLevel3() { beginLevel(2); }
   function beginLevel4() { beginLevel(3); }
+  function beginLevel5() { beginLevel(4); }
 
   function advanceToNextLevel() {
+    if (gameStatus.mode === 'victory') {
+      startGame();
+      return;
+    }
     if (gameStatus.mode !== 'complete') return;
     if (currentLevelIndex < PLAYABLE_LEVELS - 1) {
       openLevelIntro(currentLevelIndex + 1);
@@ -2055,6 +2254,7 @@
     score.total += 150;
     if (harborState.enabled) harborState.relicsCollected += 1;
     if (cavernState.enabled) cavernState.relicsCollected += 1;
+    if (sanctuaryState.enabled) sanctuaryState.relicsCollected += 1;
     if (playerStatus.health < playerStatus.maxHealth) {
       healPlayer(15, '+15 Vitality');
     }
@@ -2301,6 +2501,171 @@
     return 'Interact with Central Crystal in East Sanctuary!';
   }
 
+  function activateCentralAltar() {
+    if (!sanctuaryState.enabled || gameStatus.mode !== 'playing') return;
+    if (!sanctuaryState.gate2Open) {
+      addToast('Unseal the Resonance Gates first (Stages 1–3)', sanctuaryState.centralAltar.x - 45, sanctuaryState.centralAltar.y - 48, PALETTE.silverBright);
+      return;
+    }
+    if (sanctuaryState.centralAltar.activated) {
+      addToast('Central Resonance Altar glowing!', sanctuaryState.centralAltar.x, sanctuaryState.centralAltar.y - 48, PALETTE.goldBright);
+      return;
+    }
+
+    sanctuaryState.centralAltar.activated = true;
+    sanctuaryState.centralAltar.pulse = 1;
+    sanctuaryState.finaleBurst = 1;
+    sanctuaryState.isSolved = true;
+    puzzleProgress.isSolved = true;
+    gameStatus.puzzleState = 'solved';
+    syncGamePhase();
+    score.total += 600;
+
+    // Resonate all 5 tuned sanctuary bells together
+    for (let i = 0; i < bellStates.length; i++) {
+      const b = bellStates[i];
+      b.activated = true;
+      b.swingVel = (i % 2 === 0 ? 1 : -1) * 8.4;
+      b.pulse = 1;
+      b.beamFlash = 1;
+    }
+    audioEngine.playFinaleChord();
+
+    const ca = sanctuaryState.centralAltar;
+    spawnWave(ca.x, ca.y, PALETTE.goldBright);
+    spawnWave(ca.x, ca.y, '#63d8cb');
+    spawnSparkles(ca.x, ca.y, PALETTE.goldBright, 30);
+    spawnSparkles(ca.x, ca.y, '#e9f1fa', 20);
+    addToast('✨ Core Resonance Restored! Portal Unsealing +600', ca.x - 50, ca.y - 54, PALETTE.goldBright);
+    beginAcousticGateUnlock();
+    updateHud();
+  }
+
+  function handleSanctuaryBellStrike(bell) {
+    const freqText = Math.round(bell.frequency) + ' Hz';
+    if (sanctuaryState.isSolved) {
+      return '♪ ' + bell.label + ' · ' + bell.note + ' (' + freqText + ')';
+    }
+
+    // Stage 1: Awaken the Three Ancient Bells (C4 · E4 · B4)
+    if (!sanctuaryState.ancientSolved) {
+      if (sanctuaryState.ancientNotes.indexOf(bell.note) === -1) {
+        return 'Awaken Ancient Bells: C4 · E4 · B4';
+      }
+      if (sanctuaryState.ancientAwakened.indexOf(bell.note) !== -1) {
+        return '✓ Ancient Bell ' + bell.note + ' already awakened';
+      }
+      sanctuaryState.ancientAwakened.push(bell.note);
+      bell.activated = true;
+      bell.registered = true;
+      score.total += 125;
+
+      for (let i = 0; i < sanctuaryState.ancientBells.length; i++) {
+        const ab = sanctuaryState.ancientBells[i];
+        if (ab.note === bell.note) {
+          ab.awakened = true;
+          ab.pulse = 1;
+          spawnWave(ab.x, ab.y, PALETTE.goldBright);
+          spawnSparkles(ab.x, ab.y, '#63d8cb', 18);
+        }
+      }
+
+      if (sanctuaryState.ancientAwakened.length >= sanctuaryState.ancientNotes.length) {
+        sanctuaryState.ancientSolved = true;
+        sanctuaryState.gate1Open = true;
+        score.total += 250;
+        for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+        audioEngine.playMechanismUnlock();
+        const g1 = sanctuaryState.gate1Rect;
+        spawnWave(g1.x, g1.y + g1.height * 0.5, PALETTE.goldBright);
+        spawnSparkles(g1.x, g1.y + g1.height * 0.5, '#63d8cb', 24);
+        addToast('✨ Resonance Gate I & Magic Bridge Unsealed! +250', g1.x + 20, g1.y + 80, PALETTE.goldBright);
+        return '✨ Ancient Bells Awakened!';
+      }
+
+      return 'Ancient Bells: ' + sanctuaryState.ancientAwakened.length + '/3 (' + bell.note + ')';
+    }
+
+    // Stage 2: Harmonic Chamber (C4 · E4 · G4 · B4 within 6.5s)
+    if (!sanctuaryState.chamberSolved) {
+      if (sanctuaryState.chamberNotes.indexOf(bell.note) === -1) {
+        sanctuaryState.chamberRegistered = [];
+        sanctuaryState.chamberActive = false;
+        sanctuaryState.chamberWindowRemaining = 0;
+        for (let k = 0; k < bellStates.length; k++) bellStates[k].registered = false;
+        audioEngine.playSoftMismatch();
+        return 'Chamber reset — Need C4 · E4 · G4 · B4';
+      }
+      if (sanctuaryState.chamberRegistered.indexOf(bell.note) !== -1) {
+        return '✓ ' + bell.note + ' echoing in Chamber';
+      }
+      if (!sanctuaryState.chamberActive) {
+        sanctuaryState.chamberActive = true;
+        sanctuaryState.chamberWindowRemaining = sanctuaryState.chamberTimeWindow || 6.5;
+      }
+      sanctuaryState.chamberRegistered.push(bell.note);
+      bell.activated = true;
+      bell.registered = true;
+      score.total += 120;
+
+      if (sanctuaryState.chamberRegistered.length >= sanctuaryState.chamberNotes.length) {
+        sanctuaryState.chamberSolved = true;
+        sanctuaryState.chamberActive = false;
+        sanctuaryState.chamberWindowRemaining = 0;
+        score.total += 320;
+        for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+        audioEngine.playHarmonicResonance();
+        spawnWave(640, 260, PALETTE.goldBright);
+        spawnSparkles(640, 260, '#63d8cb', 26);
+        addToast('✨ Harmonic Chamber Resonates! +320', 640, 225, PALETTE.goldBright);
+        return '✨ Harmonic Chamber Solved!';
+      }
+
+      return 'Chamber: ' + sanctuaryState.chamberRegistered.length + '/4 (' + bell.note + ')';
+    }
+
+    // Stage 3: Resonance Gate II & Sky Bridge (D4 · G4 · E4 within 6.0s)
+    if (!sanctuaryState.gate2Open) {
+      if (sanctuaryState.gateNotes.indexOf(bell.note) === -1) {
+        sanctuaryState.gateRegistered = [];
+        sanctuaryState.gateActive = false;
+        sanctuaryState.gateWindowRemaining = 0;
+        for (let k = 0; k < bellStates.length; k++) bellStates[k].registered = false;
+        audioEngine.playSoftMismatch();
+        return 'Gate Chord reset — Need D4 · G4 · E4';
+      }
+      if (sanctuaryState.gateRegistered.indexOf(bell.note) !== -1) {
+        return '✓ ' + bell.note + ' ready for Gate II';
+      }
+      if (!sanctuaryState.gateActive) {
+        sanctuaryState.gateActive = true;
+        sanctuaryState.gateWindowRemaining = sanctuaryState.gateTimeWindow || 6.0;
+      }
+      sanctuaryState.gateRegistered.push(bell.note);
+      bell.activated = true;
+      bell.registered = true;
+      score.total += 130;
+
+      if (sanctuaryState.gateRegistered.length >= sanctuaryState.gateNotes.length) {
+        sanctuaryState.gate2Open = true;
+        sanctuaryState.gateActive = false;
+        sanctuaryState.gateWindowRemaining = 0;
+        score.total += 360;
+        for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+        audioEngine.playMechanismUnlock();
+        const g2 = sanctuaryState.gate2Rect;
+        spawnWave(g2.x, g2.y + g2.height * 0.5, PALETTE.goldBright);
+        spawnSparkles(g2.x, g2.y + g2.height * 0.5, '#63d8cb', 26);
+        addToast('💠 Resonance Gate II & Tower Bridge Unsealed! +360', g2.x - 45, g2.y + 80, PALETTE.goldBright);
+        return '💠 Resonance Gate II Open!';
+      }
+
+      return 'Gate II: ' + sanctuaryState.gateRegistered.length + '/3 (' + bell.note + ')';
+    }
+
+    return 'Reach Central Tower & Activate Core Altar (E / Click)!';
+  }
+
   function strikeBell(bell) {
     if (!bell) return;
 
@@ -2349,6 +2714,8 @@
       toastText = handleHarborBellStrike(bell);
     } else if (cavernState.enabled) {
       toastText = handleCavernBellStrike(bell);
+    } else if (sanctuaryState.enabled) {
+      toastText = handleSanctuaryBellStrike(bell);
     } else if (!bell.activated && !puzzleProgress.isSolved) {
       // Preserve sequential progression for later chambers
       const expectedBellId = puzzleProgress.targetSequence[puzzleProgress.currentStep];
@@ -2488,6 +2855,11 @@
       return;
     }
 
+    if (sanctuaryState.enabled && playerStatus.nearbyMechanismId === 'central-altar') {
+      activateCentralAltar();
+      return;
+    }
+
     if (refractionState.enabled && playerStatus.nearbyCrystalId) {
       const crystal = refractionState.crystals.find(function (c) {
         return c.id === playerStatus.nearbyCrystalId;
@@ -2512,7 +2884,9 @@
     addToast(
       refractionState.enabled
         ? 'Move near a Prism Crystal to rotate with E'
-        : (cavernState.enabled ? 'Move near a Bell, Echo Totem, or Central Crystal (E)' : 'Move closer to a bell to strike with E'),
+        : (cavernState.enabled
+          ? 'Move near a Bell, Echo Totem, or Central Crystal (E)'
+          : (sanctuaryState.enabled ? 'Move near a Bell or Central Resonance Altar (E)' : 'Move closer to a bell to strike with E')),
       playerStatus.x + playerStatus.width * 0.5,
       playerStatus.y - 16,
       PALETTE.silverBright
@@ -2542,6 +2916,24 @@
       if (distance(worldX, worldY, cc.x, cc.y) <= cc.radius + 20) {
         activateCentralCrystal();
         return;
+      }
+    }
+
+    if (sanctuaryState.enabled) {
+      const ca = sanctuaryState.centralAltar;
+      if (distance(worldX, worldY, ca.x, ca.y) <= ca.radius + 22) {
+        activateCentralAltar();
+        return;
+      }
+      for (let ai = 0; ai < sanctuaryState.ancientBells.length; ai++) {
+        const ab = sanctuaryState.ancientBells[ai];
+        if (distance(worldX, worldY, ab.x, ab.y) <= 34) {
+          const matchingBell = bellStates.find(function (b) { return b.note === ab.note; });
+          if (matchingBell) {
+            strikeBell(matchingBell);
+            return;
+          }
+        }
       }
     }
 
@@ -2609,17 +3001,20 @@
       playerStatus.y -= 24 * dt;
       completionSequence.playerAlpha = Math.max(0, 1 - progress * 1.1);
 
-      if (Math.random() < 0.45) {
+      if (Math.random() < (sanctuaryState.enabled ? 0.72 : 0.45)) {
         runtime.particles.push({
-          x: playerStatus.x + playerStatus.width * 0.5 + (Math.random() - 0.5) * 24,
-          y: playerStatus.y + playerStatus.height * 0.5,
-          vx: (Math.random() - 0.5) * 45,
+          x: playerStatus.x + playerStatus.width * 0.5 + (Math.random() - 0.5) * (sanctuaryState.enabled ? 180 : 24),
+          y: playerStatus.y + playerStatus.height * 0.5 + (sanctuaryState.enabled ? (Math.random() - 0.5) * 140 : 0),
+          vx: (Math.random() - 0.5) * (sanctuaryState.enabled ? 110 : 45),
           vy: -40 - Math.random() * 55,
           life: 0,
-          maxLife: 0.65,
-          size: 2.3,
-          color: Math.random() < 0.5 ? '#63d8cb' : PALETTE.goldBright
+          maxLife: 0.75,
+          size: sanctuaryState.enabled ? 2.8 : 2.3,
+          color: Math.random() < 0.35 ? '#e9f1fa' : (Math.random() < 0.5 ? '#63d8cb' : PALETTE.goldBright)
         });
+      }
+      if (sanctuaryState.enabled && sanctuaryState.finaleBurst > 0) {
+        sanctuaryState.finaleBurst = Math.max(0.25, sanctuaryState.finaleBurst - dt * 0.35);
       }
 
       if (completionSequence.timer <= 0) {
@@ -2747,6 +3142,47 @@
       }
       if (cavernState.centralCrystal.pulse > 0) {
         cavernState.centralCrystal.pulse = Math.max(0, cavernState.centralCrystal.pulse - dt * 1.2);
+      }
+    }
+
+    // Level 5 Sanctuary stage timers, Resonance Gate animations & finale energy
+    if (sanctuaryState.enabled) {
+      if (sanctuaryState.chamberActive && !sanctuaryState.chamberSolved) {
+        sanctuaryState.chamberWindowRemaining = Math.max(0, sanctuaryState.chamberWindowRemaining - dt);
+        if (sanctuaryState.chamberWindowRemaining <= 0) {
+          sanctuaryState.chamberActive = false;
+          sanctuaryState.chamberRegistered = [];
+          for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+          audioEngine.playSoftMismatch();
+          addToast('Harmonic Chamber window expired — Play C4 · E4 · G4 · B4', 640, 260, PALETTE.dangerRed);
+        }
+      }
+      if (sanctuaryState.gateActive && !sanctuaryState.gate2Open) {
+        sanctuaryState.gateWindowRemaining = Math.max(0, sanctuaryState.gateWindowRemaining - dt);
+        if (sanctuaryState.gateWindowRemaining <= 0) {
+          sanctuaryState.gateActive = false;
+          sanctuaryState.gateRegistered = [];
+          for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
+          audioEngine.playSoftMismatch();
+          addToast('Resonance Gate II window expired — Play D4 · G4 · E4', 838, 340, PALETTE.dangerRed);
+        }
+      }
+      if (sanctuaryState.gate1Open && sanctuaryState.gate1Anim < 1) {
+        sanctuaryState.gate1Anim = Math.min(1, sanctuaryState.gate1Anim + dt * 1.45);
+      }
+      if (sanctuaryState.gate2Open && sanctuaryState.gate2Anim < 1) {
+        sanctuaryState.gate2Anim = Math.min(1, sanctuaryState.gate2Anim + dt * 1.45);
+      }
+      for (let ai = 0; ai < sanctuaryState.ancientBells.length; ai++) {
+        if (sanctuaryState.ancientBells[ai].pulse > 0) {
+          sanctuaryState.ancientBells[ai].pulse = Math.max(0, sanctuaryState.ancientBells[ai].pulse - dt * 1.2);
+        }
+      }
+      if (sanctuaryState.centralAltar.pulse > 0) {
+        sanctuaryState.centralAltar.pulse = Math.max(0, sanctuaryState.centralAltar.pulse - dt * 1.1);
+      }
+      if (sanctuaryState.finaleBurst > 0) {
+        sanctuaryState.finaleBurst = Math.max(0.25, sanctuaryState.finaleBurst - dt * 0.28);
       }
     }
 
@@ -2943,6 +3379,34 @@
       }
     }
 
+    // Sanctuary locked Resonance Gates I & II barriers
+    if (sanctuaryState.enabled) {
+      if (!sanctuaryState.gate1Open) {
+        const g1 = sanctuaryState.gate1Rect;
+        if (rectIntersectsRect(playerStatus, g1)) {
+          const g1Cx = g1.x + g1.width * 0.5;
+          playerStatus.x = prevPlayerCenterX <= g1Cx ? g1.x - playerStatus.width : g1.x + g1.width;
+          playerStatus.vx = 0;
+          if (gateStatus.sealedToastCooldown <= 0) {
+            gateStatus.sealedToastCooldown = 1.8;
+            addToast('Resonance Gate I Sealed — Awaken C4 · E4 · B4', g1.x - 95, 380, '#63d8cb');
+          }
+        }
+      }
+      if (!sanctuaryState.gate2Open) {
+        const g2 = sanctuaryState.gate2Rect;
+        if (rectIntersectsRect(playerStatus, g2)) {
+          const g2Cx = g2.x + g2.width * 0.5;
+          playerStatus.x = prevPlayerCenterX <= g2Cx ? g2.x - playerStatus.width : g2.x + g2.width;
+          playerStatus.vx = 0;
+          if (gateStatus.sealedToastCooldown <= 0) {
+            gateStatus.sealedToastCooldown = 1.8;
+            addToast('Resonance Gate II Sealed — Play D4 · G4 · E4', g2.x - 95, 380, '#63d8cb');
+          }
+        }
+      }
+    }
+
     // Solid gate barrier collision until Lantern Gate is unlocked and sufficiently open
     const gatePassable = gateStatus.isOpen && gateStatus.openProgress >= 0.65;
     if (!gatePassable) {
@@ -2968,6 +3432,7 @@
           if (refractionState.enabled) sealedMsg = 'Gate Sealed — Align Prism Crystals I–III';
           else if (harborState.enabled) sealedMsg = 'Gate Sealed — Awaken the Forgotten Beacon';
           else if (cavernState.enabled) sealedMsg = 'Gate Sealed — Ignite the Central Crystal';
+          else if (sanctuaryState.enabled) sealedMsg = 'Sanctuary Portal Sealed — Awaken Central Altar';
           addToast(sealedMsg, gateCenterX - 30, gateStatus.y - 20, PALETTE.silverBright);
         }
       }
@@ -3017,6 +3482,38 @@
         playerStatus.y = br.y - playerStatus.height;
         playerStatus.vy = 0;
         playerStatus.onGround = true;
+      }
+    }
+
+    // Sanctuary magical sky bridges solid deck when unsealed
+    if (sanctuaryState.enabled) {
+      if (sanctuaryState.gate1Open && sanctuaryState.gate1Anim > 0.4) {
+        const b1 = sanctuaryState.bridge1Rect;
+        if (
+          playerStatus.x + playerStatus.width > b1.x + 2 &&
+          playerStatus.x < b1.x + b1.width - 2 &&
+          nextBottom >= b1.y &&
+          prevBottom <= b1.y + 18 &&
+          playerStatus.vy >= 0
+        ) {
+          playerStatus.y = b1.y - playerStatus.height;
+          playerStatus.vy = 0;
+          playerStatus.onGround = true;
+        }
+      }
+      if (sanctuaryState.gate2Open && sanctuaryState.gate2Anim > 0.4) {
+        const b2 = sanctuaryState.bridge2Rect;
+        if (
+          playerStatus.x + playerStatus.width > b2.x + 2 &&
+          playerStatus.x < b2.x + b2.width - 2 &&
+          nextBottom >= b2.y &&
+          prevBottom <= b2.y + 18 &&
+          playerStatus.vy >= 0
+        ) {
+          playerStatus.y = b2.y - playerStatus.height;
+          playerStatus.vy = 0;
+          playerStatus.onGround = true;
+        }
       }
     }
 
@@ -3110,6 +3607,11 @@
         closestMechId = 'echo-totem';
       } else if (distance(playerCenterX, playerCenterY, cc.x, cc.y) <= cc.radius + 58) {
         closestMechId = 'central-crystal';
+      }
+    } else if (sanctuaryState.enabled) {
+      const ca = sanctuaryState.centralAltar;
+      if (distance(playerCenterX, playerCenterY, ca.x, ca.y) <= ca.radius + 60) {
+        closestMechId = 'central-altar';
       }
     }
     playerStatus.nearbyMechanismId = closestMechId;
@@ -3329,6 +3831,8 @@
     renderBackdrop(ctx);
     if (cavernState.enabled) {
       renderCavernScenery(ctx);
+    } else if (sanctuaryState.enabled) {
+      renderSanctuaryScenery(ctx);
     } else {
       renderFresnelTower(ctx);
       renderCoastalRocks(ctx);
@@ -3351,6 +3855,9 @@
     }
     if (cavernState.enabled) {
       renderCavernMechanisms(ctx);
+    }
+    if (sanctuaryState.enabled) {
+      renderSanctuaryMechanisms(ctx);
     }
     renderGate(ctx);
     if (refractionState.enabled) {
@@ -3393,6 +3900,30 @@
   }
 
   function renderBackdrop(ctx) {
+    if (sanctuaryState.enabled) {
+      ctx.fillStyle = getCachedGradient(ctx, 'skySanctuary', function (c) {
+        const grad = c.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+        grad.addColorStop(0, '#030716');
+        grad.addColorStop(0.42, '#0a1838');
+        grad.addColorStop(0.78, '#132c52');
+        grad.addColorStop(1, '#081428');
+        return grad;
+      });
+      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+      for (let i = 0; i < runtime.stars.length; i++) {
+        const s = runtime.stars[i];
+        const twinkle = 0.45 + 0.55 * Math.sin(runtime.ambientTime * 1.8 + s.phase);
+        ctx.fillStyle = i % 3 === 0
+          ? 'rgba(255, 232, 165, ' + (twinkle * 0.72).toFixed(2) + ')'
+          : 'rgba(182, 238, 245, ' + (twinkle * 0.78).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
     if (cavernState.enabled) {
       ctx.fillStyle = getCachedGradient(ctx, 'skyCavern', function (c) {
         const grad = c.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
@@ -4555,10 +5086,30 @@
   function renderPlatforms(ctx) {
     const isHarbor = harborState.enabled;
     const isCavern = cavernState.enabled;
+    const isSanctuary = sanctuaryState.enabled;
     for (let i = 0; i < currentLevel.platforms.length; i++) {
       const plat = currentLevel.platforms[i];
       if (plat.kind === 'deck') {
-        if (isHarbor) {
+        if (isSanctuary) {
+          // Celestial carved marble Sanctuary decks with soft cyan & gold filigree trims
+          const sancGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.height);
+          sancGrad.addColorStop(0, '#1e3252');
+          sancGrad.addColorStop(0.45, '#122038');
+          sancGrad.addColorStop(1, '#070e1c');
+          ctx.fillStyle = sancGrad;
+          ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+
+          ctx.strokeStyle = 'rgba(244, 195, 92, 0.24)';
+          ctx.lineWidth = 1.1;
+          for (let bx = plat.x + 65; bx < plat.x + plat.width - 20; bx += 65) {
+            ctx.beginPath();
+            ctx.moveTo(bx, plat.y + 6);
+            ctx.lineTo(bx, plat.y + plat.height - 6);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#e5c678';
+          ctx.fillRect(plat.x, plat.y, plat.width, 3);
+        } else if (isHarbor) {
           // Timber harbor wharf planks & pilings descending into the bay
           for (let px = plat.x + 18; px < plat.x + plat.width - 10; px += 76) {
             ctx.fillStyle = '#120d0a';
@@ -4630,16 +5181,18 @@
         }
       } else {
         drawRoundedRect(ctx, plat.x, plat.y, plat.width, plat.height, 6);
-        ctx.fillStyle = isHarbor ? '#32231a' : (isCavern ? '#192a40' : PALETTE.ledgeBody);
+        ctx.fillStyle = isHarbor ? '#32231a' : (isCavern ? '#192a40' : (isSanctuary ? '#1e3557' : PALETTE.ledgeBody));
         ctx.fill();
-        ctx.strokeStyle = isHarbor ? 'rgba(218, 168, 96, 0.42)' : (isCavern ? 'rgba(99, 216, 203, 0.42)' : 'rgba(159, 178, 199, 0.32)');
+        ctx.strokeStyle = isHarbor
+          ? 'rgba(218, 168, 96, 0.42)'
+          : (isCavern ? 'rgba(99, 216, 203, 0.42)' : (isSanctuary ? 'rgba(244, 195, 92, 0.56)' : 'rgba(159, 178, 199, 0.32)'));
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
         ctx.fillStyle = isCavern ? 'rgba(99, 216, 203, 0.6)' : 'rgba(244, 195, 92, 0.48)';
         ctx.fillRect(plat.x + 10, plat.y + 9, 4, 4);
         ctx.fillRect(plat.x + plat.width - 14, plat.y + 9, 4, 4);
-        ctx.fillStyle = isHarbor ? '#c58f4b' : (isCavern ? '#5accc4' : PALETTE.stoneTrim);
+        ctx.fillStyle = isHarbor ? '#c58f4b' : (isCavern ? '#5accc4' : (isSanctuary ? '#8eeae0' : PALETTE.stoneTrim));
         ctx.fillRect(plat.x, plat.y, plat.width, 3);
       }
     }
@@ -5134,6 +5687,316 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = cc.activated ? PALETTE.goldBright : PALETTE.silverBright;
     ctx.fillText(cc.activated ? 'Central Crystal Awakened ✓' : 'Central Crystal', cc.x, cc.y - 36);
+
+    ctx.restore();
+  }
+
+  function renderSanctuaryScenery(ctx) {
+    const t = runtime.ambientTime;
+    const lens = currentLevel.lens;
+    const stageGlow = (sanctuaryState.ancientSolved ? 0.2 : 0) +
+      (sanctuaryState.chamberSolved ? 0.25 : 0) +
+      (sanctuaryState.gate2Open ? 0.2 : 0) +
+      (sanctuaryState.centralAltar.activated ? 0.35 : 0);
+    const finaleBoost = sanctuaryState.finaleBurst || 0;
+
+    ctx.save();
+
+    // Celestial twilight aurora ribbons arching above the sanctuary
+    const aurora = ctx.createLinearGradient(0, 60, WORLD_WIDTH, 280);
+    aurora.addColorStop(0, 'rgba(99, 216, 203, ' + (0.08 + stageGlow * 0.1 + finaleBoost * 0.14).toFixed(2) + ')');
+    aurora.addColorStop(0.5, 'rgba(244, 195, 92, ' + (0.09 + stageGlow * 0.12 + finaleBoost * 0.16).toFixed(2) + ')');
+    aurora.addColorStop(1, 'rgba(233, 241, 250, ' + (0.06 + stageGlow * 0.1 + finaleBoost * 0.15).toFixed(2) + ')');
+    ctx.fillStyle = aurora;
+    ctx.beginPath();
+    ctx.moveTo(0, 170);
+    for (let x = 0; x <= WORLD_WIDTH; x += 64) {
+      const y = 138 + Math.sin(x * 0.0055 + t * 0.55) * 32 + Math.cos(x * 0.009 - t * 0.4) * 14;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(WORLD_WIDTH, 285);
+    ctx.lineTo(0, 285);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant celestial temple arches & floating stone obelisks
+    const arches = [
+      { x: 255, w: 190, topY: 145 },
+      { x: 640, w: 260, topY: 112 },
+      { x: 1015, w: 220, topY: 98 }
+    ];
+    for (let i = 0; i < arches.length; i++) {
+      const a = arches[i];
+      ctx.strokeStyle = 'rgba(182, 232, 248, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(a.x, a.topY + a.w * 0.48, a.w * 0.48, Math.PI, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 195, 92, 0.12)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(a.x, a.topY + a.w * 0.48, a.w * 0.48 + 9, Math.PI, 0);
+      ctx.stroke();
+
+      // Pillar silhouettes descending toward horizon
+      ctx.fillStyle = 'rgba(10, 22, 44, 0.55)';
+      ctx.fillRect(a.x - a.w * 0.48 - 6, a.topY + a.w * 0.48, 12, 590 - (a.topY + a.w * 0.48));
+      ctx.fillRect(a.x + a.w * 0.48 - 6, a.topY + a.w * 0.48, 12, 590 - (a.topY + a.w * 0.48));
+    }
+
+    // Floating musical rune medallions gently orbiting the sanctuary halls
+    const runes = [
+      { x: 145, y: 175, glyph: '𝄞' },
+      { x: 400, y: 120, glyph: '♫' },
+      { x: 640, y: 92, glyph: '♪' },
+      { x: 855, y: 128, glyph: '♫' },
+      { x: 1140, y: 195, glyph: '♪' }
+    ];
+    ctx.font = '600 18px Georgia, serif';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < runes.length; i++) {
+      const r = runes[i];
+      const ry = r.y + Math.sin(t * 1.4 + i * 1.1) * 5;
+      const alpha = 0.25 + stageGlow * 0.35 + finaleBoost * 0.35;
+      ctx.fillStyle = i % 2 === 0
+        ? 'rgba(244, 195, 92, ' + Math.min(0.88, alpha).toFixed(2) + ')'
+        : 'rgba(99, 216, 203, ' + Math.min(0.88, alpha).toFixed(2) + ')';
+      ctx.fillText(r.glyph, r.x, ry);
+    }
+
+    // Magnificent Central Resonance Tower (around lens x: 1015, y: 120)
+    const tx = lens.x;
+    const ty = lens.y;
+    const towerAura = ctx.createRadialGradient(tx, ty, 12, tx, ty, 210 + finaleBoost * 110);
+    towerAura.addColorStop(0, 'rgba(255, 248, 224, ' + Math.min(0.95, 0.35 + stageGlow * 0.3 + finaleBoost * 0.35).toFixed(2) + ')');
+    towerAura.addColorStop(0.45, 'rgba(99, 216, 203, ' + Math.min(0.75, 0.14 + stageGlow * 0.18 + finaleBoost * 0.22).toFixed(2) + ')');
+    towerAura.addColorStop(1, 'rgba(10, 24, 52, 0)');
+    ctx.fillStyle = towerAura;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 210 + finaleBoost * 110, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sweeping golden-cyan victory radiance beams during Finale awakening
+    if (sanctuaryState.isSolved || finaleBoost > 0.05) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      const rayStrength = Math.min(0.55, 0.2 + finaleBoost * 0.35);
+      for (let r = 0; r < 6; r++) {
+        ctx.save();
+        ctx.rotate(t * 0.22 + (r * Math.PI) / 3);
+        const rayGrad = ctx.createLinearGradient(0, 0, 760, 0);
+        rayGrad.addColorStop(0, r % 2 === 0 ? 'rgba(255, 240, 190, ' + rayStrength.toFixed(2) + ')' : 'rgba(99, 216, 203, ' + rayStrength.toFixed(2) + ')');
+        rayGrad.addColorStop(1, 'rgba(255, 240, 190, 0)');
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(760, -78);
+        ctx.lineTo(760, 78);
+        ctx.lineTo(0, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Tower marble spire silhouette & illuminated filigree windows
+    const spireGrad = ctx.createLinearGradient(tx - 65, ty, tx + 65, 590);
+    spireGrad.addColorStop(0, '#274268');
+    spireGrad.addColorStop(0.5, '#162947');
+    spireGrad.addColorStop(1, '#0b162a');
+    ctx.fillStyle = spireGrad;
+    ctx.beginPath();
+    ctx.moveTo(tx - 42, ty + 28);
+    ctx.lineTo(tx + 42, ty + 28);
+    ctx.lineTo(tx + 74, 590);
+    ctx.lineTo(tx - 74, 590);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(244, 195, 92, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Glowing tower vertical harmonic slits
+    for (let wy = ty + 85; wy <= 485; wy += 95) {
+      drawRoundedRect(ctx, tx - 9, wy, 18, 36, 9);
+      ctx.fillStyle = (sanctuaryState.isSolved || stageGlow > 0.35)
+        ? 'rgba(255, 232, 165, 0.72)'
+        : 'rgba(99, 216, 203, 0.35)';
+      ctx.fill();
+    }
+
+    // Concentric rotating celestial astrolabe rings around tower core
+    ctx.strokeStyle = 'rgba(255, 232, 165, 0.55)';
+    ctx.lineWidth = 1.8;
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(t * 0.38);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 56, 22, 0.35, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.rotate(-t * 0.72);
+    ctx.strokeStyle = 'rgba(99, 216, 203, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 48, 19, -0.45, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    renderBeaconPrism(ctx, lens, stageGlow);
+    ctx.restore();
+  }
+
+  function renderSanctuaryMechanisms(ctx) {
+    const t = runtime.ambientTime;
+    ctx.save();
+
+    // 1. Stage 1 – Three Giant Suspended Ancient Bells (C4 · E4 · B4)
+    for (let i = 0; i < sanctuaryState.ancientBells.length; i++) {
+      const ab = sanctuaryState.ancientBells[i];
+      const glowR = ab.awakened ? 46 : 26;
+      const g = ctx.createRadialGradient(ab.x, ab.y, 4, ab.x, ab.y, glowR);
+      g.addColorStop(0, ab.awakened ? 'rgba(255, 240, 185, 0.85)' : 'rgba(99, 216, 203, 0.34)');
+      g.addColorStop(1, 'rgba(99, 216, 203, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(ab.x, ab.y, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Suspension chain from upper celestial vault
+      ctx.strokeStyle = 'rgba(244, 195, 92, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ab.x, 42);
+      ctx.lineTo(ab.x, ab.y - 22);
+      ctx.stroke();
+
+      // Ancient Bell silhouette
+      const sway = Math.sin(t * 1.3 + i) * 0.04;
+      ctx.save();
+      ctx.translate(ab.x, ab.y - 16);
+      ctx.rotate(sway);
+      ctx.fillStyle = ab.awakened ? '#f4c35c' : '#26425f';
+      ctx.strokeStyle = ab.awakened ? '#ffffff' : '#63d8cb';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-16, 26);
+      ctx.quadraticCurveTo(-13, 0, 0, -4);
+      ctx.quadraticCurveTo(13, 0, 16, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '700 10.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ab.awakened ? PALETTE.goldBright : '#9fece4';
+      ctx.fillText(ab.label + (ab.awakened ? ' ✓' : ''), ab.x, ab.y + 30);
+    }
+
+    // 2. Stage 2 – Harmonic Chamber Choir Halo (x: 490..640, y: 245)
+    ctx.save();
+    drawRoundedRect(ctx, 490, 245, 150, 32, 8);
+    ctx.fillStyle = 'rgba(8, 18, 36, 0.78)';
+    ctx.fill();
+    ctx.strokeStyle = sanctuaryState.chamberSolved ? PALETTE.goldBright : 'rgba(120, 186, 248, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.font = '700 10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = sanctuaryState.chamberSolved ? PALETTE.goldBright : '#9fc2db';
+    ctx.fillText(sanctuaryState.chamberSolved ? 'Harmonic Chamber ✓' : 'Chamber: C4 E4 G4 B4', 565, 259);
+    for (let ci = 0; ci < sanctuaryState.chamberNotes.length; ci++) {
+      const n = sanctuaryState.chamberNotes[ci];
+      const lit = sanctuaryState.chamberSolved || sanctuaryState.chamberRegistered.indexOf(n) !== -1;
+      ctx.fillStyle = lit ? PALETTE.goldBright : 'rgba(159, 178, 199, 0.25)';
+      ctx.beginPath();
+      ctx.arc(529 + ci * 24, 269, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Stage 1 & 3 – Magical Sky Bridges
+    const bridges = [
+      { rect: sanctuaryState.bridge1Rect, open: sanctuaryState.gate1Open, anim: sanctuaryState.gate1Anim },
+      { rect: sanctuaryState.bridge2Rect, open: sanctuaryState.gate2Open, anim: sanctuaryState.gate2Anim }
+    ];
+    for (let bi = 0; bi < bridges.length; bi++) {
+      const b = bridges[bi];
+      if (!b.open || b.anim <= 0.02) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, b.anim);
+      const bGrad = ctx.createLinearGradient(b.rect.x, b.rect.y, b.rect.x + b.rect.width, b.rect.y);
+      bGrad.addColorStop(0, '#63d8cb');
+      bGrad.addColorStop(0.5, '#ffe8a5');
+      bGrad.addColorStop(1, '#63d8cb');
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(b.rect.x, b.rect.y, b.rect.width * b.anim, b.rect.height);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(b.rect.x, b.rect.y, b.rect.width * b.anim, b.rect.height);
+      ctx.restore();
+    }
+
+    // 4. Resonance Gate I & II
+    const resGates = [
+      { rect: sanctuaryState.gate1Rect, open: sanctuaryState.gate1Open, anim: sanctuaryState.gate1Anim, label: 'Gate I · C4 E4 B4' },
+      { rect: sanctuaryState.gate2Rect, open: sanctuaryState.gate2Open, anim: sanctuaryState.gate2Anim, label: 'Gate II · D4 G4 E4' }
+    ];
+    for (let gi = 0; gi < resGates.length; gi++) {
+      const rg = resGates[gi];
+      const lift = rg.anim * 235;
+      const drawH = Math.max(22, rg.rect.height - lift);
+      ctx.fillStyle = '#10223b';
+      ctx.fillRect(rg.rect.x, rg.rect.y, rg.rect.width, drawH);
+      ctx.strokeStyle = rg.open ? PALETTE.goldBright : '#63d8cb';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(rg.rect.x, rg.rect.y, rg.rect.width, drawH);
+      if (!rg.open) {
+        ctx.font = '700 10.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#9ff5eb';
+        ctx.fillText(rg.label, rg.rect.x + rg.rect.width * 0.5, rg.rect.y - 10);
+      }
+    }
+
+    // 5. Stage 4 – Central Resonance Altar at base of Central Tower (1055, 540)
+    const ca = sanctuaryState.centralAltar;
+    const cGlowR = ca.activated ? 95 : 42;
+    const cGlow = ctx.createRadialGradient(ca.x, ca.y, 6, ca.x, ca.y, cGlowR);
+    cGlow.addColorStop(0, ca.activated ? 'rgba(255, 246, 210, 0.95)' : 'rgba(99, 216, 203, 0.45)');
+    cGlow.addColorStop(0.55, ca.activated ? 'rgba(99, 216, 203, 0.45)' : 'rgba(244, 195, 92, 0.15)');
+    cGlow.addColorStop(1, 'rgba(99, 216, 203, 0)');
+    ctx.fillStyle = cGlow;
+    ctx.beginPath();
+    ctx.arc(ca.x, ca.y, cGlowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Marble pedestal
+    ctx.fillStyle = '#1b304d';
+    ctx.fillRect(ca.x - 24, ca.y + 20, 48, 30);
+    ctx.strokeStyle = ca.activated ? PALETTE.goldBright : '#63d8cb';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(ca.x - 24, ca.y + 20, 48, 30);
+
+    // Floating Celestial Prism Core
+    const bobY = ca.y - 4 + Math.sin(t * 2.2) * 4;
+    ctx.fillStyle = ca.activated ? '#fff7dc' : '#8eeae0';
+    ctx.beginPath();
+    ctx.moveTo(ca.x, bobY - 22);
+    ctx.lineTo(ca.x + 15, bobY);
+    ctx.lineTo(ca.x, bobY + 18);
+    ctx.lineTo(ca.x - 15, bobY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.goldWarm;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.font = '700 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ca.activated ? PALETTE.goldBright : PALETTE.silverBright;
+    ctx.fillText(ca.activated ? 'Final Resonance Lit ✓' : 'Central Resonance Altar', ca.x, ca.y - 34);
 
     ctx.restore();
   }
@@ -5771,6 +6634,73 @@
           ctx.fillRect(rx + 12, ry + 31, (boxW - 24) * ratio, 3);
         }
       }
+    } else if (sanctuaryState.enabled) {
+      const activeTimer = (!sanctuaryState.chamberSolved && sanctuaryState.chamberActive) ||
+        (sanctuaryState.chamberSolved && !sanctuaryState.gate2Open && sanctuaryState.gateActive);
+      const boxW = !sanctuaryState.chamberSolved && sanctuaryState.ancientSolved ? 378 : 346;
+      const boxH = activeTimer ? 40 : 32;
+      const rx = WORLD_WIDTH * 0.5 - boxW * 0.5;
+      const ry = 48;
+
+      drawRoundedRect(ctx, rx, ry, boxW, boxH, 8);
+      ctx.fillStyle = 'rgba(7, 17, 33, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = sanctuaryState.isSolved ? 'rgba(244, 195, 92, 0.92)' : 'rgba(99, 216, 203, 0.48)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.font = '600 11.5px Segoe UI, sans-serif';
+      if (sanctuaryState.centralAltar.activated) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PALETTE.goldBright;
+        ctx.fillText('✨ Final Resonance Awakened · Relics ' + sanctuaryState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
+      } else if (sanctuaryState.gate2Open) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#8eeae0';
+        ctx.fillText('Tower Unsealed · Activate Central Resonance Altar →', WORLD_WIDTH * 0.5, ry + 20);
+      } else {
+        const stageNum = !sanctuaryState.ancientSolved ? 1 : (!sanctuaryState.chamberSolved ? 2 : 3);
+        const labelText = stageNum === 1 ? 'Ancient Bells:' : (stageNum === 2 ? 'Chamber:' : 'Gate II:');
+        const notes = stageNum === 1 ? sanctuaryState.ancientNotes : (stageNum === 2 ? sanctuaryState.chamberNotes : sanctuaryState.gateNotes);
+        const reg = stageNum === 1 ? sanctuaryState.ancientAwakened : (stageNum === 2 ? sanctuaryState.chamberRegistered : sanctuaryState.gateRegistered);
+        const active = stageNum === 2 ? sanctuaryState.chamberActive : (stageNum === 3 ? sanctuaryState.gateActive : false);
+        const rem = stageNum === 2 ? sanctuaryState.chamberWindowRemaining : (stageNum === 3 ? sanctuaryState.gateWindowRemaining : 0);
+        const winLen = stageNum === 2 ? sanctuaryState.chamberTimeWindow : sanctuaryState.gateTimeWindow;
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = PALETTE.silverMuted;
+        ctx.fillText(labelText, rx + 12, ry + 20);
+
+        const slotStartX = rx + (stageNum === 1 ? 104 : (stageNum === 2 ? 80 : 72));
+        const slotGap = stageNum === 2 ? 50 : 54;
+        for (let i = 0; i < notes.length; i++) {
+          const reqNote = notes[i];
+          const isReg = reg.indexOf(reqNote) !== -1;
+          const sx = slotStartX + i * slotGap;
+          const sy = ry + 6;
+          drawRoundedRect(ctx, sx, sy, 44, 20, 5);
+          ctx.fillStyle = isReg ? 'rgba(244, 195, 92, 0.28)' : 'rgba(13, 27, 44, 0.75)';
+          ctx.fill();
+          ctx.strokeStyle = isReg ? PALETTE.goldWarm : 'rgba(159, 178, 199, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
+          ctx.fillText(reqNote + (isReg ? ' ✓' : ''), sx + 22, sy + 14);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = stageNum === 1 ? '#8eeae0' : (active ? (rem < 1.5 ? PALETTE.dangerRed : PALETTE.goldBright) : PALETTE.silverMuted);
+        ctx.fillText(stageNum === 1 ? 'Any Order' : (active ? rem.toFixed(1) + 's' : winLen.toFixed(1) + 's'), rx + boxW - 12, ry + 20);
+
+        if (active) {
+          const ratio = Math.max(0, Math.min(1, rem / winLen));
+          ctx.fillStyle = 'rgba(159, 178, 199, 0.16)';
+          ctx.fillRect(rx + 12, ry + 31, boxW - 24, 3);
+          ctx.fillStyle = rem < 1.5 ? PALETTE.dangerRed : PALETTE.goldWarm;
+          ctx.fillRect(rx + 12, ry + 31, (boxW - 24) * ratio, 3);
+        }
+      }
     }
 
     let label = null;
@@ -5789,6 +6719,10 @@
       label = 'Press E / Enter · Activate Central Crystal';
       bx = cavernState.centralCrystal.x;
       by = cavernState.centralCrystal.y - 48;
+    } else if (sanctuaryState.enabled && playerStatus.nearbyMechanismId === 'central-altar') {
+      label = 'Press E / Enter · Restore Final Resonance';
+      bx = sanctuaryState.centralAltar.x;
+      by = sanctuaryState.centralAltar.y - 48;
     } else if (refractionState.enabled && playerStatus.nearbyCrystalId) {
       const crystal = refractionState.crystals.find(function (c) {
         return c.id === playerStatus.nearbyCrystalId;
@@ -5817,7 +6751,7 @@
     const boxW = textW + padX * 2;
     const boxH = 26;
     const rx = Math.max(12, Math.min(WORLD_WIDTH - boxW - 12, bx - boxW * 0.5));
-    const ry = Math.max((chordState.enabled || harborState.enabled || cavernState.enabled) ? 94 : 48, by - boxH);
+    const ry = Math.max((chordState.enabled || harborState.enabled || cavernState.enabled || sanctuaryState.enabled) ? 94 : 48, by - boxH);
 
     drawRoundedRect(ctx, rx, ry, boxW, boxH, 7);
     ctx.fillStyle = 'rgba(7, 17, 33, 0.88)';
@@ -5832,13 +6766,33 @@
   }
 
   function renderGuidanceBanner(ctx) {
-    if (gameStatus.mode !== 'playing' || currentLevelIndex > 3) return;
+    if (gameStatus.mode !== 'playing' || currentLevelIndex > 4) return;
 
     let hint = '';
     let borderColor = 'rgba(159, 178, 199, 0.3)';
     let textColor = PALETTE.silverBright;
 
-    if (currentLevelIndex === 3) {
+    if (currentLevelIndex === 4) {
+      if (gateStatus.lockState === 'unlocked') {
+        hint = 'Final Stage Complete: Step into the illuminated Portal to restore The Final Resonance!';
+        borderColor = 'rgba(244, 195, 92, 0.85)';
+        textColor = PALETTE.goldBright;
+      } else if (gateStatus.lockState === 'resonating') {
+        hint = 'All Sanctuary Bells Sing Together! Awakening The Final Resonance Portal…';
+        borderColor = 'rgba(99, 216, 203, 0.85)';
+        textColor = '#8eeae0';
+      } else if (!sanctuaryState.ancientSolved) {
+        hint = 'Stage 1: Strike or click the Three Ancient Bells (C4 · E4 · B4) to unseal Resonance Gate I.';
+      } else if (!sanctuaryState.chamberSolved) {
+        hint = 'Stage 2: Play the Harmonic Chamber chord (C4 · E4 · G4 · B4) within 6.5s (' +
+          sanctuaryState.relicsCollected + '/3 Relics).';
+      } else if (!sanctuaryState.gate2Open) {
+        hint = 'Stage 3: Play D4 · G4 · E4 within 6.0s to unseal Resonance Gate II & the Tower Bridge.';
+      } else {
+        hint = 'Stage 4: Reach the Central Resonance Altar & press E / Click to restore the source of resonance!';
+        borderColor = 'rgba(99, 216, 203, 0.78)';
+      }
+    } else if (currentLevelIndex === 3) {
       if (gateStatus.lockState === 'unlocked') {
         hint = 'Objective: Walk through the Crystal Gate to complete Level 4!';
         borderColor = 'rgba(244, 195, 92, 0.72)';
@@ -5952,13 +6906,16 @@
     if (gameStatus.mode === 'level2_intro') return 'Begin Level 2';
     if (gameStatus.mode === 'level3_intro') return 'Begin Level 3';
     if (gameStatus.mode === 'level4_intro') return 'Begin Level 4';
+    if (gameStatus.mode === 'level5_intro') return 'Begin Level 5';
     if (gameStatus.mode === 'paused') return 'Resume Game';
     if (gameStatus.mode === 'gameover') return 'Restart Level';
+    if (gameStatus.mode === 'victory') return 'Final Resonance Restored';
     if (gameStatus.mode === 'complete') {
       if (currentLevelIndex === 0) return 'Continue to Level 2';
       if (currentLevelIndex === 1) return 'Continue to Level 3';
       if (currentLevelIndex === 2) return 'Continue to Level 4';
-      return 'Level 4 Cleared';
+      if (currentLevelIndex === 3) return 'Continue to Level 5';
+      return 'Final Resonance Restored';
     }
     if (gateStatus.lockState === 'unlocked') return 'Enter Lantern Gate';
     if (gateStatus.lockState === 'resonating') return 'Gate Unsealing…';
@@ -5971,6 +6928,12 @@
       if (!cavernState.echoSolved) return 'Answer Echo (C4 → G4 → E4)';
       if (!cavernState.resonanceDoorOpen) return 'Open Door (D4 · E4 · B4)';
       return 'Activate Central Crystal';
+    }
+    if (sanctuaryState.enabled) {
+      if (!sanctuaryState.ancientSolved) return 'Ancient Bells (C4 · E4 · B4)';
+      if (!sanctuaryState.chamberSolved) return 'Chamber (C4 · E4 · G4 · B4)';
+      if (!sanctuaryState.gate2Open) return 'Gate II (D4 · G4 · E4)';
+      return 'Awaken Core Altar';
     }
     return refractionState.enabled
       ? 'Align 3 Prism Crystals'
@@ -6076,6 +7039,19 @@
       } else {
         setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Sanctuary · Relics ' + cavernState.relicsCollected + '/3');
       }
+    } else if (sanctuaryState.enabled) {
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Sanctuary');
+      if (sanctuaryState.isSolved) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Core Restored · Relics ' + sanctuaryState.relicsCollected + '/3 ✓');
+      } else if (!sanctuaryState.ancientSolved) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Bells ' + sanctuaryState.ancientAwakened.length + '/3 · Relics ' + sanctuaryState.relicsCollected + '/3');
+      } else if (!sanctuaryState.chamberSolved) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Chamber ' + sanctuaryState.chamberRegistered.length + '/4 · Relics ' + sanctuaryState.relicsCollected + '/3');
+      } else if (!sanctuaryState.gate2Open) {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Gate II ' + sanctuaryState.gateRegistered.length + '/3 · Relics ' + sanctuaryState.relicsCollected + '/3');
+      } else {
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Core Altar · Relics ' + sanctuaryState.relicsCollected + '/3');
+      }
     } else if (refractionState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Prism Refraction');
       setHudText(uiElements.hudPuzzle, 'puzzleVal', refractionState.isSolved
@@ -6154,6 +7130,8 @@
         touchLabel = 'Echo';
       } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'central-crystal') {
         touchLabel = 'Crystal';
+      } else if (sanctuaryState.enabled && playerStatus.nearbyMechanismId === 'central-altar') {
+        touchLabel = 'Altar';
       }
       setHudText(uiElements.touchInteract, 'touchInteract', touchLabel);
     }
@@ -6168,8 +7146,12 @@
       uiElements.beginLevel3Btn.focus();
     } else if (gameStatus.mode === 'level4_intro' && uiElements.beginLevel4Btn) {
       uiElements.beginLevel4Btn.focus();
+    } else if (gameStatus.mode === 'level5_intro' && uiElements.beginLevel5Btn) {
+      uiElements.beginLevel5Btn.focus();
     } else if (gameStatus.mode === 'gameover' && uiElements.gameoverReplayBtn) {
       uiElements.gameoverReplayBtn.focus();
+    } else if (gameStatus.mode === 'victory' && uiElements.nextLevelBtn) {
+      uiElements.nextLevelBtn.focus();
     } else if (gameStatus.mode === 'complete') {
       if (currentLevelIndex < PLAYABLE_LEVELS - 1 && uiElements.nextLevelBtn) {
         uiElements.nextLevelBtn.focus();
@@ -6192,6 +7174,9 @@
     }
     if (uiElements.level4IntroScreen) {
       uiElements.level4IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level4_intro');
+    }
+    if (uiElements.level5IntroScreen) {
+      uiElements.level5IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level5_intro');
     }
     if (uiElements.gameoverScreen) {
       uiElements.gameoverScreen.classList.toggle('is-hidden', gameStatus.mode !== 'gameover');
@@ -6280,22 +7265,29 @@
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Level 5 – The Final Resonance unlocked as the concluding chapter (coming soon).';
+            'Next Chamber Preview: Level 5 – The Final Resonance awaits inside the Celestial Sanctuary!';
           uiElements.completeTeaser.style.display = '';
         }
-        uiElements.nextLevelBtn.style.display = 'none';
+        uiElements.nextLevelBtn.style.display = '';
+        uiElements.nextLevelBtn.textContent = 'Continue to Level 5';
+        uiElements.completeReplayBtn.style.display = '';
         uiElements.completeReplayBtn.textContent = 'Replay Level 4';
+        uiElements.completeTitleBtn.textContent = 'Title Screen';
       }
     } else if (gameStatus.mode === 'victory') {
-      uiElements.completeEyebrow.textContent = 'Grand Carillon Restored';
-      uiElements.completeHeading.textContent = 'The Beacon Burns Bright';
+      uiElements.completeEyebrow.textContent = 'FRESNEL CARILLON';
+      uiElements.completeHeading.textContent = 'THE FINAL RESONANCE RESTORED';
       uiElements.completeSummary.textContent =
-        'All completed chambers resonate in harmony. Final resonance score: ' + score.total + '.';
+        'All five chambers sing as one living carillon across sea, harbor, cavern, and celestial spire ' +
+        '(' + score.total + ' resonance · ' + sanctuaryState.relicsCollected + '/' + sanctuaryState.totalRelics + ' Sanctuary Relics · ' + formatTime(timer.elapsed) + ').';
       if (uiElements.completeTeaser) {
-        uiElements.completeTeaser.style.display = 'none';
+        uiElements.completeTeaser.textContent = 'CAMPAIGN COMPLETED – 5/5';
+        uiElements.completeTeaser.style.display = '';
       }
       uiElements.nextLevelBtn.style.display = '';
       uiElements.nextLevelBtn.textContent = 'Play Again';
+      uiElements.completeReplayBtn.style.display = 'none';
+      uiElements.completeTitleBtn.textContent = 'Return to Main Menu';
     } else if (gameStatus.mode === 'timeout') {
       uiElements.completeEyebrow.textContent = 'Tide Clock Expired';
       uiElements.completeHeading.textContent = 'The Chimes Faded';
@@ -6305,6 +7297,8 @@
         uiElements.completeTeaser.style.display = 'none';
       }
       uiElements.nextLevelBtn.style.display = 'none';
+      uiElements.completeReplayBtn.style.display = '';
+      uiElements.completeTitleBtn.textContent = 'Title Screen';
     }
 
     focusActiveOverlayPrimary();
@@ -6430,7 +7424,21 @@
         (cavernState.resonanceDoorOpen &&
           distance(pos.x, pos.y, cavernState.centralCrystal.x, cavernState.centralCrystal.y) <= cavernState.centralCrystal.radius + 10)
       );
-      runtime.canvas.style.cursor = (hoveredBell || hoveredCrystal || overOpenGate || overCavernMech) ? 'pointer' : 'default';
+      let overSanctuaryMech = false;
+      if (sanctuaryState.enabled) {
+        if (sanctuaryState.gate2Open && distance(pos.x, pos.y, sanctuaryState.centralAltar.x, sanctuaryState.centralAltar.y) <= sanctuaryState.centralAltar.radius + 12) {
+          overSanctuaryMech = true;
+        } else {
+          for (let ai = 0; ai < sanctuaryState.ancientBells.length; ai++) {
+            const ab = sanctuaryState.ancientBells[ai];
+            if (distance(pos.x, pos.y, ab.x, ab.y) <= 32) {
+              overSanctuaryMech = true;
+              break;
+            }
+          }
+        }
+      }
+      runtime.canvas.style.cursor = (hoveredBell || hoveredCrystal || overOpenGate || overCavernMech || overSanctuaryMech) ? 'pointer' : 'default';
     });
 
     runtime.canvas.addEventListener('pointerleave', function () {
@@ -6536,6 +7544,7 @@
     uiElements.level2IntroScreen = document.getElementById('level2-intro-screen');
     uiElements.level3IntroScreen = document.getElementById('level3-intro-screen');
     uiElements.level4IntroScreen = document.getElementById('level4-intro-screen');
+    uiElements.level5IntroScreen = document.getElementById('level5-intro-screen');
     uiElements.pauseScreen = document.getElementById('pause-screen');
     uiElements.pauseLevelInfo = document.getElementById('pause-level-info');
     uiElements.pauseMuteBtn = document.getElementById('pause-mute-btn');
@@ -6555,6 +7564,8 @@
     uiElements.level3IntroTitleBtn = document.getElementById('level3-intro-title-btn');
     uiElements.beginLevel4Btn = document.getElementById('begin-level4-btn');
     uiElements.level4IntroTitleBtn = document.getElementById('level4-intro-title-btn');
+    uiElements.beginLevel5Btn = document.getElementById('begin-level5-btn');
+    uiElements.level5IntroTitleBtn = document.getElementById('level5-intro-title-btn');
     uiElements.muteBtn = document.getElementById('mute-btn');
     uiElements.pauseBtn = document.getElementById('pause-btn');
     uiElements.resetBtn = document.getElementById('reset-btn');
@@ -6600,6 +7611,14 @@
     }
     if (uiElements.level4IntroTitleBtn) {
       uiElements.level4IntroTitleBtn.addEventListener('click', returnToTitle);
+    }
+    if (uiElements.beginLevel5Btn) {
+      uiElements.beginLevel5Btn.addEventListener('click', function () {
+        beginLevel(4);
+      });
+    }
+    if (uiElements.level5IntroTitleBtn) {
+      uiElements.level5IntroTitleBtn.addEventListener('click', returnToTitle);
     }
     uiElements.muteBtn.addEventListener('click', toggleMute);
     if (uiElements.pauseMuteBtn) {
@@ -6701,6 +7720,7 @@
         refractionState: refractionState,
         harborState: harborState,
         cavernState: cavernState,
+        sanctuaryState: sanctuaryState,
         movingPlatforms: runtime.movingPlatforms,
         collectibles: runtime.collectibles,
         puzzleProgress: puzzleProgress,
