@@ -298,6 +298,60 @@
         height: 136
       },
       timeLimit: 0
+    },
+    {
+      id: 6,
+      name: 'VI · The Shadow Realm',
+      subtitle: 'Rotate the Three Light Mirrors to dissolve shadow barriers, reveal hidden runes, and restore all Three Light Seals.',
+      shadow: true,
+      spawn: { x: 100, y: 540 },
+      lens: { x: 122, y: 185 },
+      platforms: [
+        { x: 65, y: 590, width: 1150, height: 130, kind: 'deck' },
+        { x: 175, y: 492, width: 165, height: 22, kind: 'ledge' },
+        { x: 475, y: 495, width: 150, height: 22, kind: 'ledge' },
+        { x: 475, y: 388, width: 165, height: 22, kind: 'ledge' },
+        { x: 830, y: 492, width: 155, height: 22, kind: 'ledge' },
+        { x: 815, y: 382, width: 165, height: 22, kind: 'ledge' }
+      ],
+      movingPlatforms: [
+        { id: 'shadow-lift-west', label: 'Umbral Lift', baseX: 345, baseY: 432, width: 84, height: 18, axis: 'y', amp: 52, speed: 1.0, phase: 0 },
+        { id: 'shadow-ferry-east', label: 'Astral Ruin Stone', baseX: 718, baseY: 418, width: 86, height: 18, axis: 'x', amp: 36, speed: 0.9, phase: 0.7 }
+      ],
+      bells: [],
+      puzzle: {
+        type: 'shadow',
+        emitter: { x: 122, y: 185 },
+        mirrors: [
+          { id: 'mirror-1', label: 'Mirror I', x: 258, y: 444, radius: 26, angles: [-0.92, -0.35, 0.28], targetAngleIndex: 1, initialIndex: 0 },
+          { id: 'mirror-2', label: 'Mirror II', x: 558, y: 340, radius: 26, angles: [-0.75, -0.02, 0.62], targetAngleIndex: 1, initialIndex: 2 },
+          { id: 'mirror-3', label: 'Mirror III', x: 895, y: 334, radius: 26, angles: [-0.25, 0.98, 1.48], targetAngleIndex: 1, initialIndex: 0 }
+        ],
+        runes: [
+          { id: 'rune-1', glyph: '✧', label: 'LUX', x: 376, y: 472 },
+          { id: 'rune-2', glyph: '✶', label: 'AETHER', x: 685, y: 468 },
+          { id: 'rune-3', glyph: '◈', label: 'LUMEN', x: 1015, y: 468 }
+        ],
+        seals: [
+          { id: 'seal-1', label: 'Light Seal I · Sunburst', shortLabel: 'Seal I', variant: 'sunburst', x: 345, y: 542, radius: 24, mirrorIndex: 0 },
+          { id: 'seal-2', label: 'Light Seal II · Crescent', shortLabel: 'Seal II', variant: 'crescent', x: 685, y: 542, radius: 24, mirrorIndex: 1 },
+          { id: 'seal-3', label: 'Light Seal III · Astral', shortLabel: 'Seal III', variant: 'astral', x: 1015, y: 542, radius: 24, mirrorIndex: 2 }
+        ],
+        barrier1: { x: 416, y: 280, width: 24, height: 310, mirrorIndex: 0 },
+        barrier2: { x: 786, y: 280, width: 24, height: 310, mirrorIndex: 1 },
+        wraiths: [
+          { id: 'wraith-1', x: 545, minX: 480, maxX: 635, y: 564, radius: 18, speed: 62, dir: 1, sealIndex: 1 },
+          { id: 'wraith-2', x: 910, minX: 845, maxX: 970, y: 564, radius: 18, speed: 68, dir: -1, sealIndex: 2 }
+        ],
+        targetSequence: ['seal-1', 'seal-2', 'seal-3']
+      },
+      gate: {
+        x: 1138,
+        y: 454,
+        width: 68,
+        height: 136
+      },
+      timeLimit: 0
     }
   ];
 
@@ -305,8 +359,8 @@
   // 2. RUNTIME, GAME STATE & MUTABLE CAMPAIGN DATA
   // =========================================================================
 
-  const TOTAL_PLANNED_LEVELS = 5;
-  const PLAYABLE_LEVELS = 5;
+  const TOTAL_PLANNED_LEVELS = 8;
+  const PLAYABLE_LEVELS = 6;
   const PROGRESS_STORAGE_KEY = 'fresnel_carillon_progress_v1';
 
   const CAMPAIGN_CHAPTERS = [
@@ -314,19 +368,23 @@
     { id: 2, title: 'The Refracted Storm', playable: true },
     { id: 3, title: 'The Forgotten Harbor', playable: true },
     { id: 4, title: 'The Echoing Caverns', playable: true },
-    { id: 5, title: 'The Final Resonance', playable: true }
+    { id: 5, title: 'The Final Resonance', playable: true },
+    { id: 6, title: 'The Shadow Realm', playable: true },
+    { id: 7, title: 'The Celestial Temple', playable: false },
+    { id: 8, title: 'The Final Resonance', playable: false }
   ];
 
   const VALID_TRANSITIONS = {
-    title: ['playing', 'level2_intro', 'level3_intro', 'level4_intro', 'level5_intro'],
+    title: ['playing', 'level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'level6_intro'],
     level2_intro: ['playing', 'title'],
     level3_intro: ['playing', 'title'],
     level4_intro: ['playing', 'title'],
     level5_intro: ['playing', 'title'],
+    level6_intro: ['playing', 'title'],
     playing: ['paused', 'completing', 'gameover', 'timeout', 'title'],
     paused: ['playing', 'title'],
     completing: ['complete', 'victory', 'title'],
-    complete: ['level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'playing', 'title'],
+    complete: ['level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'level6_intro', 'playing', 'title'],
     gameover: ['playing', 'title'],
     timeout: ['playing', 'title'],
     victory: ['playing', 'title']
@@ -594,6 +652,29 @@
     isSolved: false
   };
 
+  const shadowState = {
+    enabled: false,
+    emitter: { x: 122, y: 185 },
+    mirrors: [],
+    alignedCount: 0,
+    runes: [],
+    seals: [],
+    sealsRestored: 0,
+    totalSeals: 3,
+    barrier1Open: false,
+    barrier1Anim: 0,
+    barrier1: { x: 416, y: 280, width: 24, height: 310, mirrorIndex: 0 },
+    barrier2Open: false,
+    barrier2Anim: 0,
+    barrier2: { x: 786, y: 280, width: 24, height: 310, mirrorIndex: 1 },
+    wraiths: [],
+    mistBands: [],
+    hoveredMirrorId: null,
+    hoveredSealId: null,
+    nearbySealId: null,
+    isSolved: false
+  };
+
   const guidanceState = {
     bellsDiscovered: [],
     hasStruckAnyBell: false
@@ -618,6 +699,7 @@
     hudPuzzle: null,
     hudNoteLabel: null,
     hudNote: null,
+    hudGateLabel: null,
     hudGate: null,
     hudProgress: null,
     hudTimer: null,
@@ -634,6 +716,7 @@
     level3IntroScreen: null,
     level4IntroScreen: null,
     level5IntroScreen: null,
+    level6IntroScreen: null,
     gameoverScreen: null,
     gameoverReplayBtn: null,
     gameoverTitleBtn: null,
@@ -650,6 +733,8 @@
     level4IntroTitleBtn: null,
     beginLevel5Btn: null,
     level5IntroTitleBtn: null,
+    beginLevel6Btn: null,
+    level6IntroTitleBtn: null,
     muteBtn: null,
     pauseBtn: null,
     resetBtn: null,
@@ -1184,6 +1269,44 @@
       }
     },
 
+    playSealRestore: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [329.63, 493.88, 659.25, 987.77];
+      for (let i = 0; i < notes.length; i++) {
+        const t = now + i * 0.055;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(notes[i], t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.095, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0004, t + 0.85);
+        osc.connect(gain);
+        gain.connect(this.compressor || ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.9);
+      }
+    },
+
+    playShadowBanish: function () {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.38);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.42);
+      osc.connect(gain);
+      gain.connect(this.compressor || ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.44);
+    },
+
     playGateChord: function () {
       const self = this;
       const chord = ['C4', 'E4', 'G4', 'C5'];
@@ -1430,7 +1553,8 @@
       gameStatus.mode === 'level2_intro' ||
       gameStatus.mode === 'level3_intro' ||
       gameStatus.mode === 'level4_intro' ||
-      gameStatus.mode === 'level5_intro'
+      gameStatus.mode === 'level5_intro' ||
+      gameStatus.mode === 'level6_intro'
     ) {
       gameStatus.phase = 'intro';
     } else if (gameStatus.mode === 'complete' || gameStatus.mode === 'victory') {
@@ -1591,6 +1715,7 @@
     refractionState.enabled = puzzleCfg.type === 'refraction';
     refractionState.isSolved = false;
     refractionState.alignedCount = 0;
+
     if (refractionState.enabled) {
       const em = puzzleCfg.emitter || currentLevel.lens;
       refractionState.emitter = { x: em.x, y: em.y };
@@ -1783,6 +1908,103 @@
     sanctuaryState.totalRelics = runtime.collectibles.length;
     sanctuaryState.isSolved = false;
 
+    // Reset Level 6: The Shadow Realm
+    shadowState.enabled = puzzleCfg.type === 'shadow';
+    shadowState.hoveredMirrorId = null;
+    shadowState.hoveredSealId = null;
+    shadowState.nearbySealId = null;
+    shadowState.sealsRestored = 0;
+    shadowState.alignedCount = 0;
+    shadowState.barrier1Open = false;
+    shadowState.barrier1Anim = 0;
+    shadowState.barrier2Open = false;
+    shadowState.barrier2Anim = 0;
+    shadowState.isSolved = false;
+    if (shadowState.enabled) {
+      const em = puzzleCfg.emitter || currentLevel.lens;
+      shadowState.emitter = { x: em.x, y: em.y };
+      shadowState.mirrors = (puzzleCfg.mirrors || []).map(function (m) {
+        const initIdx = typeof m.initialIndex === 'number' ? m.initialIndex : 0;
+        const angle = m.angles[initIdx];
+        return {
+          id: m.id,
+          label: m.label,
+          x: m.x,
+          y: m.y,
+          radius: m.radius || 26,
+          angles: m.angles.slice(),
+          angleIndex: initIdx,
+          targetAngleIndex: m.targetAngleIndex,
+          currentAngle: angle,
+          targetAngle: angle,
+          lit: false,
+          pulse: 0
+        };
+      });
+      shadowState.runes = (puzzleCfg.runes || []).map(function (r) {
+        return {
+          id: r.id,
+          glyph: r.glyph,
+          label: r.label,
+          x: r.x,
+          y: r.y,
+          revealed: false,
+          pulse: 0
+        };
+      });
+      shadowState.seals = (puzzleCfg.seals || []).map(function (s) {
+        return {
+          id: s.id,
+          label: s.label,
+          shortLabel: s.shortLabel || s.label,
+          variant: s.variant || 'sunburst',
+          x: s.x,
+          y: s.y,
+          radius: s.radius || 24,
+          mirrorIndex: s.mirrorIndex || 0,
+          illuminated: false,
+          restored: false,
+          pulse: 0
+        };
+      });
+      shadowState.totalSeals = shadowState.seals.length;
+      shadowState.barrier1 = puzzleCfg.barrier1
+        ? Object.assign({}, puzzleCfg.barrier1)
+        : { x: 416, y: 280, width: 24, height: 310, mirrorIndex: 0 };
+      shadowState.barrier2 = puzzleCfg.barrier2
+        ? Object.assign({}, puzzleCfg.barrier2)
+        : { x: 786, y: 280, width: 24, height: 310, mirrorIndex: 1 };
+      shadowState.wraiths = (puzzleCfg.wraiths || []).map(function (w) {
+        return {
+          id: w.id,
+          x: w.x,
+          minX: w.minX,
+          maxX: w.maxX,
+          y: w.y,
+          radius: w.radius || 18,
+          speed: w.speed || 62,
+          dir: w.dir || 1,
+          sealIndex: typeof w.sealIndex === 'number' ? w.sealIndex : 1,
+          banished: false,
+          fade: 1
+        };
+      });
+      shadowState.mistBands = [
+        { x: 240, y: 572, width: 420, height: 68, speed: 14, alpha: 0.24 },
+        { x: 640, y: 545, width: 460, height: 76, speed: -18, alpha: 0.28 },
+        { x: 1020, y: 568, width: 380, height: 66, speed: 12, alpha: 0.22 },
+        { x: 420, y: 465, width: 360, height: 54, speed: 10, alpha: 0.14 },
+        { x: 880, y: 455, width: 340, height: 52, speed: -11, alpha: 0.14 }
+      ];
+      evaluateShadowChain(false);
+    } else {
+      shadowState.mirrors = [];
+      shadowState.runes = [];
+      shadowState.seals = [];
+      shadowState.wraiths = [];
+      shadowState.mistBands = [];
+    }
+
     // Reset gate
     gateStatus.x = currentLevel.gate.x;
     gateStatus.y = currentLevel.gate.y;
@@ -1950,7 +2172,7 @@
     completionSequence.playerAlpha = 0;
 
     recordLevelCompleted(currentLevel.id, score.total);
-    if (currentLevel.id >= PLAYABLE_LEVELS) {
+    if (currentLevel.id >= TOTAL_PLANNED_LEVELS) {
       transitionGameMode('victory');
     } else {
       transitionGameMode('complete');
@@ -1997,7 +2219,9 @@
     spawnWave(lens.x, lens.y, PALETTE.goldBright);
     spawnSparkles(lens.x, lens.y, '#63d8cb', 20);
     addToast(
-      sanctuaryState.enabled ? '✨ Ascending into The Final Resonance...' : '✨ Entering the Lantern Gate...',
+      sanctuaryState.enabled
+        ? '✨ Ascending into The Final Resonance...'
+        : (shadowState.enabled ? '✨ Stepping through the Shadow Gate...' : '✨ Entering the Lantern Gate...'),
       gx - 20,
       gateStatus.y - 28,
       PALETTE.goldBright
@@ -2015,11 +2239,13 @@
   function openLevel3Intro() { openLevelIntro(2); }
   function openLevel4Intro() { openLevelIntro(3); }
   function openLevel5Intro() { openLevelIntro(4); }
+  function openLevel6Intro() { openLevelIntro(5); }
 
   function beginLevel2() { beginLevel(1); }
   function beginLevel3() { beginLevel(2); }
   function beginLevel4() { beginLevel(3); }
   function beginLevel5() { beginLevel(4); }
+  function beginLevel6() { beginLevel(5); }
 
   function advanceToNextLevel() {
     if (gameStatus.mode === 'victory') {
@@ -2796,6 +3022,172 @@
     }
   }
 
+  function evaluateShadowChain(triggerEffects) {
+    if (!shadowState.enabled || shadowState.mirrors.length === 0) {
+      shadowState.alignedCount = 0;
+      shadowState.barrier1Open = false;
+      shadowState.barrier2Open = false;
+      return;
+    }
+
+    const prevB1 = shadowState.barrier1Open;
+    const prevB2 = shadowState.barrier2Open;
+
+    let alignedCount = 0;
+    let beamActive = true;
+    for (let i = 0; i < shadowState.mirrors.length; i++) {
+      const m = shadowState.mirrors[i];
+      m.lit = beamActive;
+      const isRightAngle = m.angleIndex === m.targetAngleIndex;
+      if (isRightAngle) alignedCount += 1;
+
+      const beamReachesTarget = beamActive && isRightAngle;
+      if (i < shadowState.runes.length) {
+        const wasRevealed = shadowState.runes[i].revealed;
+        shadowState.runes[i].revealed = beamReachesTarget;
+        if (beamReachesTarget && !wasRevealed) {
+          shadowState.runes[i].pulse = 1;
+          if (triggerEffects) {
+            spawnWave(shadowState.runes[i].x, shadowState.runes[i].y, '#63d8cb');
+            spawnSparkles(shadowState.runes[i].x, shadowState.runes[i].y, '#b798f8', 16);
+          }
+        }
+      }
+      if (i < shadowState.seals.length) {
+        shadowState.seals[i].illuminated = beamReachesTarget || shadowState.seals[i].restored;
+      }
+      if (!beamReachesTarget) {
+        beamActive = false;
+      }
+    }
+
+    shadowState.alignedCount = alignedCount;
+    shadowState.barrier1Open = Boolean(shadowState.mirrors[0] && shadowState.mirrors[0].lit && shadowState.mirrors[0].angleIndex === shadowState.mirrors[0].targetAngleIndex);
+    shadowState.barrier2Open = Boolean(shadowState.barrier1Open && shadowState.mirrors[1] && shadowState.mirrors[1].lit && shadowState.mirrors[1].angleIndex === shadowState.mirrors[1].targetAngleIndex);
+
+    if (triggerEffects) {
+      if (!prevB1 && shadowState.barrier1Open) {
+        const b1 = shadowState.barrier1;
+        audioEngine.playMechanismUnlock();
+        spawnWave(b1.x + b1.width * 0.5, b1.y + b1.height * 0.5, '#63d8cb');
+        spawnSparkles(b1.x + b1.width * 0.5, b1.y + b1.height * 0.5, '#b798f8', 22);
+        addToast('✧ Shadow Barrier I Dissolved! Light Seal I Illuminated', b1.x - 45, b1.y + 80, '#63d8cb');
+      }
+      if (!prevB2 && shadowState.barrier2Open) {
+        const b2 = shadowState.barrier2;
+        audioEngine.playMechanismUnlock();
+        spawnWave(b2.x + b2.width * 0.5, b2.y + b2.height * 0.5, '#63d8cb');
+        spawnSparkles(b2.x + b2.width * 0.5, b2.y + b2.height * 0.5, '#b798f8', 22);
+        addToast('✶ Shadow Barrier II Dissolved! Light Seal II Illuminated', b2.x - 55, b2.y + 80, '#63d8cb');
+      }
+    }
+  }
+
+  function rotateShadowMirror(mirror) {
+    if (!mirror || gameStatus.mode !== 'playing' || !shadowState.enabled) return;
+    if (shadowState.isSolved) {
+      addToast(mirror.label + ' locked in harmonic light', mirror.x, mirror.y - 54, PALETTE.goldBright);
+      return;
+    }
+
+    mirror.angleIndex = (mirror.angleIndex + 1) % mirror.angles.length;
+    mirror.targetAngle = mirror.angles[mirror.angleIndex];
+    mirror.pulse = 1;
+
+    const isAlignedNow = mirror.angleIndex === mirror.targetAngleIndex;
+    audioEngine.playCrystalChime(isAlignedNow);
+    spawnWave(mirror.x, mirror.y, isAlignedNow ? PALETTE.goldBright : '#63d8cb');
+    spawnSparkles(mirror.x, mirror.y, isAlignedNow ? '#e9f1fa' : '#b798f8', isAlignedNow ? 12 : 7);
+
+    evaluateShadowChain(true);
+
+    addToast(
+      isAlignedNow ? mirror.label + ' Aligned ✓ Beam Active' : mirror.label + ' Rotated',
+      mirror.x,
+      mirror.y - 54,
+      isAlignedNow ? PALETTE.goldBright : '#8eeae0'
+    );
+    updateHud();
+  }
+
+  function activateShadowSeal(seal) {
+    if (!seal || gameStatus.mode !== 'playing' || !shadowState.enabled) return;
+    if (seal.restored) {
+      addToast(seal.shortLabel + ' already restored ✓', seal.x, seal.y - 46, PALETTE.goldBright);
+      return;
+    }
+    if (!seal.illuminated) {
+      const mIdx = (seal.mirrorIndex || 0) + 1;
+      addToast('Align Mirror ' + mIdx + ' first to reveal ' + seal.shortLabel, seal.x - 20, seal.y - 48, '#b798f8');
+      audioEngine.playSoftMismatch();
+      return;
+    }
+
+    seal.restored = true;
+    seal.pulse = 1;
+    let restoredCount = 0;
+    for (let i = 0; i < shadowState.seals.length; i++) {
+      if (shadowState.seals[i].restored) restoredCount += 1;
+    }
+    shadowState.sealsRestored = restoredCount;
+    puzzleProgress.currentStep = restoredCount;
+    score.total += 250;
+
+    if (playerStatus.health < playerStatus.maxHealth) {
+      healPlayer(15, '+15 Light Vitality');
+    }
+
+    // Banish any shadow wraith guarded by this seal
+    const sealIdx = shadowState.seals.indexOf(seal);
+    for (let wi = 0; wi < shadowState.wraiths.length; wi++) {
+      const w = shadowState.wraiths[wi];
+      if (!w.banished && w.sealIndex === sealIdx) {
+        w.banished = true;
+        audioEngine.playShadowBanish();
+        spawnWave(w.x, w.y, '#63d8cb');
+        spawnSparkles(w.x, w.y, '#e9f1fa', 20);
+      }
+    }
+
+    audioEngine.playSealRestore();
+    spawnWave(seal.x, seal.y, PALETTE.goldBright);
+    spawnWave(seal.x, seal.y, '#63d8cb');
+    spawnSparkles(seal.x, seal.y, PALETTE.goldBright, 22);
+    spawnSparkles(seal.x, seal.y, '#b798f8', 14);
+
+    if (restoredCount >= shadowState.totalSeals) {
+      shadowState.isSolved = true;
+      puzzleProgress.isSolved = true;
+      gameStatus.puzzleState = 'solved';
+      syncGamePhase();
+      score.total += 450;
+      addToast('✨ All 3 Light Seals Restored! Shadow Gate Unsealing! +450', seal.x - 60, seal.y - 58, PALETTE.goldBright);
+      beginAcousticGateUnlock();
+    } else {
+      addToast('✨ ' + seal.label + ' Restored (' + restoredCount + '/3) +250', seal.x, seal.y - 52, PALETTE.goldBright);
+    }
+
+    updateHud();
+  }
+
+  function findShadowMirrorAtWorldPoint(worldX, worldY) {
+    if (!shadowState.enabled) return null;
+    for (let i = 0; i < shadowState.mirrors.length; i++) {
+      const m = shadowState.mirrors[i];
+      if (distance(worldX, worldY, m.x, m.y) <= m.radius + 18) return m;
+    }
+    return null;
+  }
+
+  function findShadowSealAtWorldPoint(worldX, worldY) {
+    if (!shadowState.enabled) return null;
+    for (let i = 0; i < shadowState.seals.length; i++) {
+      const s = shadowState.seals[i];
+      if (distance(worldX, worldY, s.x, s.y) <= s.radius + 20) return s;
+    }
+    return null;
+  }
+
   function rotateCrystal(crystal) {
     if (!crystal || gameStatus.mode !== 'playing' || !refractionState.enabled) return;
 
@@ -2860,6 +3252,26 @@
       return;
     }
 
+    if (shadowState.enabled && shadowState.nearbySealId) {
+      const seal = shadowState.seals.find(function (s) {
+        return s.id === shadowState.nearbySealId;
+      });
+      if (seal) {
+        activateShadowSeal(seal);
+      }
+      return;
+    }
+
+    if (shadowState.enabled && playerStatus.nearbyCrystalId) {
+      const mirror = shadowState.mirrors.find(function (m) {
+        return m.id === playerStatus.nearbyCrystalId;
+      });
+      if (mirror) {
+        rotateShadowMirror(mirror);
+      }
+      return;
+    }
+
     if (refractionState.enabled && playerStatus.nearbyCrystalId) {
       const crystal = refractionState.crystals.find(function (c) {
         return c.id === playerStatus.nearbyCrystalId;
@@ -2884,9 +3296,11 @@
     addToast(
       refractionState.enabled
         ? 'Move near a Prism Crystal to rotate with E'
-        : (cavernState.enabled
-          ? 'Move near a Bell, Echo Totem, or Central Crystal (E)'
-          : (sanctuaryState.enabled ? 'Move near a Bell or Central Resonance Altar (E)' : 'Move closer to a bell to strike with E')),
+        : (shadowState.enabled
+          ? 'Move near a Light Mirror or Light Seal to interact with E'
+          : (cavernState.enabled
+            ? 'Move near a Bell, Echo Totem, or Central Crystal (E)'
+            : (sanctuaryState.enabled ? 'Move near a Bell or Central Resonance Altar (E)' : 'Move closer to a bell to strike with E'))),
       playerStatus.x + playerStatus.width * 0.5,
       playerStatus.y - 16,
       PALETTE.silverBright
@@ -2934,6 +3348,19 @@
             return;
           }
         }
+      }
+    }
+
+    if (shadowState.enabled) {
+      const clickedMirror = findShadowMirrorAtWorldPoint(worldX, worldY);
+      if (clickedMirror) {
+        rotateShadowMirror(clickedMirror);
+        return;
+      }
+      const clickedSeal = findShadowSealAtWorldPoint(worldX, worldY);
+      if (clickedSeal) {
+        activateShadowSeal(clickedSeal);
+        return;
       }
     }
 
@@ -3186,6 +3613,49 @@
       }
     }
 
+    // Level 6 Shadow Realm barrier dissolution, Light Seal & Rune pulse, Wraith patrol & hazard check
+    if (shadowState.enabled) {
+      if (shadowState.barrier1Open && shadowState.barrier1Anim < 1) {
+        shadowState.barrier1Anim = Math.min(1, shadowState.barrier1Anim + dt * 1.65);
+      }
+      if (shadowState.barrier2Open && shadowState.barrier2Anim < 1) {
+        shadowState.barrier2Anim = Math.min(1, shadowState.barrier2Anim + dt * 1.65);
+      }
+      for (let ri = 0; ri < shadowState.runes.length; ri++) {
+        if (shadowState.runes[ri].pulse > 0) {
+          shadowState.runes[ri].pulse = Math.max(0, shadowState.runes[ri].pulse - dt * 1.3);
+        }
+      }
+      for (let si = 0; si < shadowState.seals.length; si++) {
+        if (shadowState.seals[si].pulse > 0) {
+          shadowState.seals[si].pulse = Math.max(0, shadowState.seals[si].pulse - dt * 1.1);
+        }
+      }
+      const pCxW = playerStatus.x + playerStatus.width * 0.5;
+      const pCyW = playerStatus.y + playerStatus.height * 0.5;
+      for (let wi = 0; wi < shadowState.wraiths.length; wi++) {
+        const w = shadowState.wraiths[wi];
+        if (w.banished) {
+          if (w.fade > 0) w.fade = Math.max(0, w.fade - dt * 1.8);
+          continue;
+        }
+        w.x += w.speed * w.dir * dt;
+        if (w.x <= w.minX) {
+          w.x = w.minX;
+          w.dir = 1;
+        } else if (w.x >= w.maxX) {
+          w.x = w.maxX;
+          w.dir = -1;
+        }
+        if (distance(pCxW, pCyW, w.x, w.y) <= w.radius + 14) {
+          if (damagePlayer(15, 'Shadow Wraith! (-15 Health)')) {
+            playerStatus.vx = (pCxW < w.x ? -1 : 1) * 210;
+            playerStatus.vy = -220;
+          }
+        }
+      }
+    }
+
     // Update moving platforms (cargo hoists / ferries / cavern runestones)
     let standingPlat = null;
     for (let mi = 0; mi < runtime.movingPlatforms.length; mi++) {
@@ -3407,6 +3877,34 @@
       }
     }
 
+    // Shadow Realm locked Shadow Barriers I & II
+    if (shadowState.enabled) {
+      if (!shadowState.barrier1Open) {
+        const b1 = shadowState.barrier1;
+        if (rectIntersectsRect(playerStatus, b1)) {
+          const b1Cx = b1.x + b1.width * 0.5;
+          playerStatus.x = prevPlayerCenterX <= b1Cx ? b1.x - playerStatus.width : b1.x + b1.width;
+          playerStatus.vx = 0;
+          if (gateStatus.sealedToastCooldown <= 0) {
+            gateStatus.sealedToastCooldown = 1.8;
+            addToast('Shadow Barrier I Sealed — Align Mirror I', b1.x - 95, 380, '#b798f8');
+          }
+        }
+      }
+      if (!shadowState.barrier2Open) {
+        const b2 = shadowState.barrier2;
+        if (rectIntersectsRect(playerStatus, b2)) {
+          const b2Cx = b2.x + b2.width * 0.5;
+          playerStatus.x = prevPlayerCenterX <= b2Cx ? b2.x - playerStatus.width : b2.x + b2.width;
+          playerStatus.vx = 0;
+          if (gateStatus.sealedToastCooldown <= 0) {
+            gateStatus.sealedToastCooldown = 1.8;
+            addToast('Shadow Barrier II Sealed — Align Mirror II', b2.x - 95, 380, '#b798f8');
+          }
+        }
+      }
+    }
+
     // Solid gate barrier collision until Lantern Gate is unlocked and sufficiently open
     const gatePassable = gateStatus.isOpen && gateStatus.openProgress >= 0.65;
     if (!gatePassable) {
@@ -3433,6 +3931,7 @@
           else if (harborState.enabled) sealedMsg = 'Gate Sealed — Awaken the Forgotten Beacon';
           else if (cavernState.enabled) sealedMsg = 'Gate Sealed — Ignite the Central Crystal';
           else if (sanctuaryState.enabled) sealedMsg = 'Sanctuary Portal Sealed — Awaken Central Altar';
+          else if (shadowState.enabled) sealedMsg = 'Shadow Gate Sealed — Restore 3 Light Seals';
           addToast(sealedMsg, gateCenterX - 30, gateStatus.y - 20, PALETTE.silverBright);
         }
       }
@@ -3596,6 +4095,31 @@
       if (refractionState.receiver.pulse > 0) {
         refractionState.receiver.pulse = Math.max(0, refractionState.receiver.pulse - dt * 1.4);
       }
+    } else if (shadowState.enabled) {
+      const rotLerp = Math.min(1, dt * 11);
+      for (let i = 0; i < shadowState.mirrors.length; i++) {
+        const mirror = shadowState.mirrors[i];
+        mirror.currentAngle += (mirror.targetAngle - mirror.currentAngle) * rotLerp;
+        if (mirror.pulse > 0) {
+          mirror.pulse = Math.max(0, mirror.pulse - dt * 1.8);
+        }
+        const d = distance(playerCenterX, playerCenterY, mirror.x, mirror.y);
+        if (d <= mirror.radius + 58 && d < closestCrystalDist) {
+          closestCrystalDist = d;
+          closestCrystalId = mirror.id;
+        }
+      }
+      let closestSealDist = Infinity;
+      let closestSealId = null;
+      for (let si = 0; si < shadowState.seals.length; si++) {
+        const seal = shadowState.seals[si];
+        const ds = distance(playerCenterX, playerCenterY, seal.x, seal.y);
+        if (ds <= seal.radius + 56 && ds < closestSealDist) {
+          closestSealDist = ds;
+          closestSealId = seal.id;
+        }
+      }
+      shadowState.nearbySealId = closestSealId;
     }
     playerStatus.nearbyCrystalId = closestCrystalId;
 
@@ -3660,6 +4184,18 @@
           band.x = -band.width * 0.5 - 60;
         } else if (band.speed < 0 && band.x + band.width * 0.5 < -60) {
           band.x = WORLD_WIDTH + band.width * 0.5 + 60;
+        }
+      }
+    }
+
+    if (shadowState.enabled) {
+      for (let i = 0; i < shadowState.mistBands.length; i++) {
+        const mist = shadowState.mistBands[i];
+        mist.x += mist.speed * dt;
+        if (mist.speed > 0 && mist.x - mist.width * 0.5 > WORLD_WIDTH + 60) {
+          mist.x = -mist.width * 0.5 - 60;
+        } else if (mist.speed < 0 && mist.x + mist.width * 0.5 < -60) {
+          mist.x = WORLD_WIDTH + mist.width * 0.5 + 60;
         }
       }
     }
@@ -3833,6 +4369,8 @@
       renderCavernScenery(ctx);
     } else if (sanctuaryState.enabled) {
       renderSanctuaryScenery(ctx);
+    } else if (shadowState.enabled) {
+      renderShadowScenery(ctx);
     } else {
       renderFresnelTower(ctx);
       renderCoastalRocks(ctx);
@@ -3847,6 +4385,8 @@
       renderMovingFog(ctx);
     } else if (harborState.enabled) {
       renderMovingFog(ctx);
+    } else if (shadowState.enabled) {
+      renderShadowMist(ctx);
     }
     renderPlatforms(ctx);
     renderMovingPlatforms(ctx);
@@ -3859,7 +4399,13 @@
     if (sanctuaryState.enabled) {
       renderSanctuaryMechanisms(ctx);
     }
+    if (shadowState.enabled) {
+      renderShadowMechanisms(ctx);
+    }
     renderGate(ctx);
+    if (shadowState.enabled) {
+      renderShadowPuzzle(ctx);
+    }
     if (refractionState.enabled) {
       renderRefractionPuzzle(ctx);
     }
@@ -3900,6 +4446,30 @@
   }
 
   function renderBackdrop(ctx) {
+    if (shadowState.enabled) {
+      ctx.fillStyle = getCachedGradient(ctx, 'skyShadow', function (c) {
+        const grad = c.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+        grad.addColorStop(0, '#070312');
+        grad.addColorStop(0.36, '#14092a');
+        grad.addColorStop(0.72, '#1a1140');
+        grad.addColorStop(1, '#09091e');
+        return grad;
+      });
+      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+      for (let i = 0; i < runtime.stars.length; i++) {
+        const s = runtime.stars[i];
+        const twinkle = 0.4 + 0.6 * Math.sin(runtime.ambientTime * 1.9 + s.phase);
+        ctx.fillStyle = i % 3 === 0
+          ? 'rgba(183, 152, 248, ' + (twinkle * 0.72).toFixed(2) + ')'
+          : (i % 2 === 0 ? 'rgba(99, 216, 203, ' + (twinkle * 0.65).toFixed(2) + ')' : 'rgba(233, 241, 250, ' + (twinkle * 0.75).toFixed(2) + ')');
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
     if (sanctuaryState.enabled) {
       ctx.fillStyle = getCachedGradient(ctx, 'skySanctuary', function (c) {
         const grad = c.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
@@ -4801,8 +5371,12 @@
     }
 
     if (gateStatus.lockState === 'resonating' || gateStatus.lockState === 'unlocked') {
-      const beamOriginX = refractionState.enabled ? refractionState.receiver.x : lens.x;
-      const beamOriginY = refractionState.enabled ? refractionState.receiver.y : lens.y;
+      let beamOriginX = refractionState.enabled ? refractionState.receiver.x : lens.x;
+      let beamOriginY = refractionState.enabled ? refractionState.receiver.y : lens.y;
+      if (shadowState.enabled && shadowState.seals.length >= 3) {
+        beamOriginX = shadowState.seals[2].x;
+        beamOriginY = shadowState.seals[2].y - 12;
+      }
       const gx = gateStatus.x + gateStatus.width * 0.5;
       const gy = gateStatus.y + 18;
       const t = Math.max(0.05, Math.min(1, gateStatus.beamProgress));
@@ -5087,10 +5661,30 @@
     const isHarbor = harborState.enabled;
     const isCavern = cavernState.enabled;
     const isSanctuary = sanctuaryState.enabled;
+    const isShadow = shadowState.enabled;
     for (let i = 0; i < currentLevel.platforms.length; i++) {
       const plat = currentLevel.platforms[i];
       if (plat.kind === 'deck') {
-        if (isSanctuary) {
+        if (isShadow) {
+          // Dark violet-indigo Shadow Realm causeway slabs with glowing cyan rune trim
+          const shGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.height);
+          shGrad.addColorStop(0, '#1f163b');
+          shGrad.addColorStop(0.48, '#130c29');
+          shGrad.addColorStop(1, '#080515');
+          ctx.fillStyle = shGrad;
+          ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+
+          ctx.strokeStyle = 'rgba(183, 152, 248, 0.24)';
+          ctx.lineWidth = 1.2;
+          for (let bx = plat.x + 70; bx < plat.x + plat.width - 20; bx += 70) {
+            ctx.beginPath();
+            ctx.moveTo(bx, plat.y + 6);
+            ctx.lineTo(bx, plat.y + plat.height - 8);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#7e6ce6';
+          ctx.fillRect(plat.x, plat.y, plat.width, 3);
+        } else if (isSanctuary) {
           // Celestial carved marble Sanctuary decks with soft cyan & gold filigree trims
           const sancGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.height);
           sancGrad.addColorStop(0, '#1e3252');
@@ -5181,18 +5775,18 @@
         }
       } else {
         drawRoundedRect(ctx, plat.x, plat.y, plat.width, plat.height, 6);
-        ctx.fillStyle = isHarbor ? '#32231a' : (isCavern ? '#192a40' : (isSanctuary ? '#1e3557' : PALETTE.ledgeBody));
+        ctx.fillStyle = isHarbor ? '#32231a' : (isCavern ? '#192a40' : (isSanctuary ? '#1e3557' : (isShadow ? '#251847' : PALETTE.ledgeBody)));
         ctx.fill();
         ctx.strokeStyle = isHarbor
           ? 'rgba(218, 168, 96, 0.42)'
-          : (isCavern ? 'rgba(99, 216, 203, 0.42)' : (isSanctuary ? 'rgba(244, 195, 92, 0.56)' : 'rgba(159, 178, 199, 0.32)'));
+          : (isCavern ? 'rgba(99, 216, 203, 0.42)' : (isSanctuary ? 'rgba(244, 195, 92, 0.56)' : (isShadow ? 'rgba(183, 152, 248, 0.55)' : 'rgba(159, 178, 199, 0.32)')));
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        ctx.fillStyle = isCavern ? 'rgba(99, 216, 203, 0.6)' : 'rgba(244, 195, 92, 0.48)';
+        ctx.fillStyle = (isCavern || isShadow) ? 'rgba(99, 216, 203, 0.72)' : 'rgba(244, 195, 92, 0.48)';
         ctx.fillRect(plat.x + 10, plat.y + 9, 4, 4);
         ctx.fillRect(plat.x + plat.width - 14, plat.y + 9, 4, 4);
-        ctx.fillStyle = isHarbor ? '#c58f4b' : (isCavern ? '#5accc4' : (isSanctuary ? '#8eeae0' : PALETTE.stoneTrim));
+        ctx.fillStyle = isHarbor ? '#c58f4b' : (isCavern ? '#5accc4' : (isSanctuary ? '#8eeae0' : (isShadow ? '#9e7ff5' : PALETTE.stoneTrim)));
         ctx.fillRect(plat.x, plat.y, plat.width, 3);
       }
     }
@@ -6001,6 +6595,437 @@
     ctx.restore();
   }
 
+  function renderShadowScenery(ctx) {
+    const t = runtime.ambientTime;
+    ctx.save();
+
+    // Distant Eclipse Moon & violet corona portal in the Shadow Realm sky
+    const ex = 640;
+    const ey = 140;
+    const corona = ctx.createRadialGradient(ex, ey, 14, ex, ey, 170);
+    corona.addColorStop(0, shadowState.isSolved ? 'rgba(99, 216, 203, 0.48)' : 'rgba(183, 152, 248, 0.36)');
+    corona.addColorStop(0.45, 'rgba(72, 48, 142, 0.22)');
+    corona.addColorStop(1, 'rgba(14, 9, 32, 0)');
+    ctx.fillStyle = corona;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 170, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eclipse ring & dark inner core
+    ctx.strokeStyle = shadowState.isSolved ? 'rgba(255, 232, 165, 0.78)' : 'rgba(183, 152, 248, 0.65)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#090418';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 31, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant shattered ancient ruin silhouettes & floating monoliths
+    const pillars = [
+      { x: 180, y: 245, w: 32, h: 120 },
+      { x: 380, y: 175, w: 26, h: 145 },
+      { x: 755, y: 185, w: 28, h: 135 },
+      { x: 965, y: 140, w: 34, h: 155 },
+      { x: 1125, y: 225, w: 28, h: 115 }
+    ];
+    for (let i = 0; i < pillars.length; i++) {
+      const p = pillars[i];
+      const bob = Math.sin(t * 0.8 + i * 1.4) * 5;
+      ctx.fillStyle = 'rgba(20, 12, 44, 0.75)';
+      ctx.fillRect(p.x, p.y + bob, p.w, p.h);
+      ctx.strokeStyle = 'rgba(130, 110, 210, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(p.x, p.y + bob, p.w, p.h);
+
+      // Glowing silver-blue rune notch on floating ruin
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(99, 216, 203, 0.5)' : 'rgba(183, 152, 248, 0.5)';
+      ctx.fillRect(p.x + p.w * 0.5 - 3, p.y + bob + 22, 6, 16);
+    }
+
+    // Distant floating background islands with purple & blue crystal roots
+    const islands = [
+      { x: 258, y: 514, w: 120 },
+      { x: 558, y: 410, w: 120 },
+      { x: 895, y: 404, w: 120 }
+    ];
+    for (let i = 0; i < islands.length; i++) {
+      const isl = islands[i];
+      ctx.fillStyle = '#150d30';
+      ctx.beginPath();
+      ctx.moveTo(isl.x - isl.w * 0.45, isl.y);
+      ctx.lineTo(isl.x + isl.w * 0.45, isl.y);
+      ctx.lineTo(isl.x + isl.w * 0.14, isl.y + 42);
+      ctx.lineTo(isl.x - isl.w * 0.18, isl.y + 34);
+      ctx.closePath();
+      ctx.fill();
+
+      // Hanging glowing crystal root tip
+      ctx.fillStyle = i === 1 ? '#63d8cb' : '#9e7ff5';
+      ctx.beginPath();
+      ctx.moveTo(isl.x - 7, isl.y + 36);
+      ctx.lineTo(isl.x, isl.y + 62);
+      ctx.lineTo(isl.x + 7, isl.y + 36);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // West Eclipse Emitter Spire at shadowState.emitter (122, 185)
+    const em = shadowState.emitter;
+    const emGrad = ctx.createRadialGradient(em.x, em.y, 4, em.x, em.y, 58);
+    emGrad.addColorStop(0, 'rgba(226, 244, 255, 0.9)');
+    emGrad.addColorStop(0.5, 'rgba(99, 216, 203, 0.35)');
+    emGrad.addColorStop(1, 'rgba(99, 216, 203, 0)');
+    ctx.fillStyle = emGrad;
+    ctx.beginPath();
+    ctx.arc(em.x, em.y, 58, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#1b113a';
+    ctx.fillRect(em.x - 16, em.y + 18, 32, 372);
+    ctx.strokeStyle = 'rgba(183, 152, 248, 0.48)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(em.x - 16, em.y + 18, 32, 372);
+
+    ctx.fillStyle = '#9ff5eb';
+    ctx.beginPath();
+    ctx.arc(em.x, em.y, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '700 10.5px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#c9e8ff';
+    ctx.fillText('Light Source', em.x, em.y - 22);
+
+    ctx.restore();
+  }
+
+  function renderShadowMist(ctx) {
+    ctx.save();
+    for (let i = 0; i < shadowState.mistBands.length; i++) {
+      const m = shadowState.mistBands[i];
+      const grad = ctx.createRadialGradient(m.x, m.y, 12, m.x, m.y, m.width * 0.5);
+      grad.addColorStop(0, 'rgba(116, 76, 186, ' + m.alpha.toFixed(2) + ')');
+      grad.addColorStop(0.6, 'rgba(42, 28, 92, ' + (m.alpha * 0.55).toFixed(2) + ')');
+      grad.addColorStop(1, 'rgba(14, 9, 32, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.y, m.width * 0.5, m.height * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderShadowMechanisms(ctx) {
+    const t = runtime.ambientTime;
+    ctx.save();
+
+    // 1. Shadow Barriers I & II (dissolve smoothly when illuminated)
+    const barriers = [
+      { rect: shadowState.barrier1, open: shadowState.barrier1Open, anim: shadowState.barrier1Anim, label: 'Shadow Barrier I · Align Mirror I' },
+      { rect: shadowState.barrier2, open: shadowState.barrier2Open, anim: shadowState.barrier2Anim, label: 'Shadow Barrier II · Align Mirror II' }
+    ];
+    for (let bi = 0; bi < barriers.length; bi++) {
+      const b = barriers[bi];
+      const alpha = Math.max(0, 1 - b.anim);
+      if (alpha <= 0.02) continue;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const bGrad = ctx.createLinearGradient(b.rect.x, b.rect.y, b.rect.x + b.rect.width, b.rect.y);
+      bGrad.addColorStop(0, '#160930');
+      bGrad.addColorStop(0.5, '#3b1e6e');
+      bGrad.addColorStop(1, '#160930');
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(b.rect.x, b.rect.y, b.rect.width, b.rect.height);
+
+      ctx.strokeStyle = b.open ? '#63d8cb' : '#b798f8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b.rect.x, b.rect.y, b.rect.width, b.rect.height);
+
+      // Rising shadowy wisps inside barrier
+      ctx.fillStyle = 'rgba(183, 152, 248, 0.45)';
+      for (let k = 0; k < 4; k++) {
+        const wy = b.rect.y + ((b.rect.height - (t * 65 + k * 75) % b.rect.height));
+        ctx.beginPath();
+        ctx.arc(b.rect.x + b.rect.width * 0.5, wy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!b.open) {
+        ctx.font = '700 10.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#d7c8ff';
+        ctx.fillText(b.label, b.rect.x + b.rect.width * 0.5, b.rect.y - 10);
+      }
+      ctx.restore();
+    }
+
+    // 2. Hidden Runes (revealed when light beams reach their mirror)
+    for (let ri = 0; ri < shadowState.runes.length; ri++) {
+      const r = shadowState.runes[ri];
+      const glowAlpha = r.revealed ? (0.75 + 0.25 * Math.sin(t * 3 + ri)) : 0.12;
+      ctx.save();
+      if (r.revealed) {
+        const rg = ctx.createRadialGradient(r.x, r.y, 2, r.x, r.y, 34);
+        rg.addColorStop(0, 'rgba(99, 216, 203, 0.55)');
+        rg.addColorStop(1, 'rgba(99, 216, 203, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.font = '700 16px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = r.revealed ? 'rgba(233, 241, 250, ' + glowAlpha.toFixed(2) + ')' : 'rgba(137, 160, 184, 0.16)';
+      ctx.fillText(r.glyph + ' ' + r.label, r.x, r.y);
+      ctx.restore();
+    }
+
+    // 3. Three Ancient Light Seals (unique geometric forms + corruption/restored glow)
+    for (let si = 0; si < shadowState.seals.length; si++) {
+      const seal = shadowState.seals[si];
+      const isHovered = shadowState.hoveredSealId === seal.id;
+      const isNearby = shadowState.nearbySealId === seal.id;
+      const glowR = seal.restored ? 54 : (seal.illuminated ? 40 : 24);
+      const sg = ctx.createRadialGradient(seal.x, seal.y, 4, seal.x, seal.y, glowR);
+      if (seal.restored) {
+        sg.addColorStop(0, 'rgba(255, 240, 185, 0.92)');
+        sg.addColorStop(0.55, 'rgba(99, 216, 203, 0.48)');
+        sg.addColorStop(1, 'rgba(99, 216, 203, 0)');
+      } else if (seal.illuminated) {
+        sg.addColorStop(0, 'rgba(99, 216, 203, 0.72)');
+        sg.addColorStop(0.6, 'rgba(183, 152, 248, 0.25)');
+        sg.addColorStop(1, 'rgba(183, 152, 248, 0)');
+      } else {
+        sg.addColorStop(0, 'rgba(142, 82, 214, 0.45)');
+        sg.addColorStop(1, 'rgba(20, 10, 42, 0)');
+      }
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(seal.x, seal.y, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Seal stone base pedestal
+      ctx.fillStyle = '#1b1138';
+      ctx.fillRect(seal.x - 18, seal.y + 18, 36, 30);
+      ctx.strokeStyle = seal.restored ? PALETTE.goldWarm : (seal.illuminated ? '#63d8cb' : '#6c4fa3');
+      ctx.lineWidth = (isHovered || isNearby) ? 2.2 : 1.4;
+      ctx.strokeRect(seal.x - 18, seal.y + 18, 36, 30);
+
+      // Unique emblem per Light Seal variant
+      ctx.save();
+      ctx.translate(seal.x, seal.y - 2);
+      ctx.rotate(seal.restored ? t * 0.45 : -t * 0.35);
+      ctx.strokeStyle = seal.restored ? PALETTE.goldBright : (seal.illuminated ? '#9ff5eb' : '#9c78d6');
+      ctx.fillStyle = seal.restored ? PALETTE.goldBright : (seal.illuminated ? '#63d8cb' : '#4a2e7a');
+      ctx.lineWidth = 1.8;
+
+      if (seal.variant === 'sunburst') {
+        // 8-ray Sunburst seal
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const ang = (Math.PI * 2 * k) / 8;
+          ctx.moveTo(Math.cos(ang) * 7, Math.sin(ang) * 7);
+          ctx.lineTo(Math.cos(ang) * 18, Math.sin(ang) * 18);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (seal.variant === 'crescent') {
+        // Twin-crescent veil seal
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-3, 0, 11, -Math.PI * 0.7, Math.PI * 0.7);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(2, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 4-point Astral Star seal
+        ctx.beginPath();
+        ctx.moveTo(0, -19);
+        ctx.lineTo(6, -6);
+        ctx.lineTo(19, 0);
+        ctx.lineTo(6, 6);
+        ctx.lineTo(0, 19);
+        ctx.lineTo(-6, 6);
+        ctx.lineTo(-19, 0);
+        ctx.lineTo(-6, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.font = '700 10.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = seal.restored ? PALETTE.goldBright : (seal.illuminated ? '#9ff5eb' : '#bfa7f2');
+      ctx.fillText(
+        seal.shortLabel + (seal.restored ? ' · Restored ✓' : (seal.illuminated ? ' · Click / E' : ' · Corrupted')),
+        seal.x,
+        seal.y + 62
+      );
+    }
+
+    // 4. Patrolling Shadow Wraiths
+    for (let wi = 0; wi < shadowState.wraiths.length; wi++) {
+      const w = shadowState.wraiths[wi];
+      if (w.fade <= 0.02) continue;
+      ctx.save();
+      ctx.globalAlpha = w.fade;
+      const hover = Math.sin(t * 4.2 + wi * 2.1) * 4;
+      const wy = w.y + hover;
+
+      const wg = ctx.createRadialGradient(w.x, wy, 2, w.x, wy, 28);
+      wg.addColorStop(0, 'rgba(142, 74, 219, 0.72)');
+      wg.addColorStop(1, 'rgba(16, 8, 36, 0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.arc(w.x, wy, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Shadow cloak body
+      ctx.fillStyle = '#0e071f';
+      ctx.strokeStyle = '#9e7ff5';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(w.x, wy - 4, 13, Math.PI, 0);
+      ctx.lineTo(w.x + 14, wy + 14);
+      ctx.lineTo(w.x + 5, wy + 9);
+      ctx.lineTo(w.x, wy + 15);
+      ctx.lineTo(w.x - 5, wy + 9);
+      ctx.lineTo(w.x - 14, wy + 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing violet/silver eyes
+      ctx.fillStyle = '#9ff5eb';
+      ctx.beginPath();
+      ctx.arc(w.x - 4, wy - 4, 2.2, 0, Math.PI * 2);
+      ctx.arc(w.x + 4, wy - 4, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function renderShadowPuzzle(ctx) {
+    const mirrors = shadowState.mirrors;
+    const em = shadowState.emitter;
+    if (!mirrors || mirrors.length === 0) return;
+
+    // 1. Light Source -> Mirror I
+    renderRefractionBeamSegment(ctx, em.x, em.y, mirrors[0].x, mirrors[0].y, true);
+
+    // 2. Mirror light rays + Rune / Seal illumination filaments
+    for (let i = 0; i < mirrors.length; i++) {
+      const m = mirrors[i];
+      const nextTarget = i < mirrors.length - 1 ? mirrors[i + 1] : shadowState.seals[2];
+      const isAligned = m.angleIndex === m.targetAngleIndex && Math.abs(m.currentAngle - m.targetAngle) < 0.08;
+
+      if (m.lit && isAligned) {
+        renderRefractionBeamSegment(ctx, m.x, m.y, nextTarget.x, nextTarget.y, true);
+        if (i < shadowState.seals.length && i < 2) {
+          // Downward beam illuminating the sector's Hidden Rune & Light Seal
+          renderRefractionBeamSegment(ctx, m.x, m.y, shadowState.seals[i].x, shadowState.seals[i].y, true);
+        }
+      } else if (m.lit) {
+        const rayLen = 210;
+        const rx = m.x + Math.cos(m.currentAngle) * rayLen;
+        const ry = m.y + Math.sin(m.currentAngle) * rayLen;
+        const rGrad = ctx.createLinearGradient(m.x, m.y, rx, ry);
+        rGrad.addColorStop(0, 'rgba(183, 240, 255, 0.8)');
+        rGrad.addColorStop(0.6, 'rgba(158, 127, 245, 0.42)');
+        rGrad.addColorStop(1, 'rgba(158, 127, 245, 0)');
+        ctx.save();
+        ctx.strokeStyle = rGrad;
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(158, 127, 245, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x + Math.cos(m.currentAngle) * 125, m.y + Math.sin(m.currentAngle) * 125);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3. Render rotatable Magical Light Mirrors on Shadow pedestals
+    for (let i = 0; i < mirrors.length; i++) {
+      const m = mirrors[i];
+      const isNearby = playerStatus.nearbyCrystalId === m.id;
+      const isHovered = shadowState.hoveredMirrorId === m.id;
+      const isAligned = m.angleIndex === m.targetAngleIndex;
+
+      ctx.save();
+      ctx.fillStyle = '#1b1138';
+      ctx.strokeStyle = 'rgba(183, 152, 248, 0.5)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(m.x - 14, m.y + 48);
+      ctx.lineTo(m.x - 8, m.y + 18);
+      ctx.lineTo(m.x + 8, m.y + 18);
+      ctx.lineTo(m.x + 14, m.y + 48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const haloR = m.radius + 14 + m.pulse * 12;
+      const hg = ctx.createRadialGradient(m.x, m.y, 3, m.x, m.y, haloR);
+      if (m.lit && isAligned) {
+        hg.addColorStop(0, 'rgba(255, 240, 185, 0.6)');
+        hg.addColorStop(0.55, 'rgba(99, 216, 203, 0.3)');
+        hg.addColorStop(1, 'rgba(99, 216, 203, 0)');
+      } else {
+        hg.addColorStop(0, 'rgba(158, 127, 245, 0.42)');
+        hg.addColorStop(1, 'rgba(158, 127, 245, 0)');
+      }
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate(m.currentAngle);
+      ctx.fillStyle = m.lit && isAligned ? '#d7f9f5' : '#b798f8';
+      ctx.strokeStyle = (isNearby || isHovered) ? PALETTE.goldBright : '#e9f1fa';
+      ctx.lineWidth = (isNearby || isHovered) ? 2.4 : 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-22, -5);
+      ctx.lineTo(22, -5);
+      ctx.lineTo(16, 6);
+      ctx.lineTo(-16, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '700 10.5px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isAligned ? PALETTE.goldBright : '#c9d9f0';
+      ctx.fillText(m.label + (isAligned ? ' ✓' : ''), m.x, m.y - 32);
+      ctx.restore();
+    }
+  }
+
   function renderCollectibles(ctx) {
     if (!runtime.collectibles || runtime.collectibles.length === 0) return;
     const t = runtime.ambientTime;
@@ -6375,7 +7400,32 @@
     let bannerBorder = 'rgba(159, 178, 199, 0.35)';
     let bannerColor = PALETTE.silverBright;
 
-    if (refractionState.enabled) {
+    if (shadowState.enabled) {
+      const targetMirror = shadowState.mirrors.find(function (m) {
+        return m.id === (shadowState.hoveredMirrorId || playerStatus.nearbyCrystalId);
+      });
+      const targetSeal = shadowState.seals.find(function (s) {
+        return s.id === (shadowState.hoveredSealId || shadowState.nearbySealId);
+      });
+      if (shadowState.isSolved) {
+        bannerText = '✨ All 3 Light Seals Restored · Enter the Shadow Gate';
+        bannerBorder = 'rgba(244, 195, 92, 0.85)';
+        bannerColor = PALETTE.goldBright;
+      } else if (targetSeal) {
+        bannerText = targetSeal.restored
+          ? targetSeal.shortLabel + ' · Restored ✓'
+          : (targetSeal.illuminated ? targetSeal.shortLabel + ' · Click or [E] to Restore' : targetSeal.shortLabel + ' · Needs Mirror Light');
+        bannerBorder = targetSeal.illuminated ? 'rgba(99, 216, 203, 0.85)' : 'rgba(183, 152, 248, 0.65)';
+        bannerColor = targetSeal.restored ? PALETTE.goldBright : '#d7c8ff';
+      } else if (targetMirror) {
+        const aligned = targetMirror.angleIndex === targetMirror.targetAngleIndex;
+        bannerText = targetMirror.label + ' · ' + (aligned ? 'Aligned ✓' : 'Click or [E] to Rotate');
+        bannerBorder = aligned ? 'rgba(244, 195, 92, 0.85)' : 'rgba(99, 216, 203, 0.78)';
+        bannerColor = aligned ? PALETTE.goldBright : '#8eeae0';
+      } else {
+        bannerText = 'Shadow Realm · Mirrors ' + shadowState.alignedCount + '/3 · Light Seals ' + shadowState.sealsRestored + '/3';
+      }
+    } else if (refractionState.enabled) {
       const targetCrystal = refractionState.crystals.find(function (c) {
         return c.id === (carillonState.hoveredCrystalId || playerStatus.nearbyCrystalId);
       });
@@ -6711,6 +7761,26 @@
       label = 'Press E / Enter · Enter Gate';
       bx = gateStatus.x + gateStatus.width * 0.5;
       by = gateStatus.y - 18;
+    } else if (shadowState.enabled && shadowState.nearbySealId) {
+      const seal = shadowState.seals.find(function (s) {
+        return s.id === shadowState.nearbySealId;
+      });
+      if (seal) {
+        label = seal.restored
+          ? seal.shortLabel + ' · Restored ✓'
+          : (seal.illuminated ? 'Press E / Enter · Restore ' + seal.shortLabel : seal.shortLabel + ' · Align Mirror First');
+        bx = seal.x;
+        by = seal.y - 44;
+      }
+    } else if (shadowState.enabled && playerStatus.nearbyCrystalId) {
+      const mirror = shadowState.mirrors.find(function (m) {
+        return m.id === playerStatus.nearbyCrystalId;
+      });
+      if (mirror) {
+        label = 'Press E / Enter · Rotate ' + mirror.label;
+        bx = mirror.x;
+        by = mirror.y - 44;
+      }
     } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'echo-totem') {
       label = 'Press E / Enter · Sound Echo Totem';
       bx = cavernState.echoTotem.x;
@@ -6766,13 +7836,33 @@
   }
 
   function renderGuidanceBanner(ctx) {
-    if (gameStatus.mode !== 'playing' || currentLevelIndex > 4) return;
+    if (gameStatus.mode !== 'playing' || currentLevelIndex > 5) return;
 
     let hint = '';
     let borderColor = 'rgba(159, 178, 199, 0.3)';
     let textColor = PALETTE.silverBright;
 
-    if (currentLevelIndex === 4) {
+    if (currentLevelIndex === 5) {
+      if (gateStatus.lockState === 'unlocked') {
+        hint = 'All 3 Light Seals Restored! Step into the Shadow Gate to complete Level 6!';
+        borderColor = 'rgba(244, 195, 92, 0.85)';
+        textColor = PALETTE.goldBright;
+      } else if (gateStatus.lockState === 'resonating') {
+        hint = 'Light Pierces the Darkness! Unsealing the Shadow Gate…';
+        borderColor = 'rgba(99, 216, 203, 0.85)';
+        textColor = '#8eeae0';
+      } else if (!shadowState.barrier1Open) {
+        hint = 'Rotate Mirror I (E / Click) to dissolve Shadow Barrier I & illuminate Light Seal I (' +
+          shadowState.sealsRestored + '/3 Seals).';
+      } else if (!shadowState.barrier2Open) {
+        hint = 'Restore Seal I, avoid Wraiths & rotate Mirror II (E / Click) to clear Shadow Barrier II (' +
+          shadowState.sealsRestored + '/3 Seals).';
+      } else {
+        hint = 'Rotate Mirror III & restore all 3 Light Seals (E / Click) to reveal the Shadow Gate (' +
+          shadowState.sealsRestored + '/3 Seals).';
+        borderColor = 'rgba(99, 216, 203, 0.78)';
+      }
+    } else if (currentLevelIndex === 4) {
       if (gateStatus.lockState === 'unlocked') {
         hint = 'Final Stage Complete: Step into the illuminated Portal to restore The Final Resonance!';
         borderColor = 'rgba(244, 195, 92, 0.85)';
@@ -6907,6 +7997,7 @@
     if (gameStatus.mode === 'level3_intro') return 'Begin Level 3';
     if (gameStatus.mode === 'level4_intro') return 'Begin Level 4';
     if (gameStatus.mode === 'level5_intro') return 'Begin Level 5';
+    if (gameStatus.mode === 'level6_intro') return 'Begin Level 6';
     if (gameStatus.mode === 'paused') return 'Resume Game';
     if (gameStatus.mode === 'gameover') return 'Restart Level';
     if (gameStatus.mode === 'victory') return 'Final Resonance Restored';
@@ -6915,9 +8006,12 @@
       if (currentLevelIndex === 1) return 'Continue to Level 3';
       if (currentLevelIndex === 2) return 'Continue to Level 4';
       if (currentLevelIndex === 3) return 'Continue to Level 5';
-      return 'Final Resonance Restored';
+      if (currentLevelIndex === 4) return 'Continue to Level 6';
+      return 'Level 6 Cleared';
     }
-    if (gateStatus.lockState === 'unlocked') return 'Enter Lantern Gate';
+    if (gateStatus.lockState === 'unlocked') {
+      return shadowState.enabled ? 'Enter Shadow Gate' : 'Enter Lantern Gate';
+    }
     if (gateStatus.lockState === 'resonating') return 'Gate Unsealing…';
     if (harborState.enabled) {
       return harborState.bridgeUnlocked
@@ -6934,6 +8028,11 @@
       if (!sanctuaryState.chamberSolved) return 'Chamber (C4 · E4 · G4 · B4)';
       if (!sanctuaryState.gate2Open) return 'Gate II (D4 · G4 · E4)';
       return 'Awaken Core Altar';
+    }
+    if (shadowState.enabled) {
+      if (!shadowState.barrier1Open) return 'Align Mirror I & Restore Seal I';
+      if (!shadowState.barrier2Open) return 'Align Mirror II & Restore Seal II';
+      return 'Restore All 3 Light Seals';
     }
     return refractionState.enabled
       ? 'Align 3 Prism Crystals'
@@ -7052,6 +8151,15 @@
       } else {
         setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Core Altar · Relics ' + sanctuaryState.relicsCollected + '/3');
       }
+    } else if (shadowState.enabled) {
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Light Seals');
+      setHudText(
+        uiElements.hudPuzzle,
+        'puzzleVal',
+        shadowState.isSolved
+          ? shadowState.totalSeals + ' / ' + shadowState.totalSeals + ' · Restored ✓'
+          : shadowState.sealsRestored + ' / ' + shadowState.totalSeals
+      );
     } else if (refractionState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Prism Refraction');
       setHudText(uiElements.hudPuzzle, 'puzzleVal', refractionState.isSolved
@@ -7063,7 +8171,26 @@
     }
 
     if (uiElements.hudNote) {
-      if (refractionState.enabled) {
+      if (shadowState.enabled) {
+        setHudText(uiElements.hudNoteLabel, 'noteLabel', 'Light Mirror');
+        const displayMirror = shadowState.mirrors.find(function (m) {
+          return m.id === (shadowState.hoveredMirrorId || playerStatus.nearbyCrystalId);
+        });
+        const displaySeal = shadowState.seals.find(function (s) {
+          return s.id === (shadowState.hoveredSealId || shadowState.nearbySealId);
+        });
+        if (displaySeal) {
+          setHudText(uiElements.hudNote, 'noteVal', displaySeal.shortLabel + (displaySeal.restored ? ' · Lit' : (displaySeal.illuminated ? ' · Ready' : ' · Dim')));
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', displaySeal.restored);
+        } else if (displayMirror) {
+          const isAligned = displayMirror.angleIndex === displayMirror.targetAngleIndex;
+          setHudText(uiElements.hudNote, 'noteVal', displayMirror.label + (isAligned ? ' · Aligned' : ' · Aim'));
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', isAligned);
+        } else {
+          setHudText(uiElements.hudNote, 'noteVal', 'Mirrors ' + shadowState.alignedCount + ' / ' + shadowState.mirrors.length);
+          setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', shadowState.isSolved);
+        }
+      } else if (refractionState.enabled) {
         setHudText(uiElements.hudNoteLabel, 'noteLabel', 'Selected Prism');
         const displayCrystal = refractionState.crystals.find(function (c) {
           return c.id === (carillonState.hoveredCrystalId || playerStatus.nearbyCrystalId);
@@ -7099,6 +8226,7 @@
       resonating: 'RESONATING',
       unlocked: 'UNLOCKED'
     };
+    setHudText(uiElements.hudGateLabel, 'gateLabel', shadowState.enabled ? 'Shadow Gate' : 'Lantern Gate');
     setHudText(uiElements.hudGate, 'gateVal', gateLabels[gateStatus.lockState] || 'SEALED');
     setHudClass(uiElements.hudGate, 'gateGold', 'is-gold', gateStatus.lockState === 'unlocked');
     setHudClass(uiElements.hudGate, 'gateCyan', 'is-cyan', gateStatus.lockState === 'resonating');
@@ -7132,6 +8260,10 @@
         touchLabel = 'Crystal';
       } else if (sanctuaryState.enabled && playerStatus.nearbyMechanismId === 'central-altar') {
         touchLabel = 'Altar';
+      } else if (shadowState.enabled && shadowState.nearbySealId) {
+        touchLabel = 'Seal';
+      } else if (shadowState.enabled) {
+        touchLabel = 'Mirror';
       }
       setHudText(uiElements.touchInteract, 'touchInteract', touchLabel);
     }
@@ -7148,6 +8280,8 @@
       uiElements.beginLevel4Btn.focus();
     } else if (gameStatus.mode === 'level5_intro' && uiElements.beginLevel5Btn) {
       uiElements.beginLevel5Btn.focus();
+    } else if (gameStatus.mode === 'level6_intro' && uiElements.beginLevel6Btn) {
+      uiElements.beginLevel6Btn.focus();
     } else if (gameStatus.mode === 'gameover' && uiElements.gameoverReplayBtn) {
       uiElements.gameoverReplayBtn.focus();
     } else if (gameStatus.mode === 'victory' && uiElements.nextLevelBtn) {
@@ -7177,6 +8311,9 @@
     }
     if (uiElements.level5IntroScreen) {
       uiElements.level5IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level5_intro');
+    }
+    if (uiElements.level6IntroScreen) {
+      uiElements.level6IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level6_intro');
     }
     if (uiElements.gameoverScreen) {
       uiElements.gameoverScreen.classList.toggle('is-hidden', gameStatus.mode !== 'gameover');
@@ -7255,7 +8392,7 @@
         uiElements.nextLevelBtn.style.display = '';
         uiElements.nextLevelBtn.textContent = 'Continue to Level 4';
         uiElements.completeReplayBtn.textContent = 'Replay Level 3';
-      } else {
+      } else if (currentLevelIndex === 3) {
         uiElements.completeEyebrow.textContent = 'The Echoing Caverns Resonate';
         uiElements.completeHeading.textContent = 'LEVEL 4 COMPLETED';
         uiElements.completeSummary.textContent =
@@ -7272,6 +8409,40 @@
         uiElements.nextLevelBtn.textContent = 'Continue to Level 5';
         uiElements.completeReplayBtn.style.display = '';
         uiElements.completeReplayBtn.textContent = 'Replay Level 4';
+        uiElements.completeTitleBtn.textContent = 'Title Screen';
+      } else if (currentLevelIndex === 4) {
+        uiElements.completeEyebrow.textContent = 'Celestial Sanctuary Illuminated';
+        uiElements.completeHeading.textContent = 'LEVEL 5 COMPLETED';
+        uiElements.completeSummary.textContent =
+          'You awakened the Three Ancient Bells, harmonized the Chamber, opened the Resonance Gates, and ignited the Central Tower ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+          'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
+        if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.textContent =
+            'Next Chamber Preview: Level 6 – The Shadow Realm lies swallowed in darkness beyond the resonance chambers!';
+          uiElements.completeTeaser.style.display = '';
+        }
+        uiElements.nextLevelBtn.style.display = '';
+        uiElements.nextLevelBtn.textContent = 'Continue to Level 6';
+        uiElements.completeReplayBtn.style.display = '';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 5';
+        uiElements.completeTitleBtn.textContent = 'Title Screen';
+      } else {
+        uiElements.completeEyebrow.textContent = 'The Shadow Realm Awakens';
+        uiElements.completeHeading.textContent = 'LEVEL 6 COMPLETED';
+        uiElements.completeSummary.textContent =
+          'You bent starlight across the dark ruins, banished the creeping shadows, and restored all ' +
+          shadowState.sealsRestored + ' / ' + shadowState.totalSeals + ' Light Seals ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+          'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
+        if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.textContent =
+            'Next Chamber Preview: Level 7 – The Celestial Temple (unlocked for future milestone).';
+          uiElements.completeTeaser.style.display = '';
+        }
+        uiElements.nextLevelBtn.style.display = 'none';
+        uiElements.completeReplayBtn.style.display = '';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 6';
         uiElements.completeTitleBtn.textContent = 'Title Screen';
       }
     } else if (gameStatus.mode === 'victory') {
@@ -7403,6 +8574,8 @@
       if (gameStatus.mode !== 'playing') {
         carillonState.hoveredBellId = null;
         carillonState.hoveredCrystalId = null;
+        shadowState.hoveredMirrorId = null;
+        shadowState.hoveredSealId = null;
         runtime.canvas.style.cursor = 'default';
         return;
       }
@@ -7411,11 +8584,22 @@
       inputState.pointer.y = pos.y;
       const hoveredBell = findBellAtWorldPoint(pos.x, pos.y);
       const hoveredCrystal = findCrystalAtWorldPoint(pos.x, pos.y);
+      const hoveredMirror = findShadowMirrorAtWorldPoint(pos.x, pos.y);
+      const hoveredSeal = findShadowSealAtWorldPoint(pos.x, pos.y);
       const nextHoveredId = hoveredBell ? hoveredBell.id : null;
       const nextHoveredCrystalId = hoveredCrystal ? hoveredCrystal.id : null;
-      if (carillonState.hoveredBellId !== nextHoveredId || carillonState.hoveredCrystalId !== nextHoveredCrystalId) {
+      const nextHoveredMirrorId = hoveredMirror ? hoveredMirror.id : null;
+      const nextHoveredSealId = hoveredSeal ? hoveredSeal.id : null;
+      if (
+        carillonState.hoveredBellId !== nextHoveredId ||
+        carillonState.hoveredCrystalId !== nextHoveredCrystalId ||
+        shadowState.hoveredMirrorId !== nextHoveredMirrorId ||
+        shadowState.hoveredSealId !== nextHoveredSealId
+      ) {
         carillonState.hoveredBellId = nextHoveredId;
         carillonState.hoveredCrystalId = nextHoveredCrystalId;
+        shadowState.hoveredMirrorId = nextHoveredMirrorId;
+        shadowState.hoveredSealId = nextHoveredSealId;
         updateHud();
       }
       const overOpenGate = gateStatus.isOpen && pointInRect(pos.x, pos.y, gateStatus);
@@ -7438,12 +8622,16 @@
           }
         }
       }
-      runtime.canvas.style.cursor = (hoveredBell || hoveredCrystal || overOpenGate || overCavernMech || overSanctuaryMech) ? 'pointer' : 'default';
+      runtime.canvas.style.cursor = (
+        hoveredBell || hoveredCrystal || hoveredMirror || hoveredSeal || overOpenGate || overCavernMech || overSanctuaryMech
+      ) ? 'pointer' : 'default';
     });
 
     runtime.canvas.addEventListener('pointerleave', function () {
       carillonState.hoveredBellId = null;
       carillonState.hoveredCrystalId = null;
+      shadowState.hoveredMirrorId = null;
+      shadowState.hoveredSealId = null;
       runtime.canvas.style.cursor = 'default';
     });
 
@@ -7532,6 +8720,7 @@
     uiElements.hudPuzzle = document.getElementById('hud-puzzle');
     uiElements.hudNoteLabel = document.getElementById('hud-note-label');
     uiElements.hudNote = document.getElementById('hud-note');
+    uiElements.hudGateLabel = document.getElementById('hud-gate-label');
     uiElements.hudGate = document.getElementById('hud-gate');
     uiElements.hudProgress = document.getElementById('hud-progress');
     uiElements.hudTimer = document.getElementById('hud-timer');
@@ -7545,6 +8734,7 @@
     uiElements.level3IntroScreen = document.getElementById('level3-intro-screen');
     uiElements.level4IntroScreen = document.getElementById('level4-intro-screen');
     uiElements.level5IntroScreen = document.getElementById('level5-intro-screen');
+    uiElements.level6IntroScreen = document.getElementById('level6-intro-screen');
     uiElements.pauseScreen = document.getElementById('pause-screen');
     uiElements.pauseLevelInfo = document.getElementById('pause-level-info');
     uiElements.pauseMuteBtn = document.getElementById('pause-mute-btn');
@@ -7566,6 +8756,8 @@
     uiElements.level4IntroTitleBtn = document.getElementById('level4-intro-title-btn');
     uiElements.beginLevel5Btn = document.getElementById('begin-level5-btn');
     uiElements.level5IntroTitleBtn = document.getElementById('level5-intro-title-btn');
+    uiElements.beginLevel6Btn = document.getElementById('begin-level6-btn');
+    uiElements.level6IntroTitleBtn = document.getElementById('level6-intro-title-btn');
     uiElements.muteBtn = document.getElementById('mute-btn');
     uiElements.pauseBtn = document.getElementById('pause-btn');
     uiElements.resetBtn = document.getElementById('reset-btn');
@@ -7619,6 +8811,14 @@
     }
     if (uiElements.level5IntroTitleBtn) {
       uiElements.level5IntroTitleBtn.addEventListener('click', returnToTitle);
+    }
+    if (uiElements.beginLevel6Btn) {
+      uiElements.beginLevel6Btn.addEventListener('click', function () {
+        beginLevel(5);
+      });
+    }
+    if (uiElements.level6IntroTitleBtn) {
+      uiElements.level6IntroTitleBtn.addEventListener('click', returnToTitle);
     }
     uiElements.muteBtn.addEventListener('click', toggleMute);
     if (uiElements.pauseMuteBtn) {
@@ -7721,6 +8921,7 @@
         harborState: harborState,
         cavernState: cavernState,
         sanctuaryState: sanctuaryState,
+        shadowState: shadowState,
         movingPlatforms: runtime.movingPlatforms,
         collectibles: runtime.collectibles,
         puzzleProgress: puzzleProgress,

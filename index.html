@@ -40,7 +40,7 @@
           <span id="hud-note" class="hud-value">—</span>
         </div>
         <div class="hud-chip">
-          <span class="hud-label">Lantern Gate</span>
+          <span id="hud-gate-label" class="hud-label">Lantern Gate</span>
           <span id="hud-gate" class="hud-value">SEALED</span>
         </div>
       </div>
@@ -48,7 +48,7 @@
       <div class="hud-group hud-group-right">
         <div class="hud-chip">
           <span class="hud-label">Progress</span>
-          <span id="hud-progress" class="hud-value">0 / 5</span>
+          <span id="hud-progress" class="hud-value">0 / 8</span>
         </div>
         <div class="hud-chip">
           <span class="hud-label">Time</span>
@@ -73,19 +73,22 @@
       <!-- Title Overlay -->
       <section id="title-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
         <div class="overlay-card">
-          <p class="overlay-eyebrow">Fresnel Carillon · Five-Chapter Campaign</p>
+          <p class="overlay-eyebrow">Fresnel Carillon · Eight-Chapter Campaign</p>
           <h1 id="title-heading" class="overlay-title">Fresnel Carillon</h1>
           <p class="overlay-subtitle">
             Awaken the ancient coastal beacons through tuned harmonic bells, prism refraction,
-            abandoned harbor mechanisms, echoing caverns, and the celestial sanctuary.
+            abandoned harbor mechanisms, echoing caverns, the celestial sanctuary, and the Shadow Realm.
           </p>
-          <p id="title-progress" class="overlay-teaser">Campaign Progress: 0 / 5 Chambers Completed</p>
+          <p id="title-progress" class="overlay-teaser">Campaign Progress: 0 / 8 Chambers Completed</p>
           <div id="title-chapters" class="chapter-grid" aria-label="Campaign Chapters">
             <button class="chapter-btn is-unlocked" type="button" data-level="1">1 · Silent Beacon</button>
             <button class="chapter-btn is-locked" type="button" data-level="2" disabled>2 · Refracted Storm</button>
             <button class="chapter-btn is-locked" type="button" data-level="3" disabled>3 · Forgotten Harbor</button>
             <button class="chapter-btn is-locked" type="button" data-level="4" disabled>4 · Echoing Caverns</button>
             <button class="chapter-btn is-locked" type="button" data-level="5" disabled>5 · Final Resonance</button>
+            <button class="chapter-btn is-locked" type="button" data-level="6" disabled>6 · Shadow Realm</button>
+            <button class="chapter-btn is-locked is-future" type="button" data-level="7" disabled title="Chapter 7 is not yet implemented">7 · Celestial Temple (Locked)</button>
+            <button class="chapter-btn is-locked is-future" type="button" data-level="8" disabled title="Chapter 8 is not yet implemented">8 · Final Resonance (Locked)</button>
           </div>
           <div class="controls-grid" aria-label="Controls">
             <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
@@ -231,6 +234,30 @@
           <div class="overlay-actions">
             <button id="begin-level5-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 5</button>
             <button id="level5-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 6 Introduction Overlay -->
+      <section id="level6-intro-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="level6-intro-heading">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">Level 6 · The Shadow Realm</p>
+          <h2 id="level6-intro-heading" class="overlay-title">THE SHADOW REALM</h2>
+          <p class="overlay-subtitle">
+            Beyond the ancient resonance chambers lies a mysterious dimension swallowed by darkness.
+            The Shadow Realm was once protected by magical light crystals. Now the crystals have been corrupted,
+            and shadow creatures guard the forgotten pathways. Redirect light through the <strong>Magical Mirrors</strong>
+            to dissolve shadow barriers, reveal hidden runes, and restore the <strong>Three Light Seals</strong> to reveal the exit gate.
+          </p>
+          <div class="controls-grid" aria-label="Level 6 Objective">
+            <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> / <kbd>W</kbd> <kbd>Space</kbd> <span>Traverse Floating Ruins</span></div>
+            <div class="control-item"><kbd>E</kbd> / <kbd>Click</kbd> <span>Rotate Mirror / Light Seal</span></div>
+            <div class="control-item"><kbd>Light Beam</kbd> <span>Reveal Runes &amp; Clear Barriers</span></div>
+            <div class="control-item"><kbd>Avoid</kbd> <span>Shadow Wraiths</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="begin-level6-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 6</button>
+            <button id="level6-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
           </div>
         </div>
       </section>
