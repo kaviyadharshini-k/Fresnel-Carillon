@@ -4445,6 +4445,216 @@
     return runtime.textWidthCache[key];
   }
 
+  // Isolated Celestial Temple background renderer prepared for future Level 7.
+  function renderCelestialTempleBackground(ctx, timeOverride) {
+    if (!ctx) return;
+    const t = typeof timeOverride === 'number' ? timeOverride : runtime.ambientTime;
+
+    ctx.save();
+
+    // 1. Deep midnight-blue and royal-blue celestial sky
+    ctx.fillStyle = getCachedGradient(ctx, 'skyCelestialTemple', function (c) {
+      const grad = c.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+      grad.addColorStop(0, '#040a24');
+      grad.addColorStop(0.36, '#0b1c48');
+      grad.addColorStop(0.72, '#153675');
+      grad.addColorStop(1, '#1d498c');
+      return grad;
+    });
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+    // Soft white & golden upper celestial aurora veil
+    ctx.fillStyle = getCachedGradient(ctx, 'celestialAurora', function (c) {
+      const veil = c.createLinearGradient(0, 70, 0, 410);
+      veil.addColorStop(0, 'rgba(255, 250, 232, 0.03)');
+      veil.addColorStop(0.55, 'rgba(244, 195, 92, 0.10)');
+      veil.addColorStop(1, 'rgba(21, 54, 117, 0)');
+      return veil;
+    });
+    ctx.beginPath();
+    ctx.moveTo(0, 235);
+    for (let x = 0; x <= WORLD_WIDTH; x += 64) {
+      const y = 185 + Math.sin(x * 0.0048 + t * 0.38) * 28 + Math.cos(x * 0.0085 - t * 0.25) * 12;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(WORLD_WIDTH, 410);
+    ctx.lineTo(0, 410);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Glowing stars
+    const stars = runtime.stars && runtime.stars.length > 0 ? runtime.stars : createStars(56);
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const twinkle = 0.48 + 0.52 * Math.sin(t * 1.45 + s.phase);
+      ctx.fillStyle = i % 3 === 0
+        ? 'rgba(255, 232, 165, ' + (twinkle * 0.85).toFixed(2) + ')'
+        : 'rgba(248, 252, 255, ' + (twinkle * 0.88).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size * (i % 5 === 0 ? 1.35 : 1.0), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Distant celestial moon with soft white & golden light halo
+    const moonX = 965;
+    const moonY = 122;
+    ctx.fillStyle = getCachedGradient(ctx, 'celestialMoonHalo', function (c) {
+      const halo = c.createRadialGradient(moonX, moonY, 16, moonX, moonY, 165);
+      halo.addColorStop(0, 'rgba(255, 252, 240, 0.36)');
+      halo.addColorStop(0.38, 'rgba(244, 195, 92, 0.14)');
+      halo.addColorStop(1, 'rgba(21, 54, 117, 0)');
+      return halo;
+    });
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 165, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 251, 238, 0.96)';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 27, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(14, 32, 78, 0.16)';
+    ctx.beginPath();
+    ctx.arc(moonX - 7, moonY - 5, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Subtle drifting clouds
+    const clouds = runtime.clouds && runtime.clouds.length > 0 ? runtime.clouds : createClouds(7);
+    for (let i = 0; i < clouds.length; i++) {
+      const c = clouds[i];
+      const cx = (c.x + t * c.speed * 0.45) % (WORLD_WIDTH + c.width + 140) - c.width * 0.5;
+      ctx.save();
+      ctx.translate(cx, c.y + 34);
+      const cloudGrad = ctx.createLinearGradient(0, -c.height, 0, c.height * 0.65);
+      cloudGrad.addColorStop(0, 'rgba(235, 244, 255, ' + (c.alpha * 0.55).toFixed(2) + ')');
+      cloudGrad.addColorStop(0.6, 'rgba(54, 96, 168, ' + (c.alpha * 0.65).toFixed(2) + ')');
+      cloudGrad.addColorStop(1, 'rgba(16, 40, 92, 0)');
+      ctx.fillStyle = cloudGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c.width * 0.5, c.height * 0.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(-c.width * 0.27, 5, c.width * 0.32, c.height * 0.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.width * 0.27, 6, c.width * 0.3, c.height * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 5. Distant floating celestial temples & golden temple towers
+    const temples = [
+      { x: 225, y: 318, scale: 0.78, phase: 0.2 },
+      { x: 635, y: 268, scale: 1.04, phase: 1.4 },
+      { x: 1055, y: 332, scale: 0.84, phase: 2.6 }
+    ];
+    for (let i = 0; i < temples.length; i++) {
+      const tp = temples[i];
+      const bob = Math.sin(t * 0.65 + tp.phase) * 5;
+      const sc = tp.scale;
+      ctx.save();
+      ctx.translate(tp.x, tp.y + bob);
+      ctx.scale(sc, sc);
+
+      // Soft white & golden temple aura
+      const tGlow = ctx.createRadialGradient(0, -34, 8, 0, -34, 118);
+      tGlow.addColorStop(0, 'rgba(255, 248, 224, 0.30)');
+      tGlow.addColorStop(0.45, 'rgba(244, 195, 92, 0.14)');
+      tGlow.addColorStop(1, 'rgba(21, 54, 117, 0)');
+      ctx.fillStyle = tGlow;
+      ctx.beginPath();
+      ctx.arc(0, -34, 118, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Floating island base beneath celestial temple
+      ctx.fillStyle = '#11295c';
+      ctx.beginPath();
+      ctx.moveTo(-78, 24);
+      ctx.lineTo(78, 24);
+      ctx.lineTo(42, 62);
+      ctx.lineTo(0, 74);
+      ctx.lineTo(-44, 58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(244, 195, 92, 0.42)';
+      ctx.fillRect(-76, 22, 152, 3);
+
+      // Golden temple wings & colonnade arches
+      ctx.fillStyle = '#183775';
+      ctx.fillRect(-58, -12, 116, 34);
+      ctx.strokeStyle = 'rgba(244, 195, 92, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-58, -12, 116, 34);
+
+      for (let col = -42; col <= 42; col += 21) {
+        ctx.fillStyle = 'rgba(255, 244, 210, 0.35)';
+        ctx.fillRect(col - 3, -4, 6, 26);
+      }
+
+      // Central golden temple tower & dome
+      const towerGrad = ctx.createLinearGradient(-22, -78, 22, 22);
+      towerGrad.addColorStop(0, '#f9dc8a');
+      towerGrad.addColorStop(0.5, '#c7973c');
+      towerGrad.addColorStop(1, '#584836');
+      ctx.fillStyle = towerGrad;
+      ctx.fillRect(-20, -68, 40, 90);
+      ctx.strokeStyle = 'rgba(255, 248, 226, 0.72)';
+      ctx.strokeRect(-20, -68, 40, 90);
+
+      // Golden dome & celestial spire
+      ctx.fillStyle = '#f4c35c';
+      ctx.beginPath();
+      ctx.arc(0, -68, 21, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 248, 224, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -89);
+      ctx.lineTo(0, -110);
+      ctx.stroke();
+
+      // Tower light beacon orb
+      ctx.fillStyle = 'rgba(255, 250, 232, 0.92)';
+      ctx.beginPath();
+      ctx.arc(0, -112, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing temple sanctuary doorway
+      ctx.fillStyle = 'rgba(255, 248, 220, 0.85)';
+      drawRoundedRect(ctx, -8, -4, 16, 26, 8);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 6. Soft mist sea along lower horizon
+    ctx.fillStyle = getCachedGradient(ctx, 'celestialMist', function (c) {
+      const m = c.createLinearGradient(0, 500, 0, WORLD_HEIGHT);
+      m.addColorStop(0, 'rgba(30, 72, 138, 0)');
+      m.addColorStop(0.55, 'rgba(195, 218, 248, 0.14)');
+      m.addColorStop(1, 'rgba(12, 28, 72, 0.55)');
+      return m;
+    });
+    ctx.fillRect(0, 500, WORLD_WIDTH, WORLD_HEIGHT - 500);
+
+    // 7. Gentle floating white & golden light particles
+    const motes = runtime.ambientMotes && runtime.ambientMotes.length > 0 ? runtime.ambientMotes : createAmbientMotes(26);
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      const mx = m.x + Math.sin(t * 0.75 + m.phase) * (m.swayAmp * 1.15);
+      const my = ((m.y - t * 14) % 580 + 580) % 580 + 60;
+      const pulse = 0.35 + 0.42 * Math.sin(t * 1.4 + m.phase);
+      ctx.fillStyle = m.warm
+        ? 'rgba(255, 226, 148, ' + pulse.toFixed(2) + ')'
+        : 'rgba(250, 253, 255, ' + pulse.toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(mx, my, m.radius * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
   function renderBackdrop(ctx) {
     if (shadowState.enabled) {
       ctx.fillStyle = getCachedGradient(ctx, 'skyShadow', function (c) {
@@ -8907,6 +9117,7 @@
       updateSimulation(dt);
       renderFrame();
     },
+    renderCelestialTempleBackground: renderCelestialTempleBackground,
     getState: function () {
       return {
         currentLevel: currentLevel,
