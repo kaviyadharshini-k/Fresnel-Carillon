@@ -4655,6 +4655,55 @@
     ctx.restore();
   }
 
+  // Isolated Celestial Crystal interaction prototype for future Level 7.
+  // It is intentionally not connected to active campaign gameplay yet.
+  function createCelestialCrystal(x, y) {
+    return {
+      x: typeof x === 'number' ? x : 640,
+      y: typeof y === 'number' ? y : 360,
+      radius: 24,
+      activated: false,
+      pulse: 0,
+      activate: function () {
+        if (this.activated) return false;
+        this.activated = true;
+        return true;
+      },
+      render: function (ctx, timeOverride) {
+        if (!ctx) return;
+        const t = typeof timeOverride === 'number' ? timeOverride : runtime.ambientTime;
+        const glow = 0.5 + 0.5 * Math.sin(t * 2.4);
+        const color = this.activated ? '255, 220, 135' : '115, 205, 255';
+        ctx.save();
+        ctx.translate(this.x, this.y + Math.sin(t * 1.6) * 4);
+        ctx.shadowColor = 'rgba(' + color + ', 0.8)';
+        ctx.shadowBlur = 14 + glow * 10;
+        ctx.fillStyle = this.activated ? '#ffe8a5' : '#8bdcff';
+        ctx.strokeStyle = this.activated ? '#fff0bd' : '#d4f5ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -this.radius);
+        ctx.lineTo(this.radius * 0.68, -this.radius * 0.18);
+        ctx.lineTo(this.radius * 0.48, this.radius * 0.72);
+        ctx.lineTo(0, this.radius);
+        ctx.lineTo(-this.radius * 0.48, this.radius * 0.72);
+        ctx.lineTo(-this.radius * 0.68, -this.radius * 0.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.beginPath();
+        ctx.moveTo(0, -this.radius * 0.72);
+        ctx.lineTo(this.radius * 0.22, 0);
+        ctx.lineTo(0, this.radius * 0.58);
+        ctx.lineTo(-this.radius * 0.12, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+  }
   function renderBackdrop(ctx) {
     if (shadowState.enabled) {
       ctx.fillStyle = getCachedGradient(ctx, 'skyShadow', function (c) {
@@ -9118,6 +9167,7 @@
       renderFrame();
     },
     renderCelestialTempleBackground: renderCelestialTempleBackground,
+    createCelestialCrystal: createCelestialCrystal,
     getState: function () {
       return {
         currentLevel: currentLevel,
