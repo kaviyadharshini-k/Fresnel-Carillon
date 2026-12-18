@@ -61,7 +61,7 @@
   const LEVELS = [
     {
       id: 1,
-      name: 'I Â· The Silent Beacon',
+      name: 'I Ã‚Â· The Silent Beacon',
       subtitle: 'Strike the C Major triad (C4, E4, G4) in any order within 4 seconds.',
       spawn: { x: 135, y: 540 },
       lens: { x: 640, y: 158 },
@@ -97,7 +97,7 @@
     },
     {
       id: 2,
-      name: 'II Â· The Refracted Storm',
+      name: 'II Ã‚Â· The Refracted Storm',
       subtitle: 'Align the three Reflective Crystals to channel the lighthouse beam to the Storm Receiver.',
       storm: true,
       spawn: { x: 115, y: 545 },
@@ -131,7 +131,7 @@
     },
     {
       id: 3,
-      name: 'III Â· The Forgotten Harbor',
+      name: 'III Ã‚Â· The Forgotten Harbor',
       subtitle: 'Restore the Harbor Drawbridge (D4 + G4) and awaken the Forgotten Beacon (C4 + E4 + B4).',
       harbor: true,
       spawn: { x: 112, y: 540 },
@@ -182,8 +182,8 @@
     },
     {
       id: 4,
-      name: 'IV Â· The Echoing Caverns',
-      subtitle: 'Answer the Echo Totem (C4 â†’ G4 â†’ E4), harmonize D4 Â· E4 Â· B4 to open the Resonance Door, and activate the Central Crystal.',
+      name: 'IV Ã‚Â· The Echoing Caverns',
+      subtitle: 'Answer the Echo Totem (C4 Ã¢â€ â€™ G4 Ã¢â€ â€™ E4), harmonize D4 Ã‚Â· E4 Ã‚Â· B4 to open the Resonance Door, and activate the Central Crystal.',
       cavern: true,
       spawn: { x: 96, y: 540 },
       lens: { x: 640, y: 120 },
@@ -238,8 +238,8 @@
     },
     {
       id: 5,
-      name: 'V Â· The Final Resonance',
-      subtitle: 'Awaken the Three Ancient Bells (C4 Â· E4 Â· B4), harmonize the Chamber (C4 Â· E4 Â· G4 Â· B4), unseal the Resonance Gates (D4 Â· G4 Â· E4), and ignite the Central Tower.',
+      name: 'V Ã‚Â· The Final Resonance',
+      subtitle: 'Awaken the Three Ancient Bells (C4 Ã‚Â· E4 Ã‚Â· B4), harmonize the Chamber (C4 Ã‚Â· E4 Ã‚Â· G4 Ã‚Â· B4), unseal the Resonance Gates (D4 Ã‚Â· G4 Ã‚Â· E4), and ignite the Central Tower.',
       sanctuary: true,
       spawn: { x: 100, y: 540 },
       lens: { x: 1015, y: 120 },
@@ -280,9 +280,9 @@
         chamberTimeWindow: 6.5,
         gateTimeWindow: 6.0,
         ancientBells: [
-          { id: 'ab-1', note: 'C4', label: 'Ancient I Â· C4', x: 255, y: 182 },
-          { id: 'ab-2', note: 'E4', label: 'Ancient II Â· E4', x: 565, y: 156 },
-          { id: 'ab-3', note: 'B4', label: 'Ancient III Â· B4', x: 805, y: 182 }
+          { id: 'ab-1', note: 'C4', label: 'Ancient I Ã‚Â· C4', x: 255, y: 182 },
+          { id: 'ab-2', note: 'E4', label: 'Ancient II Ã‚Â· E4', x: 565, y: 156 },
+          { id: 'ab-3', note: 'B4', label: 'Ancient III Ã‚Â· B4', x: 805, y: 182 }
         ],
         bridge1Rect: { x: 415, y: 590, width: 70, height: 18 },
         bridge2Rect: { x: 815, y: 590, width: 70, height: 18 },
@@ -301,7 +301,7 @@
     },
     {
       id: 6,
-      name: 'VI Â· The Shadow Realm',
+      name: 'VI Ã‚Â· The Shadow Realm',
       subtitle: 'Rotate the Three Light Mirrors to dissolve shadow barriers, reveal hidden runes, and restore all Three Light Seals.',
       shadow: true,
       spawn: { x: 100, y: 540 },
@@ -328,14 +328,14 @@
           { id: 'mirror-3', label: 'Mirror III', x: 895, y: 334, radius: 26, angles: [-0.25, 0.98, 1.48], targetAngleIndex: 1, initialIndex: 0 }
         ],
         runes: [
-          { id: 'rune-1', glyph: 'âœ§', label: 'LUX', x: 376, y: 472 },
-          { id: 'rune-2', glyph: 'âœ¶', label: 'AETHER', x: 685, y: 468 },
-          { id: 'rune-3', glyph: 'â—ˆ', label: 'LUMEN', x: 1015, y: 468 }
+          { id: 'rune-1', glyph: 'Ã¢Å“Â§', label: 'LUX', x: 376, y: 472 },
+          { id: 'rune-2', glyph: 'Ã¢Å“Â¶', label: 'AETHER', x: 685, y: 468 },
+          { id: 'rune-3', glyph: 'Ã¢â€”Ë†', label: 'LUMEN', x: 1015, y: 468 }
         ],
         seals: [
-          { id: 'seal-1', label: 'Light Seal I Â· Sunburst', shortLabel: 'Seal I', variant: 'sunburst', x: 345, y: 542, radius: 24, mirrorIndex: 0 },
-          { id: 'seal-2', label: 'Light Seal II Â· Crescent', shortLabel: 'Seal II', variant: 'crescent', x: 685, y: 542, radius: 24, mirrorIndex: 1 },
-          { id: 'seal-3', label: 'Light Seal III Â· Astral', shortLabel: 'Seal III', variant: 'astral', x: 1015, y: 542, radius: 24, mirrorIndex: 2 }
+          { id: 'seal-1', label: 'Light Seal I Ã‚Â· Sunburst', shortLabel: 'Seal I', variant: 'sunburst', x: 345, y: 542, radius: 24, mirrorIndex: 0 },
+          { id: 'seal-2', label: 'Light Seal II Ã‚Â· Crescent', shortLabel: 'Seal II', variant: 'crescent', x: 685, y: 542, radius: 24, mirrorIndex: 1 },
+          { id: 'seal-3', label: 'Light Seal III Ã‚Â· Astral', shortLabel: 'Seal III', variant: 'astral', x: 1015, y: 542, radius: 24, mirrorIndex: 2 }
         ],
         barrier1: { x: 416, y: 280, width: 24, height: 310, mirrorIndex: 0 },
         barrier2: { x: 786, y: 280, width: 24, height: 310, mirrorIndex: 1 },
@@ -355,7 +355,7 @@
     },
     {
       id: 7,
-      name: 'VII · The Celestial Temple',
+      name: 'VII Â· The Celestial Temple',
       subtitle: 'Awaken the Celestial Crystal to unlock the Lantern Gate.',
       spawn: { x: 115, y: 540 },
       lens: { x: 640, y: 145 },
@@ -696,6 +696,11 @@
     isSolved: false
   };
 
+  const celestialState = {
+    enabled: false,
+    crystal: null,
+    isSolved: false
+  };
   const guidanceState = {
     bellsDiscovered: [],
     hasStruckAnyBell: false
@@ -1929,6 +1934,12 @@
     sanctuaryState.totalRelics = runtime.collectibles.length;
     sanctuaryState.isSolved = false;
 
+    // Reset Level 7: The Celestial Temple
+    celestialState.enabled = puzzleCfg.type === 'celestial';
+    celestialState.isSolved = false;
+    celestialState.crystal = celestialState.enabled && puzzleCfg.crystal
+      ? createCelestialCrystal(puzzleCfg.crystal.x, puzzleCfg.crystal.y)
+      : null;
     // Reset Level 6: The Shadow Realm
     shadowState.enabled = puzzleCfg.type === 'shadow';
     shadowState.hoveredMirrorId = null;
@@ -2241,8 +2252,8 @@
     spawnSparkles(lens.x, lens.y, '#63d8cb', 20);
     addToast(
       sanctuaryState.enabled
-        ? 'âœ¨ Ascending into The Final Resonance...'
-        : (shadowState.enabled ? 'âœ¨ Stepping through the Shadow Gate...' : 'âœ¨ Entering the Lantern Gate...'),
+        ? 'Ã¢Å“Â¨ Ascending into The Final Resonance...'
+        : (shadowState.enabled ? 'Ã¢Å“Â¨ Stepping through the Shadow Gate...' : 'Ã¢Å“Â¨ Entering the Lantern Gate...'),
       gx - 20,
       gateStatus.y - 28,
       PALETTE.goldBright
@@ -2361,7 +2372,7 @@
     chordState.isActive = false;
     chordState.windowRemaining = 0;
     chordState.status = 'failed';
-    chordState.statusMessage = reasonMessage || 'Attempt reset â€” try again';
+    chordState.statusMessage = reasonMessage || 'Attempt reset Ã¢â‚¬â€ try again';
     chordState.feedbackTimer = 2.2;
 
     for (let i = 0; i < bellStates.length; i++) {
@@ -2420,25 +2431,25 @@
     spawnWave(gx, gy, PALETTE.goldBright);
     spawnSparkles(gx, gy, PALETTE.goldBright, 20);
     spawnSparkles(gx, gy, '#63d8cb', 18);
-    addToast('âœ¨ Lantern Gate Unlocked!', gx, gateStatus.y - 24, PALETTE.goldBright);
+    addToast('Ã¢Å“Â¨ Lantern Gate Unlocked!', gx, gateStatus.y - 24, PALETTE.goldBright);
     updateHud();
   }
 
   function handleChordStrike(bell) {
     const freqText = Math.round(bell.frequency) + ' Hz';
     if (chordState.isSolved) {
-      return 'â™ª ' + bell.label + ' Â· ' + bell.note + ' (' + freqText + ')';
+      return 'Ã¢â„¢Âª ' + bell.label + ' Ã‚Â· ' + bell.note + ' (' + freqText + ')';
     }
 
     const isRequired = chordState.requiredNotes.indexOf(bell.note) !== -1;
     if (!isRequired) {
-      resetChordAttempt('Off-chord (' + bell.note + ') â€” Need C4, E4, G4', bell);
+      resetChordAttempt('Off-chord (' + bell.note + ') Ã¢â‚¬â€ Need C4, E4, G4', bell);
       return null;
     }
 
     // Prevent duplicate strikes of the same note from counting twice
     if (chordState.registeredNotes.indexOf(bell.note) !== -1) {
-      return 'âœ“ ' + bell.note + ' already registered';
+      return 'Ã¢Å“â€œ ' + bell.note + ' already registered';
     }
 
     // Start 4-second chord window on the first registered note
@@ -2482,13 +2493,13 @@
       spawnWave(lens.x, lens.y, PALETTE.goldBright);
       spawnWave(lens.x, lens.y, '#63d8cb');
       spawnSparkles(lens.x, lens.y, PALETTE.goldBright, 28);
-      addToast('âœ¨ ' + chordState.chordName + ' Chord Resonates! +250', lens.x + 145, lens.y + 12, PALETTE.goldBright);
+      addToast('Ã¢Å“Â¨ ' + chordState.chordName + ' Chord Resonates! +250', lens.x + 145, lens.y + 12, PALETTE.goldBright);
 
       beginAcousticGateUnlock();
-      return 'âœ“ ' + bell.note + ' Â· Chord Aligned!';
+      return 'Ã¢Å“â€œ ' + bell.note + ' Ã‚Â· Chord Aligned!';
     }
 
-    return '+' + points + ' Â· ' + bell.note + ' (' + chordState.registeredNotes.length + '/' + chordState.requiredNotes.length + ')';
+    return '+' + points + ' Ã‚Â· ' + bell.note + ' (' + chordState.registeredNotes.length + '/' + chordState.requiredNotes.length + ')';
   }
 
   function collectRelic(col) {
@@ -2508,7 +2519,7 @@
     audioEngine.playCollectible();
     spawnWave(col.x, col.y, PALETTE.goldBright);
     spawnSparkles(col.x, col.y, '#63d8cb', 14);
-    addToast('âœ¦ ' + col.label + ' (+150)', col.x, col.y - 24, PALETTE.goldBright);
+    addToast('Ã¢Å“Â¦ ' + col.label + ' (+150)', col.x, col.y - 24, PALETTE.goldBright);
     updateHud();
     return true;
   }
@@ -2519,11 +2530,11 @@
       harborState.secretLoftUnlocked = true;
       audioEngine.playMechanismUnlock();
       spawnSparkles(148, 278, PALETTE.goldBright, 16);
-      addToast('âœ¦ Secret Warehouse Loft Unlocked!', 205, 315, '#63d8cb');
+      addToast('Ã¢Å“Â¦ Secret Warehouse Loft Unlocked!', 205, 315, '#63d8cb');
     }
 
     if (harborState.isSolved) {
-      return 'â™ª ' + bell.label + ' Â· ' + bell.note + ' (' + freqText + ')';
+      return 'Ã¢â„¢Âª ' + bell.label + ' Ã‚Â· ' + bell.note + ' (' + freqText + ')';
     }
 
     // Stage 1: Lower the Harbor Drawbridge with D4 + G4
@@ -2538,7 +2549,7 @@
         return 'Drawbridge needs D4 + G4';
       }
       if (harborState.bridgeRegistered.indexOf(bell.note) !== -1) {
-        return 'âœ“ ' + bell.note + ' ready for Drawbridge';
+        return 'Ã¢Å“â€œ ' + bell.note + ' ready for Drawbridge';
       }
       if (!harborState.bridgeActive) {
         harborState.bridgeActive = true;
@@ -2558,8 +2569,8 @@
         audioEngine.playMechanismUnlock();
         spawnWave(605, 588, '#63d8cb');
         spawnSparkles(605, 588, PALETTE.goldBright, 22);
-        addToast('âš“ Harbor Drawbridge Lowered! +200', 605, 540, PALETTE.goldBright);
-        return 'âš“ Drawbridge Lowered!';
+        addToast('Ã¢Å¡â€œ Harbor Drawbridge Lowered! +200', 605, 540, PALETTE.goldBright);
+        return 'Ã¢Å¡â€œ Drawbridge Lowered!';
       }
       return 'Drawbridge: ' + bell.note + ' (need D4 + G4)';
     }
@@ -2571,11 +2582,11 @@
       harborState.beaconWindowRemaining = 0;
       for (let i = 0; i < bellStates.length; i++) bellStates[i].registered = false;
       audioEngine.playSoftMismatch();
-      return 'Beacon reset â€” Need C4, E4, B4';
+      return 'Beacon reset Ã¢â‚¬â€ Need C4, E4, B4';
     }
 
     if (harborState.beaconRegistered.indexOf(bell.note) !== -1) {
-      return 'âœ“ ' + bell.note + ' already resonating';
+      return 'Ã¢Å“â€œ ' + bell.note + ' already resonating';
     }
 
     if (!harborState.beaconActive) {
@@ -2602,9 +2613,9 @@
       const lens = currentLevel.lens;
       spawnWave(lens.x, lens.y, PALETTE.goldBright);
       spawnSparkles(lens.x, lens.y, PALETTE.goldBright, 28);
-      addToast('âœ¨ Forgotten Beacon Awakened! +400', lens.x - 30, lens.y + 42, PALETTE.goldBright);
+      addToast('Ã¢Å“Â¨ Forgotten Beacon Awakened! +400', lens.x - 30, lens.y + 42, PALETTE.goldBright);
       beginAcousticGateUnlock();
-      return 'âœ¨ Beacon Awakened!';
+      return 'Ã¢Å“Â¨ Beacon Awakened!';
     }
 
     return 'Beacon: ' + harborState.beaconRegistered.length + '/3 (' + bell.note + ')';
@@ -2618,14 +2629,14 @@
     cavernState.echoPulseTimer = 1.8;
     const totem = cavernState.echoTotem;
     spawnWave(totem.x, totem.y, '#63d8cb');
-    addToast('Echo Call: ' + cavernState.echoSequence.join(' â†’ '), totem.x + 25, totem.y - 46, '#63d8cb');
+    addToast('Echo Call: ' + cavernState.echoSequence.join(' Ã¢â€ â€™ '), totem.x + 25, totem.y - 46, '#63d8cb');
     updateHud();
   }
 
   function activateCentralCrystal() {
     if (!cavernState.enabled || gameStatus.mode !== 'playing') return;
     if (!cavernState.resonanceDoorOpen) {
-      addToast('Unseal the Resonance Door first (D4 Â· E4 Â· B4)', cavernState.centralCrystal.x - 40, cavernState.centralCrystal.y - 48, PALETTE.silverBright);
+      addToast('Unseal the Resonance Door first (D4 Ã‚Â· E4 Ã‚Â· B4)', cavernState.centralCrystal.x - 40, cavernState.centralCrystal.y - 48, PALETTE.silverBright);
       return;
     }
     if (cavernState.centralCrystal.activated) {
@@ -2646,7 +2657,7 @@
     spawnWave(cc.x, cc.y, PALETTE.goldBright);
     spawnSparkles(cc.x, cc.y, PALETTE.goldBright, 28);
     spawnSparkles(cc.x, cc.y, '#63d8cb', 20);
-    addToast('âœ¨ Central Crystal Ignited! Gate Unsealing +500', cc.x - 50, cc.y - 54, PALETTE.goldBright);
+    addToast('Ã¢Å“Â¨ Central Crystal Ignited! Gate Unsealing +500', cc.x - 50, cc.y - 54, PALETTE.goldBright);
     beginAcousticGateUnlock();
     updateHud();
   }
@@ -2665,7 +2676,7 @@
     }
 
     if (cavernState.isSolved) {
-      return 'â™ª ' + bell.label + ' Â· ' + bell.note + ' (' + freqText + ')';
+      return 'Ã¢â„¢Âª ' + bell.label + ' Ã‚Â· ' + bell.note + ' (' + freqText + ')';
     }
 
     // Stage 1: Ordered Echo-Response (C4 -> G4 -> E4)
@@ -2686,16 +2697,16 @@
           const hb = cavernState.hiddenBarrier;
           spawnWave(hb.x + hb.width * 0.5, hb.y + hb.height * 0.5, '#63d8cb');
           spawnSparkles(hb.x + hb.width * 0.5, hb.y + hb.height * 0.5, PALETTE.goldBright, 24);
-          addToast('âœ¨ Hidden Crystal Passage Unveiled! +300', hb.x + 40, hb.y - 18, '#63d8cb');
-          return 'âœ¨ Echo Answered!';
+          addToast('Ã¢Å“Â¨ Hidden Crystal Passage Unveiled! +300', hb.x + 40, hb.y - 18, '#63d8cb');
+          return 'Ã¢Å“Â¨ Echo Answered!';
         }
-        return 'Echo ' + cavernState.echoEntered.length + '/3 Â· ' + bell.note;
+        return 'Echo ' + cavernState.echoEntered.length + '/3 Ã‚Â· ' + bell.note;
       }
 
       cavernState.echoEntered = [];
       for (let j = 0; j < bellStates.length; j++) bellStates[j].activated = false;
       audioEngine.playSoftMismatch();
-      return 'Echo reset â€” Need ' + cavernState.echoSequence.join(' â†’ ');
+      return 'Echo reset Ã¢â‚¬â€ Need ' + cavernState.echoSequence.join(' Ã¢â€ â€™ ');
     }
 
     // Stage 2: Harmonic Triad for Resonance Door (D4 + E4 + B4)
@@ -2707,11 +2718,11 @@
         for (let k = 0; k < bellStates.length; k++) bellStates[k].registered = false;
         for (let c = 0; c < cavernState.crystalClusters.length; c++) cavernState.crystalClusters[c].attuned = false;
         audioEngine.playSoftMismatch();
-        return 'Door reset â€” Need D4, E4, B4';
+        return 'Door reset Ã¢â‚¬â€ Need D4, E4, B4';
       }
 
       if (cavernState.doorRegistered.indexOf(bell.note) !== -1) {
-        return 'âœ“ ' + bell.note + ' cluster attuned';
+        return 'Ã¢Å“â€œ ' + bell.note + ' cluster attuned';
       }
 
       if (!cavernState.doorActive) {
@@ -2738,8 +2749,8 @@
         const rd = cavernState.resonanceDoor;
         spawnWave(rd.x, rd.y + rd.height * 0.5, PALETTE.goldBright);
         spawnSparkles(rd.x, rd.y + rd.height * 0.5, '#63d8cb', 26);
-        addToast('ðŸ’  Resonance Door Unsealed! +350', rd.x - 45, rd.y + 80, PALETTE.goldBright);
-        return 'ðŸ’  Resonance Door Open!';
+        addToast('Ã°Å¸â€™Â  Resonance Door Unsealed! +350', rd.x - 45, rd.y + 80, PALETTE.goldBright);
+        return 'Ã°Å¸â€™Â  Resonance Door Open!';
       }
 
       return 'Door: ' + cavernState.doorRegistered.length + '/3 (' + bell.note + ')';
@@ -2751,7 +2762,7 @@
   function activateCentralAltar() {
     if (!sanctuaryState.enabled || gameStatus.mode !== 'playing') return;
     if (!sanctuaryState.gate2Open) {
-      addToast('Unseal the Resonance Gates first (Stages 1â€“3)', sanctuaryState.centralAltar.x - 45, sanctuaryState.centralAltar.y - 48, PALETTE.silverBright);
+      addToast('Unseal the Resonance Gates first (Stages 1Ã¢â‚¬â€œ3)', sanctuaryState.centralAltar.x - 45, sanctuaryState.centralAltar.y - 48, PALETTE.silverBright);
       return;
     }
     if (sanctuaryState.centralAltar.activated) {
@@ -2783,24 +2794,48 @@
     spawnWave(ca.x, ca.y, '#63d8cb');
     spawnSparkles(ca.x, ca.y, PALETTE.goldBright, 30);
     spawnSparkles(ca.x, ca.y, '#e9f1fa', 20);
-    addToast('âœ¨ Core Resonance Restored! Portal Unsealing +600', ca.x - 50, ca.y - 54, PALETTE.goldBright);
+    addToast('Ã¢Å“Â¨ Core Resonance Restored! Portal Unsealing +600', ca.x - 50, ca.y - 54, PALETTE.goldBright);
     beginAcousticGateUnlock();
     updateHud();
   }
 
+  function activateCelestialCrystal() {
+    if (!celestialState.enabled || gameStatus.mode !== 'playing' || !celestialState.crystal) {
+      return;
+    }
+
+    if (celestialState.crystal.activated) {
+      addToast('The Celestial Crystal is already awakened.', celestialState.crystal.x, celestialState.crystal.y - 48, PALETTE.goldBright);
+      return;
+    }
+
+    celestialState.crystal.activate();
+    celestialState.crystal.pulse = 1;
+    celestialState.isSolved = true;
+    puzzleProgress.isSolved = true;
+    gameStatus.puzzleState = 'solved';
+    syncGamePhase();
+
+    score.total += 650;
+
+    addToast('Celestial Crystal Awakened! +650', celestialState.crystal.x, celestialState.crystal.y - 54, PALETTE.goldBright);
+
+    beginAcousticGateUnlock();
+    updateHud();
+  }
   function handleSanctuaryBellStrike(bell) {
     const freqText = Math.round(bell.frequency) + ' Hz';
     if (sanctuaryState.isSolved) {
-      return 'â™ª ' + bell.label + ' Â· ' + bell.note + ' (' + freqText + ')';
+      return 'Ã¢â„¢Âª ' + bell.label + ' Ã‚Â· ' + bell.note + ' (' + freqText + ')';
     }
 
-    // Stage 1: Awaken the Three Ancient Bells (C4 Â· E4 Â· B4)
+    // Stage 1: Awaken the Three Ancient Bells (C4 Ã‚Â· E4 Ã‚Â· B4)
     if (!sanctuaryState.ancientSolved) {
       if (sanctuaryState.ancientNotes.indexOf(bell.note) === -1) {
-        return 'Awaken Ancient Bells: C4 Â· E4 Â· B4';
+        return 'Awaken Ancient Bells: C4 Ã‚Â· E4 Ã‚Â· B4';
       }
       if (sanctuaryState.ancientAwakened.indexOf(bell.note) !== -1) {
-        return 'âœ“ Ancient Bell ' + bell.note + ' already awakened';
+        return 'Ã¢Å“â€œ Ancient Bell ' + bell.note + ' already awakened';
       }
       sanctuaryState.ancientAwakened.push(bell.note);
       bell.activated = true;
@@ -2826,14 +2861,14 @@
         const g1 = sanctuaryState.gate1Rect;
         spawnWave(g1.x, g1.y + g1.height * 0.5, PALETTE.goldBright);
         spawnSparkles(g1.x, g1.y + g1.height * 0.5, '#63d8cb', 24);
-        addToast('âœ¨ Resonance Gate I & Magic Bridge Unsealed! +250', g1.x + 20, g1.y + 80, PALETTE.goldBright);
-        return 'âœ¨ Ancient Bells Awakened!';
+        addToast('Ã¢Å“Â¨ Resonance Gate I & Magic Bridge Unsealed! +250', g1.x + 20, g1.y + 80, PALETTE.goldBright);
+        return 'Ã¢Å“Â¨ Ancient Bells Awakened!';
       }
 
       return 'Ancient Bells: ' + sanctuaryState.ancientAwakened.length + '/3 (' + bell.note + ')';
     }
 
-    // Stage 2: Harmonic Chamber (C4 Â· E4 Â· G4 Â· B4 within 6.5s)
+    // Stage 2: Harmonic Chamber (C4 Ã‚Â· E4 Ã‚Â· G4 Ã‚Â· B4 within 6.5s)
     if (!sanctuaryState.chamberSolved) {
       if (sanctuaryState.chamberNotes.indexOf(bell.note) === -1) {
         sanctuaryState.chamberRegistered = [];
@@ -2841,10 +2876,10 @@
         sanctuaryState.chamberWindowRemaining = 0;
         for (let k = 0; k < bellStates.length; k++) bellStates[k].registered = false;
         audioEngine.playSoftMismatch();
-        return 'Chamber reset â€” Need C4 Â· E4 Â· G4 Â· B4';
+        return 'Chamber reset Ã¢â‚¬â€ Need C4 Ã‚Â· E4 Ã‚Â· G4 Ã‚Â· B4';
       }
       if (sanctuaryState.chamberRegistered.indexOf(bell.note) !== -1) {
-        return 'âœ“ ' + bell.note + ' echoing in Chamber';
+        return 'Ã¢Å“â€œ ' + bell.note + ' echoing in Chamber';
       }
       if (!sanctuaryState.chamberActive) {
         sanctuaryState.chamberActive = true;
@@ -2864,14 +2899,14 @@
         audioEngine.playHarmonicResonance();
         spawnWave(640, 260, PALETTE.goldBright);
         spawnSparkles(640, 260, '#63d8cb', 26);
-        addToast('âœ¨ Harmonic Chamber Resonates! +320', 640, 225, PALETTE.goldBright);
-        return 'âœ¨ Harmonic Chamber Solved!';
+        addToast('Ã¢Å“Â¨ Harmonic Chamber Resonates! +320', 640, 225, PALETTE.goldBright);
+        return 'Ã¢Å“Â¨ Harmonic Chamber Solved!';
       }
 
       return 'Chamber: ' + sanctuaryState.chamberRegistered.length + '/4 (' + bell.note + ')';
     }
 
-    // Stage 3: Resonance Gate II & Sky Bridge (D4 Â· G4 Â· E4 within 6.0s)
+    // Stage 3: Resonance Gate II & Sky Bridge (D4 Ã‚Â· G4 Ã‚Â· E4 within 6.0s)
     if (!sanctuaryState.gate2Open) {
       if (sanctuaryState.gateNotes.indexOf(bell.note) === -1) {
         sanctuaryState.gateRegistered = [];
@@ -2879,10 +2914,10 @@
         sanctuaryState.gateWindowRemaining = 0;
         for (let k = 0; k < bellStates.length; k++) bellStates[k].registered = false;
         audioEngine.playSoftMismatch();
-        return 'Gate Chord reset â€” Need D4 Â· G4 Â· E4';
+        return 'Gate Chord reset Ã¢â‚¬â€ Need D4 Ã‚Â· G4 Ã‚Â· E4';
       }
       if (sanctuaryState.gateRegistered.indexOf(bell.note) !== -1) {
-        return 'âœ“ ' + bell.note + ' ready for Gate II';
+        return 'Ã¢Å“â€œ ' + bell.note + ' ready for Gate II';
       }
       if (!sanctuaryState.gateActive) {
         sanctuaryState.gateActive = true;
@@ -2903,8 +2938,8 @@
         const g2 = sanctuaryState.gate2Rect;
         spawnWave(g2.x, g2.y + g2.height * 0.5, PALETTE.goldBright);
         spawnSparkles(g2.x, g2.y + g2.height * 0.5, '#63d8cb', 26);
-        addToast('ðŸ’  Resonance Gate II & Tower Bridge Unsealed! +360', g2.x - 45, g2.y + 80, PALETTE.goldBright);
-        return 'ðŸ’  Resonance Gate II Open!';
+        addToast('Ã°Å¸â€™Â  Resonance Gate II & Tower Bridge Unsealed! +360', g2.x - 45, g2.y + 80, PALETTE.goldBright);
+        return 'Ã°Å¸â€™Â  Resonance Gate II Open!';
       }
 
       return 'Gate II: ' + sanctuaryState.gateRegistered.length + '/3 (' + bell.note + ')';
@@ -2953,7 +2988,7 @@
     spawnSparkles(bell.x, bell.y, bell.color, 16);
 
     const freqText = Math.round(bell.frequency) + ' Hz';
-    let toastText = 'â™ª ' + bell.label + ' Â· ' + bell.note + ' (' + freqText + ')';
+    let toastText = 'Ã¢â„¢Âª ' + bell.label + ' Ã‚Â· ' + bell.note + ' (' + freqText + ')';
 
     if (chordState.enabled) {
       toastText = handleChordStrike(bell);
@@ -2975,7 +3010,7 @@
 
         puzzleProgress.sequenceEntered.push(bell.id);
         puzzleProgress.currentStep = puzzleProgress.sequenceEntered.length;
-        toastText = '+' + points + ' Â· ' + bell.note + ' (' + freqText + ')';
+        toastText = '+' + points + ' Ã‚Â· ' + bell.note + ' (' + freqText + ')';
 
         if (puzzleProgress.currentStep >= puzzleProgress.totalSteps) {
           puzzleProgress.isSolved = true;
@@ -3037,7 +3072,7 @@
         spawnWave(rec.x, rec.y, PALETTE.goldBright);
         spawnSparkles(rec.x, rec.y, PALETTE.goldBright, 18);
         spawnSparkles(rec.x, rec.y, '#63d8cb', 14);
-        addToast('âœ¨ Storm Beam Channeled â€” Gate Unsealing!', rec.x - 45, rec.y - 58, PALETTE.goldBright);
+        addToast('Ã¢Å“Â¨ Storm Beam Channeled Ã¢â‚¬â€ Gate Unsealing!', rec.x - 45, rec.y - 58, PALETTE.goldBright);
         beginAcousticGateUnlock();
       }
     }
@@ -3092,14 +3127,14 @@
         audioEngine.playMechanismUnlock();
         spawnWave(b1.x + b1.width * 0.5, b1.y + b1.height * 0.5, '#63d8cb');
         spawnSparkles(b1.x + b1.width * 0.5, b1.y + b1.height * 0.5, '#b798f8', 22);
-        addToast('âœ§ Shadow Barrier I Dissolved! Light Seal I Illuminated', b1.x - 45, b1.y + 80, '#63d8cb');
+        addToast('Ã¢Å“Â§ Shadow Barrier I Dissolved! Light Seal I Illuminated', b1.x - 45, b1.y + 80, '#63d8cb');
       }
       if (!prevB2 && shadowState.barrier2Open) {
         const b2 = shadowState.barrier2;
         audioEngine.playMechanismUnlock();
         spawnWave(b2.x + b2.width * 0.5, b2.y + b2.height * 0.5, '#63d8cb');
         spawnSparkles(b2.x + b2.width * 0.5, b2.y + b2.height * 0.5, '#b798f8', 22);
-        addToast('âœ¶ Shadow Barrier II Dissolved! Light Seal II Illuminated', b2.x - 55, b2.y + 80, '#63d8cb');
+        addToast('Ã¢Å“Â¶ Shadow Barrier II Dissolved! Light Seal II Illuminated', b2.x - 55, b2.y + 80, '#63d8cb');
       }
     }
   }
@@ -3123,7 +3158,7 @@
     evaluateShadowChain(true);
 
     addToast(
-      isAlignedNow ? mirror.label + ' Aligned âœ“ Beam Active' : mirror.label + ' Rotated',
+      isAlignedNow ? mirror.label + ' Aligned Ã¢Å“â€œ Beam Active' : mirror.label + ' Rotated',
       mirror.x,
       mirror.y - 54,
       isAlignedNow ? PALETTE.goldBright : '#8eeae0'
@@ -3134,7 +3169,7 @@
   function activateShadowSeal(seal) {
     if (!seal || gameStatus.mode !== 'playing' || !shadowState.enabled) return;
     if (seal.restored) {
-      addToast(seal.shortLabel + ' already restored âœ“', seal.x, seal.y - 46, PALETTE.goldBright);
+      addToast(seal.shortLabel + ' already restored Ã¢Å“â€œ', seal.x, seal.y - 46, PALETTE.goldBright);
       return;
     }
     if (!seal.illuminated) {
@@ -3182,10 +3217,10 @@
       gameStatus.puzzleState = 'solved';
       syncGamePhase();
       score.total += 450;
-      addToast('âœ¨ All 3 Light Seals Restored! Shadow Gate Unsealing! +450', seal.x - 60, seal.y - 58, PALETTE.goldBright);
+      addToast('Ã¢Å“Â¨ All 3 Light Seals Restored! Shadow Gate Unsealing! +450', seal.x - 60, seal.y - 58, PALETTE.goldBright);
       beginAcousticGateUnlock();
     } else {
-      addToast('âœ¨ ' + seal.label + ' Restored (' + restoredCount + '/3) +250', seal.x, seal.y - 52, PALETTE.goldBright);
+      addToast('Ã¢Å“Â¨ ' + seal.label + ' Restored (' + restoredCount + '/3) +250', seal.x, seal.y - 52, PALETTE.goldBright);
     }
 
     updateHud();
@@ -3230,7 +3265,7 @@
 
     if (!refractionState.isSolved) {
       addToast(
-        isAlignedNow ? crystal.label + ' Aligned âœ“' : crystal.label + ' Rotated',
+        isAlignedNow ? crystal.label + ' Aligned Ã¢Å“â€œ' : crystal.label + ' Rotated',
         crystal.x,
         crystal.y - 58,
         isAlignedNow ? PALETTE.goldBright : '#63d8cb'
@@ -3273,6 +3308,10 @@
       return;
     }
 
+    if (celestialState.enabled && playerStatus.nearbyMechanismId === 'celestial-crystal') {
+      activateCelestialCrystal();
+      return;
+    }
     if (shadowState.enabled && shadowState.nearbySealId) {
       const seal = shadowState.seals.find(function (s) {
         return s.id === shadowState.nearbySealId;
@@ -3517,7 +3556,7 @@
     if (chordState.enabled && chordState.isActive && !chordState.isSolved) {
       chordState.windowRemaining = Math.max(0, chordState.windowRemaining - dt);
       if (chordState.windowRemaining <= 0) {
-        resetChordAttempt('Chord window expired â€” try again', null);
+        resetChordAttempt('Chord window expired Ã¢â‚¬â€ try again', null);
       }
     }
 
@@ -3530,7 +3569,7 @@
           harborState.bridgeRegistered = [];
           for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
           audioEngine.playSoftMismatch();
-          addToast('Drawbridge window expired â€” Play D4 + G4', 520, 500, PALETTE.dangerRed);
+          addToast('Drawbridge window expired Ã¢â‚¬â€ Play D4 + G4', 520, 500, PALETTE.dangerRed);
         }
       }
       if (harborState.beaconActive && !harborState.beaconLit) {
@@ -3540,7 +3579,7 @@
           harborState.beaconRegistered = [];
           for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
           audioEngine.playSoftMismatch();
-          addToast('Beacon chord window expired â€” Play C4 + E4 + B4', currentLevel.lens.x - 40, 260, PALETTE.dangerRed);
+          addToast('Beacon chord window expired Ã¢â‚¬â€ Play C4 + E4 + B4', currentLevel.lens.x - 40, 260, PALETTE.dangerRed);
         }
       }
       if (harborState.bridgeUnlocked && harborState.bridgeAnimProgress < 1) {
@@ -3577,7 +3616,7 @@
           for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
           for (let ci = 0; ci < cavernState.crystalClusters.length; ci++) cavernState.crystalClusters[ci].attuned = false;
           audioEngine.playSoftMismatch();
-          addToast('Resonance Door window expired â€” Play D4 + E4 + B4', cavernState.resonanceDoor.x - 90, 400, PALETTE.dangerRed);
+          addToast('Resonance Door window expired Ã¢â‚¬â€ Play D4 + E4 + B4', cavernState.resonanceDoor.x - 90, 400, PALETTE.dangerRed);
         }
       }
       if (cavernState.resonanceDoorOpen && cavernState.doorAnimProgress < 1) {
@@ -3602,7 +3641,7 @@
           sanctuaryState.chamberRegistered = [];
           for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
           audioEngine.playSoftMismatch();
-          addToast('Harmonic Chamber window expired â€” Play C4 Â· E4 Â· G4 Â· B4', 640, 260, PALETTE.dangerRed);
+          addToast('Harmonic Chamber window expired Ã¢â‚¬â€ Play C4 Ã‚Â· E4 Ã‚Â· G4 Ã‚Â· B4', 640, 260, PALETTE.dangerRed);
         }
       }
       if (sanctuaryState.gateActive && !sanctuaryState.gate2Open) {
@@ -3612,7 +3651,7 @@
           sanctuaryState.gateRegistered = [];
           for (let bi = 0; bi < bellStates.length; bi++) bellStates[bi].registered = false;
           audioEngine.playSoftMismatch();
-          addToast('Resonance Gate II window expired â€” Play D4 Â· G4 Â· E4', 838, 340, PALETTE.dangerRed);
+          addToast('Resonance Gate II window expired Ã¢â‚¬â€ Play D4 Ã‚Â· G4 Ã‚Â· E4', 838, 340, PALETTE.dangerRed);
         }
       }
       if (sanctuaryState.gate1Open && sanctuaryState.gate1Anim < 1) {
@@ -3864,7 +3903,7 @@
           playerStatus.vx = 0;
           if (gateStatus.sealedToastCooldown <= 0) {
             gateStatus.sealedToastCooldown = 1.8;
-            addToast('Resonance Door Sealed â€” Play D4 Â· E4 Â· B4', rd.x - 95, 380, '#63d8cb');
+            addToast('Resonance Door Sealed Ã¢â‚¬â€ Play D4 Ã‚Â· E4 Ã‚Â· B4', rd.x - 95, 380, '#63d8cb');
           }
         }
       }
@@ -3880,7 +3919,7 @@
           playerStatus.vx = 0;
           if (gateStatus.sealedToastCooldown <= 0) {
             gateStatus.sealedToastCooldown = 1.8;
-            addToast('Resonance Gate I Sealed â€” Awaken C4 Â· E4 Â· B4', g1.x - 95, 380, '#63d8cb');
+            addToast('Resonance Gate I Sealed Ã¢â‚¬â€ Awaken C4 Ã‚Â· E4 Ã‚Â· B4', g1.x - 95, 380, '#63d8cb');
           }
         }
       }
@@ -3892,7 +3931,7 @@
           playerStatus.vx = 0;
           if (gateStatus.sealedToastCooldown <= 0) {
             gateStatus.sealedToastCooldown = 1.8;
-            addToast('Resonance Gate II Sealed â€” Play D4 Â· G4 Â· E4', g2.x - 95, 380, '#63d8cb');
+            addToast('Resonance Gate II Sealed Ã¢â‚¬â€ Play D4 Ã‚Â· G4 Ã‚Â· E4', g2.x - 95, 380, '#63d8cb');
           }
         }
       }
@@ -3908,7 +3947,7 @@
           playerStatus.vx = 0;
           if (gateStatus.sealedToastCooldown <= 0) {
             gateStatus.sealedToastCooldown = 1.8;
-            addToast('Shadow Barrier I Sealed â€” Align Mirror I', b1.x - 95, 380, '#b798f8');
+            addToast('Shadow Barrier I Sealed Ã¢â‚¬â€ Align Mirror I', b1.x - 95, 380, '#b798f8');
           }
         }
       }
@@ -3920,7 +3959,7 @@
           playerStatus.vx = 0;
           if (gateStatus.sealedToastCooldown <= 0) {
             gateStatus.sealedToastCooldown = 1.8;
-            addToast('Shadow Barrier II Sealed â€” Align Mirror II', b2.x - 95, 380, '#b798f8');
+            addToast('Shadow Barrier II Sealed Ã¢â‚¬â€ Align Mirror II', b2.x - 95, 380, '#b798f8');
           }
         }
       }
@@ -3947,12 +3986,12 @@
 
         if (gateStatus.lockState === 'sealed' && gateStatus.sealedToastCooldown <= 0) {
           gateStatus.sealedToastCooldown = 2.0;
-          let sealedMsg = 'Gate Sealed â€” Play C Major (C4 Â· E4 Â· G4)';
-          if (refractionState.enabled) sealedMsg = 'Gate Sealed â€” Align Prism Crystals Iâ€“III';
-          else if (harborState.enabled) sealedMsg = 'Gate Sealed â€” Awaken the Forgotten Beacon';
-          else if (cavernState.enabled) sealedMsg = 'Gate Sealed â€” Ignite the Central Crystal';
-          else if (sanctuaryState.enabled) sealedMsg = 'Sanctuary Portal Sealed â€” Awaken Central Altar';
-          else if (shadowState.enabled) sealedMsg = 'Shadow Gate Sealed â€” Restore 3 Light Seals';
+          let sealedMsg = 'Gate Sealed Ã¢â‚¬â€ Play C Major (C4 Ã‚Â· E4 Ã‚Â· G4)';
+          if (refractionState.enabled) sealedMsg = 'Gate Sealed Ã¢â‚¬â€ Align Prism Crystals IÃ¢â‚¬â€œIII';
+          else if (harborState.enabled) sealedMsg = 'Gate Sealed Ã¢â‚¬â€ Awaken the Forgotten Beacon';
+          else if (cavernState.enabled) sealedMsg = 'Gate Sealed Ã¢â‚¬â€ Ignite the Central Crystal';
+          else if (sanctuaryState.enabled) sealedMsg = 'Sanctuary Portal Sealed Ã¢â‚¬â€ Awaken Central Altar';
+          else if (shadowState.enabled) sealedMsg = 'Shadow Gate Sealed Ã¢â‚¬â€ Restore 3 Light Seals';
           addToast(sealedMsg, gateCenterX - 30, gateStatus.y - 20, PALETTE.silverBright);
         }
       }
@@ -4157,6 +4196,11 @@
       const ca = sanctuaryState.centralAltar;
       if (distance(playerCenterX, playerCenterY, ca.x, ca.y) <= ca.radius + 60) {
         closestMechId = 'central-altar';
+      }
+    } else if (celestialState.enabled && celestialState.crystal) {
+      const crystal = celestialState.crystal;
+      if (distance(playerCenterX, playerCenterY, crystal.x, crystal.y) <= crystal.radius + 60) {
+        closestMechId = 'celestial-crystal';
       }
     }
     playerStatus.nearbyMechanismId = closestMechId;
@@ -5891,7 +5935,7 @@
       ctx.font = '700 12px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = isAligned ? PALETTE.goldBright : PALETTE.silverBright;
-      ctx.fillText(c.label + (isAligned ? ' âœ“' : ''), c.x, c.y - 36);
+      ctx.fillText(c.label + (isAligned ? ' Ã¢Å“â€œ' : ''), c.x, c.y - 36);
     }
 
     // 4. Storm Receiver pedestal & collector orb
@@ -5933,7 +5977,7 @@
     ctx.font = '700 12px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = rec.lit ? PALETTE.goldBright : PALETTE.silverMuted;
-    ctx.fillText(rec.label + (rec.lit ? ' Â· Charged' : ''), rec.x, rec.y - 38);
+    ctx.fillText(rec.label + (rec.lit ? ' Ã‚Â· Charged' : ''), rec.x, rec.y - 38);
     ctx.restore();
   }
 
@@ -6109,7 +6153,7 @@
       ctx.font = '700 9.5px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(233, 241, 250, 0.78)';
-      ctx.fillText(mp.axis === 'y' ? 'â–²â–¼' : 'â—„â–º', mp.x + mp.width * 0.5, mp.y + 14);
+      ctx.fillText(mp.axis === 'y' ? 'Ã¢â€“Â²Ã¢â€“Â¼' : 'Ã¢â€”â€žÃ¢â€“Âº', mp.x + mp.width * 0.5, mp.y + 14);
       ctx.restore();
     }
   }
@@ -6261,14 +6305,14 @@
       ctx.font = '700 11.5px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#63d8cb';
-      ctx.fillText('Drawbridge Â· Play D4 + G4', br.x + halfW, br.y - 76);
+      ctx.fillText('Drawbridge Ã‚Â· Play D4 + G4', br.x + halfW, br.y - 76);
     }
 
     // Secret Loft Sound-Clue Rune beside West Loft (80, 315)
     ctx.font = '700 10.5px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = harborState.secretLoftUnlocked ? PALETTE.goldBright : 'rgba(244, 195, 92, 0.72)';
-    ctx.fillText(harborState.secretLoftUnlocked ? 'Loft Unsealed âœ“' : 'Sound-Clue: C4', 155, 298);
+    ctx.fillText(harborState.secretLoftUnlocked ? 'Loft Unsealed Ã¢Å“â€œ' : 'Sound-Clue: C4', 155, 298);
 
     // Harbor Beacon Alignment Tablet on East Pier
     const px = 995;
@@ -6281,7 +6325,7 @@
     ctx.stroke();
     ctx.font = '700 10.5px Segoe UI, sans-serif';
     ctx.fillStyle = harborState.beaconLit ? PALETTE.goldBright : '#9fc2db';
-    ctx.fillText(harborState.beaconLit ? 'Harbor Beacon Lit âœ“' : 'Beacon: C4 Â· E4 Â· B4', px, py - 5);
+    ctx.fillText(harborState.beaconLit ? 'Harbor Beacon Lit Ã¢Å“â€œ' : 'Beacon: C4 Ã‚Â· E4 Ã‚Â· B4', px, py - 5);
     for (let i = 0; i < harborState.beaconNotes.length; i++) {
       const note = harborState.beaconNotes[i];
       const lit = harborState.beaconRegistered.indexOf(note) !== -1;
@@ -6494,7 +6538,7 @@
     ctx.font = '700 11px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = cavernState.echoSolved ? PALETTE.goldBright : '#8eeae0';
-    ctx.fillText(cavernState.echoSolved ? 'Echo Answered âœ“' : 'Echo Totem', totem.x, totem.y - 26);
+    ctx.fillText(cavernState.echoSolved ? 'Echo Answered Ã¢Å“â€œ' : 'Echo Totem', totem.x, totem.y - 26);
 
     // 3. Hidden Echo Barrier blocking upper-left Echo Vault
     const hb = cavernState.hiddenBarrier;
@@ -6521,7 +6565,7 @@
       ctx.font = '700 11px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#9ff5eb';
-      ctx.fillText('Resonance Door Â· D4 E4 B4', rd.x + rd.width * 0.5, rd.y - 10);
+      ctx.fillText('Resonance Door Ã‚Â· D4 E4 B4', rd.x + rd.width * 0.5, rd.y - 10);
     }
 
     // 5. Central Crystal Sanctuary Mechanism
@@ -6560,7 +6604,7 @@
     ctx.font = '700 11.5px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = cc.activated ? PALETTE.goldBright : PALETTE.silverBright;
-    ctx.fillText(cc.activated ? 'Central Crystal Awakened âœ“' : 'Central Crystal', cc.x, cc.y - 36);
+    ctx.fillText(cc.activated ? 'Central Crystal Awakened Ã¢Å“â€œ' : 'Central Crystal', cc.x, cc.y - 36);
 
     ctx.restore();
   }
@@ -6621,11 +6665,11 @@
 
     // Floating musical rune medallions gently orbiting the sanctuary halls
     const runes = [
-      { x: 145, y: 175, glyph: 'ð„ž' },
-      { x: 400, y: 120, glyph: 'â™«' },
-      { x: 640, y: 92, glyph: 'â™ª' },
-      { x: 855, y: 128, glyph: 'â™«' },
-      { x: 1140, y: 195, glyph: 'â™ª' }
+      { x: 145, y: 175, glyph: 'Ã°Ââ€žÅ¾' },
+      { x: 400, y: 120, glyph: 'Ã¢â„¢Â«' },
+      { x: 640, y: 92, glyph: 'Ã¢â„¢Âª' },
+      { x: 855, y: 128, glyph: 'Ã¢â„¢Â«' },
+      { x: 1140, y: 195, glyph: 'Ã¢â„¢Âª' }
     ];
     ctx.font = '600 18px Georgia, serif';
     ctx.textAlign = 'center';
@@ -6725,7 +6769,7 @@
     const t = runtime.ambientTime;
     ctx.save();
 
-    // 1. Stage 1 â€“ Three Giant Suspended Ancient Bells (C4 Â· E4 Â· B4)
+    // 1. Stage 1 Ã¢â‚¬â€œ Three Giant Suspended Ancient Bells (C4 Ã‚Â· E4 Ã‚Â· B4)
     for (let i = 0; i < sanctuaryState.ancientBells.length; i++) {
       const ab = sanctuaryState.ancientBells[i];
       const glowR = ab.awakened ? 46 : 26;
@@ -6765,10 +6809,10 @@
       ctx.font = '700 10.5px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = ab.awakened ? PALETTE.goldBright : '#9fece4';
-      ctx.fillText(ab.label + (ab.awakened ? ' âœ“' : ''), ab.x, ab.y + 30);
+      ctx.fillText(ab.label + (ab.awakened ? ' Ã¢Å“â€œ' : ''), ab.x, ab.y + 30);
     }
 
-    // 2. Stage 2 â€“ Harmonic Chamber Choir Halo (x: 490..640, y: 245)
+    // 2. Stage 2 Ã¢â‚¬â€œ Harmonic Chamber Choir Halo (x: 490..640, y: 245)
     ctx.save();
     drawRoundedRect(ctx, 490, 245, 150, 32, 8);
     ctx.fillStyle = 'rgba(8, 18, 36, 0.78)';
@@ -6779,7 +6823,7 @@
     ctx.font = '700 10px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = sanctuaryState.chamberSolved ? PALETTE.goldBright : '#9fc2db';
-    ctx.fillText(sanctuaryState.chamberSolved ? 'Harmonic Chamber âœ“' : 'Chamber: C4 E4 G4 B4', 565, 259);
+    ctx.fillText(sanctuaryState.chamberSolved ? 'Harmonic Chamber Ã¢Å“â€œ' : 'Chamber: C4 E4 G4 B4', 565, 259);
     for (let ci = 0; ci < sanctuaryState.chamberNotes.length; ci++) {
       const n = sanctuaryState.chamberNotes[ci];
       const lit = sanctuaryState.chamberSolved || sanctuaryState.chamberRegistered.indexOf(n) !== -1;
@@ -6790,7 +6834,7 @@
     }
     ctx.restore();
 
-    // 3. Stage 1 & 3 â€“ Magical Sky Bridges
+    // 3. Stage 1 & 3 Ã¢â‚¬â€œ Magical Sky Bridges
     const bridges = [
       { rect: sanctuaryState.bridge1Rect, open: sanctuaryState.gate1Open, anim: sanctuaryState.gate1Anim },
       { rect: sanctuaryState.bridge2Rect, open: sanctuaryState.gate2Open, anim: sanctuaryState.gate2Anim }
@@ -6814,8 +6858,8 @@
 
     // 4. Resonance Gate I & II
     const resGates = [
-      { rect: sanctuaryState.gate1Rect, open: sanctuaryState.gate1Open, anim: sanctuaryState.gate1Anim, label: 'Gate I Â· C4 E4 B4' },
-      { rect: sanctuaryState.gate2Rect, open: sanctuaryState.gate2Open, anim: sanctuaryState.gate2Anim, label: 'Gate II Â· D4 G4 E4' }
+      { rect: sanctuaryState.gate1Rect, open: sanctuaryState.gate1Open, anim: sanctuaryState.gate1Anim, label: 'Gate I Ã‚Â· C4 E4 B4' },
+      { rect: sanctuaryState.gate2Rect, open: sanctuaryState.gate2Open, anim: sanctuaryState.gate2Anim, label: 'Gate II Ã‚Â· D4 G4 E4' }
     ];
     for (let gi = 0; gi < resGates.length; gi++) {
       const rg = resGates[gi];
@@ -6834,7 +6878,7 @@
       }
     }
 
-    // 5. Stage 4 â€“ Central Resonance Altar at base of Central Tower (1055, 540)
+    // 5. Stage 4 Ã¢â‚¬â€œ Central Resonance Altar at base of Central Tower (1055, 540)
     const ca = sanctuaryState.centralAltar;
     const cGlowR = ca.activated ? 95 : 42;
     const cGlow = ctx.createRadialGradient(ca.x, ca.y, 6, ca.x, ca.y, cGlowR);
@@ -6870,7 +6914,7 @@
     ctx.font = '700 11px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = ca.activated ? PALETTE.goldBright : PALETTE.silverBright;
-    ctx.fillText(ca.activated ? 'Final Resonance Lit âœ“' : 'Central Resonance Altar', ca.x, ca.y - 34);
+    ctx.fillText(ca.activated ? 'Final Resonance Lit Ã¢Å“â€œ' : 'Central Resonance Altar', ca.x, ca.y - 34);
 
     ctx.restore();
   }
@@ -7003,8 +7047,8 @@
 
     // 1. Shadow Barriers I & II (dissolve smoothly when illuminated)
     const barriers = [
-      { rect: shadowState.barrier1, open: shadowState.barrier1Open, anim: shadowState.barrier1Anim, label: 'Shadow Barrier I Â· Align Mirror I' },
-      { rect: shadowState.barrier2, open: shadowState.barrier2Open, anim: shadowState.barrier2Anim, label: 'Shadow Barrier II Â· Align Mirror II' }
+      { rect: shadowState.barrier1, open: shadowState.barrier1Open, anim: shadowState.barrier1Anim, label: 'Shadow Barrier I Ã‚Â· Align Mirror I' },
+      { rect: shadowState.barrier2, open: shadowState.barrier2Open, anim: shadowState.barrier2Anim, label: 'Shadow Barrier II Ã‚Â· Align Mirror II' }
     ];
     for (let bi = 0; bi < barriers.length; bi++) {
       const b = barriers[bi];
@@ -7146,7 +7190,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = seal.restored ? PALETTE.goldBright : (seal.illuminated ? '#9ff5eb' : '#bfa7f2');
       ctx.fillText(
-        seal.shortLabel + (seal.restored ? ' Â· Restored âœ“' : (seal.illuminated ? ' Â· Click / E' : ' Â· Corrupted')),
+        seal.shortLabel + (seal.restored ? ' Ã‚Â· Restored Ã¢Å“â€œ' : (seal.illuminated ? ' Ã‚Â· Click / E' : ' Ã‚Â· Corrupted')),
         seal.x,
         seal.y + 62
       );
@@ -7301,7 +7345,7 @@
       ctx.font = '700 10.5px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = isAligned ? PALETTE.goldBright : '#c9d9f0';
-      ctx.fillText(m.label + (isAligned ? ' âœ“' : ''), m.x, m.y - 32);
+      ctx.fillText(m.label + (isAligned ? ' Ã¢Å“â€œ' : ''), m.x, m.y - 32);
       ctx.restore();
     }
   }
@@ -7558,8 +7602,8 @@
       ctx.fillStyle = b.registered
         ? PALETTE.goldBright
         : (isSelected || isHovered || b.activated ? PALETTE.goldBright : PALETTE.silverBright);
-      const regSuffix = b.registered ? ' âœ“' : '';
-      ctx.fillText('[' + b.hotkey + '] ' + b.label + ' Â· ' + b.note + regSuffix, b.x, labelY);
+      const regSuffix = b.registered ? ' Ã¢Å“â€œ' : '';
+      ctx.fillText('[' + b.hotkey + '] ' + b.label + ' Ã‚Â· ' + b.note + regSuffix, b.x, labelY);
 
       if (isHovered || isSelected || b.noteFlash > 0.05) {
         ctx.font = '600 11px Segoe UI, sans-serif';
@@ -7688,34 +7732,34 @@
         return s.id === (shadowState.hoveredSealId || shadowState.nearbySealId);
       });
       if (shadowState.isSolved) {
-        bannerText = 'âœ¨ All 3 Light Seals Restored Â· Enter the Shadow Gate';
+        bannerText = 'Ã¢Å“Â¨ All 3 Light Seals Restored Ã‚Â· Enter the Shadow Gate';
         bannerBorder = 'rgba(244, 195, 92, 0.85)';
         bannerColor = PALETTE.goldBright;
       } else if (targetSeal) {
         bannerText = targetSeal.restored
-          ? targetSeal.shortLabel + ' Â· Restored âœ“'
-          : (targetSeal.illuminated ? targetSeal.shortLabel + ' Â· Click or [E] to Restore' : targetSeal.shortLabel + ' Â· Needs Mirror Light');
+          ? targetSeal.shortLabel + ' Ã‚Â· Restored Ã¢Å“â€œ'
+          : (targetSeal.illuminated ? targetSeal.shortLabel + ' Ã‚Â· Click or [E] to Restore' : targetSeal.shortLabel + ' Ã‚Â· Needs Mirror Light');
         bannerBorder = targetSeal.illuminated ? 'rgba(99, 216, 203, 0.85)' : 'rgba(183, 152, 248, 0.65)';
         bannerColor = targetSeal.restored ? PALETTE.goldBright : '#d7c8ff';
       } else if (targetMirror) {
         const aligned = targetMirror.angleIndex === targetMirror.targetAngleIndex;
-        bannerText = targetMirror.label + ' Â· ' + (aligned ? 'Aligned âœ“' : 'Click or [E] to Rotate');
+        bannerText = targetMirror.label + ' Ã‚Â· ' + (aligned ? 'Aligned Ã¢Å“â€œ' : 'Click or [E] to Rotate');
         bannerBorder = aligned ? 'rgba(244, 195, 92, 0.85)' : 'rgba(99, 216, 203, 0.78)';
         bannerColor = aligned ? PALETTE.goldBright : '#8eeae0';
       } else {
-        bannerText = 'Shadow Realm Â· Mirrors ' + shadowState.alignedCount + '/3 Â· Light Seals ' + shadowState.sealsRestored + '/3';
+        bannerText = 'Shadow Realm Ã‚Â· Mirrors ' + shadowState.alignedCount + '/3 Ã‚Â· Light Seals ' + shadowState.sealsRestored + '/3';
       }
     } else if (refractionState.enabled) {
       const targetCrystal = refractionState.crystals.find(function (c) {
         return c.id === (carillonState.hoveredCrystalId || playerStatus.nearbyCrystalId);
       });
       if (refractionState.isSolved) {
-        bannerText = 'âœ¨ Refracted Storm Path Complete Â· Storm Receiver Charged';
+        bannerText = 'Ã¢Å“Â¨ Refracted Storm Path Complete Ã‚Â· Storm Receiver Charged';
         bannerBorder = 'rgba(244, 195, 92, 0.85)';
         bannerColor = PALETTE.goldBright;
       } else if (targetCrystal) {
         const aligned = targetCrystal.angleIndex === targetCrystal.targetAngleIndex;
-        bannerText = targetCrystal.label + ' Â· ' + (aligned ? 'Aligned âœ“' : 'Click or [E] to Rotate');
+        bannerText = targetCrystal.label + ' Ã‚Â· ' + (aligned ? 'Aligned Ã¢Å“â€œ' : 'Click or [E] to Rotate');
         bannerBorder = aligned ? 'rgba(244, 195, 92, 0.85)' : 'rgba(99, 216, 203, 0.78)';
         bannerColor = aligned ? PALETTE.goldBright : '#8eeae0';
       } else {
@@ -7727,8 +7771,8 @@
       });
       const showActive = carillonState.activeNote.timer > 0 && carillonState.activeNote.note;
       bannerText = showActive
-        ? 'â™ª Resonating: ' + carillonState.activeNote.label + ' Â· ' + carillonState.activeNote.note + ' (' + Math.round(carillonState.activeNote.frequency) + ' Hz)'
-        : (selectedBell ? 'Selected Bell: [' + selectedBell.hotkey + '] ' + selectedBell.label + ' Â· ' + selectedBell.note + ' (' + Math.round(selectedBell.frequency) + ' Hz)' : '');
+        ? 'Ã¢â„¢Âª Resonating: ' + carillonState.activeNote.label + ' Ã‚Â· ' + carillonState.activeNote.note + ' (' + Math.round(carillonState.activeNote.frequency) + ' Hz)'
+        : (selectedBell ? 'Selected Bell: [' + selectedBell.hotkey + '] ' + selectedBell.label + ' Ã‚Â· ' + selectedBell.note + ' (' + Math.round(selectedBell.frequency) + ' Hz)' : '');
       if (showActive) {
         bannerBorder = hexToRgba(carillonState.activeNote.color, 0.85);
         bannerColor = carillonState.activeNote.color;
@@ -7775,10 +7819,10 @@
 
       if (chordState.isSolved) {
         ctx.fillStyle = PALETTE.goldBright;
-        ctx.fillText('âœ¨ C Major Chord Resonates (C4 Â· E4 Â· G4)', WORLD_WIDTH * 0.5, ry + 20);
+        ctx.fillText('Ã¢Å“Â¨ C Major Chord Resonates (C4 Ã‚Â· E4 Ã‚Â· G4)', WORLD_WIDTH * 0.5, ry + 20);
       } else if (chordState.status === 'failed' && chordState.feedbackTimer > 0) {
         ctx.fillStyle = PALETTE.dangerRed;
-        ctx.fillText(chordState.statusMessage || 'Attempt reset â€” try C4, E4, G4', WORLD_WIDTH * 0.5, ry + 20);
+        ctx.fillText(chordState.statusMessage || 'Attempt reset Ã¢â‚¬â€ try C4, E4, G4', WORLD_WIDTH * 0.5, ry + 20);
       } else {
         ctx.textAlign = 'left';
         ctx.fillStyle = PALETTE.silverMuted;
@@ -7802,7 +7846,7 @@
 
           ctx.textAlign = 'center';
           ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
-          ctx.fillText(reqNote + (isReg ? ' âœ“' : ''), sx + 23, sy + 14);
+          ctx.fillText(reqNote + (isReg ? ' Ã¢Å“â€œ' : ''), sx + 23, sy + 14);
         }
 
         if (chordState.isActive) {
@@ -7842,7 +7886,7 @@
       if (harborState.beaconLit) {
         ctx.textAlign = 'center';
         ctx.fillStyle = PALETTE.goldBright;
-        ctx.fillText('âœ¨ Harbor Beacon Lit (C4 Â· E4 Â· B4) Â· Relics ' + harborState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
+        ctx.fillText('Ã¢Å“Â¨ Harbor Beacon Lit (C4 Ã‚Â· E4 Ã‚Â· B4) Ã‚Â· Relics ' + harborState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
       } else {
         const isStage1 = !harborState.bridgeUnlocked;
         const notes = isStage1 ? harborState.bridgeNotes : harborState.beaconNotes;
@@ -7869,7 +7913,7 @@
           ctx.stroke();
           ctx.textAlign = 'center';
           ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
-          ctx.fillText(reqNote + (isReg ? ' âœ“' : ''), sx + 23, sy + 14);
+          ctx.fillText(reqNote + (isReg ? ' Ã¢Å“â€œ' : ''), sx + 23, sy + 14);
         }
 
         ctx.textAlign = 'right';
@@ -7902,11 +7946,11 @@
       if (cavernState.centralCrystal.activated) {
         ctx.textAlign = 'center';
         ctx.fillStyle = PALETTE.goldBright;
-        ctx.fillText('âœ¨ Central Crystal Awakened Â· Relics ' + cavernState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
+        ctx.fillText('Ã¢Å“Â¨ Central Crystal Awakened Ã‚Â· Relics ' + cavernState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
       } else if (cavernState.resonanceDoorOpen) {
         ctx.textAlign = 'center';
         ctx.fillStyle = '#8eeae0';
-        ctx.fillText('Resonance Door Open Â· Activate Central Crystal â†’', WORLD_WIDTH * 0.5, ry + 20);
+        ctx.fillText('Resonance Door Open Ã‚Â· Activate Central Crystal Ã¢â€ â€™', WORLD_WIDTH * 0.5, ry + 20);
       } else if (!cavernState.echoSolved) {
         ctx.textAlign = 'left';
         ctx.fillStyle = PALETTE.silverMuted;
@@ -7926,7 +7970,7 @@
           ctx.stroke();
           ctx.textAlign = 'center';
           ctx.fillStyle = (isDone || isCur) ? PALETTE.goldBright : PALETTE.silverMuted;
-          ctx.fillText(reqNote + (isDone ? ' âœ“' : ''), sx + 24, sy + 14);
+          ctx.fillText(reqNote + (isDone ? ' Ã¢Å“â€œ' : ''), sx + 24, sy + 14);
         }
         ctx.textAlign = 'right';
         ctx.fillStyle = '#8eeae0';
@@ -7949,7 +7993,7 @@
           ctx.stroke();
           ctx.textAlign = 'center';
           ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
-          ctx.fillText(reqNote + (isReg ? ' âœ“' : ''), sx + 23, sy + 14);
+          ctx.fillText(reqNote + (isReg ? ' Ã¢Å“â€œ' : ''), sx + 23, sy + 14);
         }
         const winLen = (currentLevel.puzzle && currentLevel.puzzle.timeWindow) || 4.5;
         const rem = cavernState.doorWindowRemaining;
@@ -7983,11 +8027,11 @@
       if (sanctuaryState.centralAltar.activated) {
         ctx.textAlign = 'center';
         ctx.fillStyle = PALETTE.goldBright;
-        ctx.fillText('âœ¨ Final Resonance Awakened Â· Relics ' + sanctuaryState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
+        ctx.fillText('Ã¢Å“Â¨ Final Resonance Awakened Ã‚Â· Relics ' + sanctuaryState.relicsCollected + '/3', WORLD_WIDTH * 0.5, ry + 20);
       } else if (sanctuaryState.gate2Open) {
         ctx.textAlign = 'center';
         ctx.fillStyle = '#8eeae0';
-        ctx.fillText('Tower Unsealed Â· Activate Central Resonance Altar â†’', WORLD_WIDTH * 0.5, ry + 20);
+        ctx.fillText('Tower Unsealed Ã‚Â· Activate Central Resonance Altar Ã¢â€ â€™', WORLD_WIDTH * 0.5, ry + 20);
       } else {
         const stageNum = !sanctuaryState.ancientSolved ? 1 : (!sanctuaryState.chamberSolved ? 2 : 3);
         const labelText = stageNum === 1 ? 'Ancient Bells:' : (stageNum === 2 ? 'Chamber:' : 'Gate II:');
@@ -8016,7 +8060,7 @@
           ctx.stroke();
           ctx.textAlign = 'center';
           ctx.fillStyle = isReg ? PALETTE.goldBright : PALETTE.silverMuted;
-          ctx.fillText(reqNote + (isReg ? ' âœ“' : ''), sx + 22, sy + 14);
+          ctx.fillText(reqNote + (isReg ? ' Ã¢Å“â€œ' : ''), sx + 22, sy + 14);
         }
 
         ctx.textAlign = 'right';
@@ -8038,7 +8082,7 @@
     let by = playerStatus.y - 18;
 
     if (gateStatus.isOpen && playerStatus.atGate) {
-      label = 'Press E / Enter Â· Enter Gate';
+      label = 'Press E / Enter Ã‚Â· Enter Gate';
       bx = gateStatus.x + gateStatus.width * 0.5;
       by = gateStatus.y - 18;
     } else if (shadowState.enabled && shadowState.nearbySealId) {
@@ -8047,8 +8091,8 @@
       });
       if (seal) {
         label = seal.restored
-          ? seal.shortLabel + ' Â· Restored âœ“'
-          : (seal.illuminated ? 'Press E / Enter Â· Restore ' + seal.shortLabel : seal.shortLabel + ' Â· Align Mirror First');
+          ? seal.shortLabel + ' Ã‚Â· Restored Ã¢Å“â€œ'
+          : (seal.illuminated ? 'Press E / Enter Ã‚Â· Restore ' + seal.shortLabel : seal.shortLabel + ' Ã‚Â· Align Mirror First');
         bx = seal.x;
         by = seal.y - 44;
       }
@@ -8057,28 +8101,33 @@
         return m.id === playerStatus.nearbyCrystalId;
       });
       if (mirror) {
-        label = 'Press E / Enter Â· Rotate ' + mirror.label;
+        label = 'Press E / Enter Ã‚Â· Rotate ' + mirror.label;
         bx = mirror.x;
         by = mirror.y - 44;
       }
     } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'echo-totem') {
-      label = 'Press E / Enter Â· Sound Echo Totem';
+      label = 'Press E / Enter Ã‚Â· Sound Echo Totem';
       bx = cavernState.echoTotem.x;
       by = cavernState.echoTotem.y - 46;
     } else if (cavernState.enabled && playerStatus.nearbyMechanismId === 'central-crystal') {
-      label = 'Press E / Enter Â· Activate Central Crystal';
+      label = 'Press E / Enter Ã‚Â· Activate Central Crystal';
       bx = cavernState.centralCrystal.x;
       by = cavernState.centralCrystal.y - 48;
     } else if (sanctuaryState.enabled && playerStatus.nearbyMechanismId === 'central-altar') {
-      label = 'Press E / Enter Â· Restore Final Resonance';
+      label = 'Press E / Enter Ã‚Â· Restore Final Resonance';
       bx = sanctuaryState.centralAltar.x;
       by = sanctuaryState.centralAltar.y - 48;
-    } else if (refractionState.enabled && playerStatus.nearbyCrystalId) {
+    } else if (celestialState.enabled && playerStatus.nearbyMechanismId === 'celestial-crystal') {
+      label = celestialState.crystal.activated
+        ? 'Celestial Crystal Awakened'
+        : 'Press E / Enter Â· Awaken Celestial Crystal';
+      bx = celestialState.crystal.x;
+      by = celestialState.crystal.y - 48;    } else if (refractionState.enabled && playerStatus.nearbyCrystalId) {
       const crystal = refractionState.crystals.find(function (c) {
         return c.id === playerStatus.nearbyCrystalId;
       });
       if (crystal) {
-        label = 'Press E / Enter Â· Rotate ' + crystal.label;
+        label = 'Press E / Enter Ã‚Â· Rotate ' + crystal.label;
         bx = crystal.x;
         by = crystal.y - crystal.radius - 40;
       }
@@ -8087,7 +8136,7 @@
         return b.id === playerStatus.nearbyBellId;
       });
       if (bell) {
-        label = 'Press E / Enter / F Â· Strike ' + bell.label + ' (' + bell.note + ')';
+        label = 'Press E / Enter / F Ã‚Â· Strike ' + bell.label + ' (' + bell.note + ')';
         bx = bell.x;
         by = bell.y - bell.radius - 42;
       }
@@ -8128,7 +8177,7 @@
         borderColor = 'rgba(244, 195, 92, 0.85)';
         textColor = PALETTE.goldBright;
       } else if (gateStatus.lockState === 'resonating') {
-        hint = 'Light Pierces the Darkness! Unsealing the Shadow Gateâ€¦';
+        hint = 'Light Pierces the Darkness! Unsealing the Shadow GateÃ¢â‚¬Â¦';
         borderColor = 'rgba(99, 216, 203, 0.85)';
         textColor = '#8eeae0';
       } else if (!shadowState.barrier1Open) {
@@ -8148,16 +8197,16 @@
         borderColor = 'rgba(244, 195, 92, 0.85)';
         textColor = PALETTE.goldBright;
       } else if (gateStatus.lockState === 'resonating') {
-        hint = 'All Sanctuary Bells Sing Together! Awakening The Final Resonance Portalâ€¦';
+        hint = 'All Sanctuary Bells Sing Together! Awakening The Final Resonance PortalÃ¢â‚¬Â¦';
         borderColor = 'rgba(99, 216, 203, 0.85)';
         textColor = '#8eeae0';
       } else if (!sanctuaryState.ancientSolved) {
-        hint = 'Stage 1: Strike or click the Three Ancient Bells (C4 Â· E4 Â· B4) to unseal Resonance Gate I.';
+        hint = 'Stage 1: Strike or click the Three Ancient Bells (C4 Ã‚Â· E4 Ã‚Â· B4) to unseal Resonance Gate I.';
       } else if (!sanctuaryState.chamberSolved) {
-        hint = 'Stage 2: Play the Harmonic Chamber chord (C4 Â· E4 Â· G4 Â· B4) within 6.5s (' +
+        hint = 'Stage 2: Play the Harmonic Chamber chord (C4 Ã‚Â· E4 Ã‚Â· G4 Ã‚Â· B4) within 6.5s (' +
           sanctuaryState.relicsCollected + '/3 Relics).';
       } else if (!sanctuaryState.gate2Open) {
-        hint = 'Stage 3: Play D4 Â· G4 Â· E4 within 6.0s to unseal Resonance Gate II & the Tower Bridge.';
+        hint = 'Stage 3: Play D4 Ã‚Â· G4 Ã‚Â· E4 within 6.0s to unseal Resonance Gate II & the Tower Bridge.';
       } else {
         hint = 'Stage 4: Reach the Central Resonance Altar & press E / Click to restore the source of resonance!';
         borderColor = 'rgba(99, 216, 203, 0.78)';
@@ -8168,14 +8217,14 @@
         borderColor = 'rgba(244, 195, 92, 0.72)';
         textColor = PALETTE.goldBright;
       } else if (gateStatus.lockState === 'resonating') {
-        hint = 'Central Crystal Awakened! Unsealing the Crystal Gateâ€¦';
+        hint = 'Central Crystal Awakened! Unsealing the Crystal GateÃ¢â‚¬Â¦';
         borderColor = 'rgba(99, 216, 203, 0.78)';
         textColor = '#8eeae0';
       } else if (!cavernState.echoSolved) {
-        hint = 'Stage 1: Trigger Echo Totem (E/Click) & play C4 â†’ G4 â†’ E4 in order to unveil the Hidden Vault.';
+        hint = 'Stage 1: Trigger Echo Totem (E/Click) & play C4 Ã¢â€ â€™ G4 Ã¢â€ â€™ E4 in order to unveil the Hidden Vault.';
       } else if (!cavernState.resonanceDoorOpen) {
-        hint = 'Stage 2: Play D4 Â· E4 Â· B4 within 4.5s to open the Resonance Door (' +
-          cavernState.doorRegistered.length + '/3 Â· ' + cavernState.relicsCollected + '/3 Relics).';
+        hint = 'Stage 2: Play D4 Ã‚Â· E4 Ã‚Â· B4 within 4.5s to open the Resonance Door (' +
+          cavernState.doorRegistered.length + '/3 Ã‚Â· ' + cavernState.relicsCollected + '/3 Relics).';
       } else {
         hint = 'Stage 3: Enter the eastern Sanctuary & press E / Click the Central Crystal!';
         borderColor = 'rgba(99, 216, 203, 0.72)';
@@ -8186,13 +8235,13 @@
         borderColor = 'rgba(244, 195, 92, 0.72)';
         textColor = PALETTE.goldBright;
       } else if (gateStatus.lockState === 'resonating') {
-        hint = 'Harbor Beacon Awakened! Unsealing the Harbor Gateâ€¦';
+        hint = 'Harbor Beacon Awakened! Unsealing the Harbor GateÃ¢â‚¬Â¦';
         borderColor = 'rgba(99, 216, 203, 0.78)';
         textColor = '#8eeae0';
       } else if (!harborState.bridgeUnlocked) {
         hint = 'Stage 1: Play D4 + G4 within 4.5s to lower the Drawbridge (Strike C4 to unseal Smuggler Loft!).';
       } else {
-        hint = 'Stage 2: Play C4 Â· E4 Â· B4 within 4.5s to awaken the Forgotten Beacon (' +
+        hint = 'Stage 2: Play C4 Ã‚Â· E4 Ã‚Â· B4 within 4.5s to awaken the Forgotten Beacon (' +
           harborState.relicsCollected + '/3 Relics).';
       }
     } else if (currentLevelIndex === 1) {
@@ -8201,11 +8250,11 @@
         borderColor = 'rgba(244, 195, 92, 0.72)';
         textColor = PALETTE.goldBright;
       } else if (gateStatus.lockState === 'resonating') {
-        hint = 'Light Path Connected! The Storm Receiver is unsealing the Lantern Gateâ€¦';
+        hint = 'Light Path Connected! The Storm Receiver is unsealing the Lantern GateÃ¢â‚¬Â¦';
         borderColor = 'rgba(99, 216, 203, 0.78)';
         textColor = '#8eeae0';
       } else {
-        hint = 'Objective: Climb the ledges & align Prism Iâ€“III (Click or E) to reach the Storm Receiver (' +
+        hint = 'Objective: Climb the ledges & align Prism IÃ¢â‚¬â€œIII (Click or E) to reach the Storm Receiver (' +
           refractionState.alignedCount + '/3 aligned).';
       }
     } else if (gateStatus.lockState === 'unlocked') {
@@ -8213,13 +8262,13 @@
       borderColor = 'rgba(244, 195, 92, 0.72)';
       textColor = PALETTE.goldBright;
     } else if (gateStatus.lockState === 'resonating') {
-      hint = 'Harmonic Resonance Achieved! The Beacon-Prism is unsealing the Lantern Gateâ€¦';
+      hint = 'Harmonic Resonance Achieved! The Beacon-Prism is unsealing the Lantern GateÃ¢â‚¬Â¦';
       borderColor = 'rgba(99, 216, 203, 0.78)';
       textColor = '#8eeae0';
     } else if (!guidanceState.hasStruckAnyBell) {
-      hint = 'Objective: Explore the tower & strike any bell ([1]â€“[5], Click, or E near a bell).';
+      hint = 'Objective: Explore the tower & strike any bell ([1]Ã¢â‚¬â€œ[5], Click, or E near a bell).';
     } else {
-      hint = 'Objective: Play the C Major triad (C4 Â· E4 Â· G4) in any order within 4 seconds (' +
+      hint = 'Objective: Play the C Major triad (C4 Ã‚Â· E4 Ã‚Â· G4) in any order within 4 seconds (' +
         guidanceState.bellsDiscovered.length + '/5 bells explored).';
     }
 
@@ -8292,21 +8341,21 @@
     if (gateStatus.lockState === 'unlocked') {
       return shadowState.enabled ? 'Enter Shadow Gate' : 'Enter Lantern Gate';
     }
-    if (gateStatus.lockState === 'resonating') return 'Gate Unsealingâ€¦';
+    if (gateStatus.lockState === 'resonating') return 'Gate UnsealingÃ¢â‚¬Â¦';
     if (harborState.enabled) {
       return harborState.bridgeUnlocked
-        ? 'Light Beacon (C4 Â· E4 Â· B4)'
+        ? 'Light Beacon (C4 Ã‚Â· E4 Ã‚Â· B4)'
         : 'Lower Drawbridge (D4 + G4)';
     }
     if (cavernState.enabled) {
-      if (!cavernState.echoSolved) return 'Answer Echo (C4 â†’ G4 â†’ E4)';
-      if (!cavernState.resonanceDoorOpen) return 'Open Door (D4 Â· E4 Â· B4)';
+      if (!cavernState.echoSolved) return 'Answer Echo (C4 Ã¢â€ â€™ G4 Ã¢â€ â€™ E4)';
+      if (!cavernState.resonanceDoorOpen) return 'Open Door (D4 Ã‚Â· E4 Ã‚Â· B4)';
       return 'Activate Central Crystal';
     }
     if (sanctuaryState.enabled) {
-      if (!sanctuaryState.ancientSolved) return 'Ancient Bells (C4 Â· E4 Â· B4)';
-      if (!sanctuaryState.chamberSolved) return 'Chamber (C4 Â· E4 Â· G4 Â· B4)';
-      if (!sanctuaryState.gate2Open) return 'Gate II (D4 Â· G4 Â· E4)';
+      if (!sanctuaryState.ancientSolved) return 'Ancient Bells (C4 Ã‚Â· E4 Ã‚Â· B4)';
+      if (!sanctuaryState.chamberSolved) return 'Chamber (C4 Ã‚Â· E4 Ã‚Â· G4 Ã‚Â· B4)';
+      if (!sanctuaryState.gate2Open) return 'Gate II (D4 Ã‚Â· G4 Ã‚Â· E4)';
       return 'Awaken Core Altar';
     }
     if (shadowState.enabled) {
@@ -8316,7 +8365,7 @@
     }
     return refractionState.enabled
       ? 'Align 3 Prism Crystals'
-      : 'Play C Major (C4 Â· E4 Â· G4)';
+      : 'Play C Major (C4 Ã‚Â· E4 Ã‚Â· G4)';
   }
 
   const hudCache = {};
@@ -8345,8 +8394,8 @@
 
     syncGamePhase();
 
-    const shortLevelName = currentLevel.name.replace(/^[IVX]+\s*Â·\s*/, '');
-    setHudText(uiElements.hudLevel, 'level', 'Level ' + currentLevel.id + ' Â· ' + shortLevelName);
+    const shortLevelName = currentLevel.name.replace(/^[IVX]+\s*Ã‚Â·\s*/, '');
+    setHudText(uiElements.hudLevel, 'level', 'Level ' + currentLevel.id + ' Ã‚Â· ' + shortLevelName);
 
     const phaseLabels = {
       title: 'Standby',
@@ -8391,45 +8440,45 @@
     if (chordState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Carillon Chord');
       if (chordState.isSolved) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', chordState.chordName + ' Â· Solved âœ“');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', chordState.chordName + ' Ã‚Â· Solved Ã¢Å“â€œ');
       } else if (chordState.isActive) {
         setHudText(uiElements.hudPuzzle, 'puzzleVal',
-          chordState.registeredNotes.length + ' / ' + chordState.requiredNotes.length + ' Â· ' + chordState.windowRemaining.toFixed(1) + 's');
+          chordState.registeredNotes.length + ' / ' + chordState.requiredNotes.length + ' Ã‚Â· ' + chordState.windowRemaining.toFixed(1) + 's');
       } else {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', '0 / ' + chordState.requiredNotes.length + ' Â· C4 E4 G4');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', '0 / ' + chordState.requiredNotes.length + ' Ã‚Â· C4 E4 G4');
       }
     } else if (harborState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Harbor Stage');
       if (harborState.isSolved) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Beacon Lit Â· Relics ' + harborState.relicsCollected + '/3 âœ“');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Beacon Lit Ã‚Â· Relics ' + harborState.relicsCollected + '/3 Ã¢Å“â€œ');
       } else if (!harborState.bridgeUnlocked) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Bridge ' + harborState.bridgeRegistered.length + '/2 Â· Relics ' + harborState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Bridge ' + harborState.bridgeRegistered.length + '/2 Ã‚Â· Relics ' + harborState.relicsCollected + '/3');
       } else {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Beacon ' + harborState.beaconRegistered.length + '/3 Â· Relics ' + harborState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Beacon ' + harborState.beaconRegistered.length + '/3 Ã‚Â· Relics ' + harborState.relicsCollected + '/3');
       }
     } else if (cavernState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Cavern Stage');
       if (cavernState.isSolved) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Crystal Lit Â· Relics ' + cavernState.relicsCollected + '/3 âœ“');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Crystal Lit Ã‚Â· Relics ' + cavernState.relicsCollected + '/3 Ã¢Å“â€œ');
       } else if (!cavernState.echoSolved) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Echo ' + cavernState.echoEntered.length + '/3 Â· Relics ' + cavernState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Echo ' + cavernState.echoEntered.length + '/3 Ã‚Â· Relics ' + cavernState.relicsCollected + '/3');
       } else if (!cavernState.resonanceDoorOpen) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Door ' + cavernState.doorRegistered.length + '/3 Â· Relics ' + cavernState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Door ' + cavernState.doorRegistered.length + '/3 Ã‚Â· Relics ' + cavernState.relicsCollected + '/3');
       } else {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Sanctuary Â· Relics ' + cavernState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Sanctuary Ã‚Â· Relics ' + cavernState.relicsCollected + '/3');
       }
     } else if (sanctuaryState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Sanctuary');
       if (sanctuaryState.isSolved) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Core Restored Â· Relics ' + sanctuaryState.relicsCollected + '/3 âœ“');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Core Restored Ã‚Â· Relics ' + sanctuaryState.relicsCollected + '/3 Ã¢Å“â€œ');
       } else if (!sanctuaryState.ancientSolved) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Bells ' + sanctuaryState.ancientAwakened.length + '/3 Â· Relics ' + sanctuaryState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Bells ' + sanctuaryState.ancientAwakened.length + '/3 Ã‚Â· Relics ' + sanctuaryState.relicsCollected + '/3');
       } else if (!sanctuaryState.chamberSolved) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Chamber ' + sanctuaryState.chamberRegistered.length + '/4 Â· Relics ' + sanctuaryState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Chamber ' + sanctuaryState.chamberRegistered.length + '/4 Ã‚Â· Relics ' + sanctuaryState.relicsCollected + '/3');
       } else if (!sanctuaryState.gate2Open) {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Gate II ' + sanctuaryState.gateRegistered.length + '/3 Â· Relics ' + sanctuaryState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Gate II ' + sanctuaryState.gateRegistered.length + '/3 Ã‚Â· Relics ' + sanctuaryState.relicsCollected + '/3');
       } else {
-        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Core Altar Â· Relics ' + sanctuaryState.relicsCollected + '/3');
+        setHudText(uiElements.hudPuzzle, 'puzzleVal', 'Core Altar Ã‚Â· Relics ' + sanctuaryState.relicsCollected + '/3');
       }
     } else if (shadowState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Light Seals');
@@ -8437,13 +8486,13 @@
         uiElements.hudPuzzle,
         'puzzleVal',
         shadowState.isSolved
-          ? shadowState.totalSeals + ' / ' + shadowState.totalSeals + ' Â· Restored âœ“'
+          ? shadowState.totalSeals + ' / ' + shadowState.totalSeals + ' Ã‚Â· Restored Ã¢Å“â€œ'
           : shadowState.sealsRestored + ' / ' + shadowState.totalSeals
       );
     } else if (refractionState.enabled) {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Prism Refraction');
       setHudText(uiElements.hudPuzzle, 'puzzleVal', refractionState.isSolved
-        ? refractionState.crystals.length + ' / ' + refractionState.crystals.length + ' Â· Aligned âœ“'
+        ? refractionState.crystals.length + ' / ' + refractionState.crystals.length + ' Ã‚Â· Aligned Ã¢Å“â€œ'
         : refractionState.alignedCount + ' / ' + refractionState.crystals.length + ' Prisms');
     } else {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Puzzle');
@@ -8460,11 +8509,11 @@
           return s.id === (shadowState.hoveredSealId || shadowState.nearbySealId);
         });
         if (displaySeal) {
-          setHudText(uiElements.hudNote, 'noteVal', displaySeal.shortLabel + (displaySeal.restored ? ' Â· Lit' : (displaySeal.illuminated ? ' Â· Ready' : ' Â· Dim')));
+          setHudText(uiElements.hudNote, 'noteVal', displaySeal.shortLabel + (displaySeal.restored ? ' Ã‚Â· Lit' : (displaySeal.illuminated ? ' Ã‚Â· Ready' : ' Ã‚Â· Dim')));
           setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', displaySeal.restored);
         } else if (displayMirror) {
           const isAligned = displayMirror.angleIndex === displayMirror.targetAngleIndex;
-          setHudText(uiElements.hudNote, 'noteVal', displayMirror.label + (isAligned ? ' Â· Aligned' : ' Â· Aim'));
+          setHudText(uiElements.hudNote, 'noteVal', displayMirror.label + (isAligned ? ' Ã‚Â· Aligned' : ' Ã‚Â· Aim'));
           setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', isAligned);
         } else {
           setHudText(uiElements.hudNote, 'noteVal', 'Mirrors ' + shadowState.alignedCount + ' / ' + shadowState.mirrors.length);
@@ -8477,7 +8526,7 @@
         });
         if (displayCrystal) {
           const isAligned = displayCrystal.angleIndex === displayCrystal.targetAngleIndex;
-          setHudText(uiElements.hudNote, 'noteVal', displayCrystal.label + (isAligned ? ' Â· Aligned' : ' Â· Aim'));
+          setHudText(uiElements.hudNote, 'noteVal', displayCrystal.label + (isAligned ? ' Ã‚Â· Aligned' : ' Ã‚Â· Aim'));
           setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', isAligned);
         } else {
           setHudText(uiElements.hudNote, 'noteVal', refractionState.isSolved ? 'Receiver Lit' : 'Refraction');
@@ -8489,13 +8538,13 @@
           return b.id === (carillonState.hoveredBellId || carillonState.selectedBellId);
         });
         if (carillonState.activeNote.timer > 0 && carillonState.activeNote.note) {
-          setHudText(uiElements.hudNote, 'noteVal', carillonState.activeNote.note + ' Â· ' + Math.round(carillonState.activeNote.frequency) + ' Hz');
+          setHudText(uiElements.hudNote, 'noteVal', carillonState.activeNote.note + ' Ã‚Â· ' + Math.round(carillonState.activeNote.frequency) + ' Hz');
           setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', true);
         } else if (displayBell) {
-          setHudText(uiElements.hudNote, 'noteVal', displayBell.label + ' Â· ' + displayBell.note);
+          setHudText(uiElements.hudNote, 'noteVal', displayBell.label + ' Ã‚Â· ' + displayBell.note);
           setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', false);
         } else {
-          setHudText(uiElements.hudNote, 'noteVal', 'â€”');
+          setHudText(uiElements.hudNote, 'noteVal', 'Ã¢â‚¬â€');
           setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', false);
         }
       }
@@ -8515,7 +8564,7 @@
 
     const timeText = timer.limit > 0
       ? formatTime(timer.remaining)
-      : (timer.elapsed > 0 ? formatTime(timer.elapsed) + ' Â· Untimed' : 'Untimed');
+      : (timer.elapsed > 0 ? formatTime(timer.elapsed) + ' Ã‚Â· Untimed' : 'Untimed');
     setHudText(uiElements.hudTimer, 'timerVal', timeText);
     setHudText(uiElements.hudScore, 'scoreVal', String(score.total));
 
@@ -8523,7 +8572,7 @@
     setHudText(uiElements.pauseBtn, 'pauseLabel', isPaused ? 'Resume' : 'Pause');
     setHudAttr(uiElements.pauseBtn, 'pausePressed', 'aria-pressed', String(isPaused));
 
-    setHudText(uiElements.pauseLevelInfo, 'pauseInfo', 'Level ' + currentLevel.id + ' Â· ' + shortLevelName + ' â€” ' + objectiveText);
+    setHudText(uiElements.pauseLevelInfo, 'pauseInfo', 'Level ' + currentLevel.id + ' Ã‚Â· ' + shortLevelName + ' Ã¢â‚¬â€ ' + objectiveText);
     setHudText(
       uiElements.titleProgress,
       'titleProgress',
@@ -8631,11 +8680,11 @@
         uiElements.completeHeading.textContent = 'LEVEL 1 COMPLETED';
         uiElements.completeSummary.textContent =
           'The Beacon-Prism blazes over the dark sea once more, answering your C Major carillon ' +
-          '(' + score.total + ' resonance Â· ' + formatTime(timer.elapsed) + '). ' +
+          '(' + score.total + ' resonance Ã‚Â· ' + formatTime(timer.elapsed) + '). ' +
           'Beyond the unsealed Lantern Gate, distant lightning flickers over the outer spire.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Next Chamber Preview: Level 2 â€“ The Refracted Storm awakens across the fog-bound reef.';
+            'Next Chamber Preview: Level 2 Ã¢â‚¬â€œ The Refracted Storm awakens across the fog-bound reef.';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = '';
@@ -8646,11 +8695,11 @@
         uiElements.completeHeading.textContent = 'LEVEL 2 COMPLETED';
         uiElements.completeSummary.textContent =
           'You aligned the storm prisms, channeled the lighthouse beam to the Storm Receiver, and cleared the coastal fog ' +
-          '(' + score.total + ' resonance Â· ' + formatTime(timer.elapsed) + '). ' +
+          '(' + score.total + ' resonance Ã‚Â· ' + formatTime(timer.elapsed) + '). ' +
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Next Chamber Preview: Level 3 â€“ The Forgotten Harbor awaits beyond the outer breakwater.';
+            'Next Chamber Preview: Level 3 Ã¢â‚¬â€œ The Forgotten Harbor awaits beyond the outer breakwater.';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = '';
@@ -8662,11 +8711,11 @@
         uiElements.completeSummary.textContent =
           'You lowered the harbor drawbridge, awakened the Forgotten Beacon, and recovered ' +
           harborState.relicsCollected + ' / ' + harborState.totalRelics + ' Harbor Relics ' +
-          '(' + score.total + ' resonance Â· ' + formatTime(timer.elapsed) + '). ' +
+          '(' + score.total + ' resonance Ã‚Â· ' + formatTime(timer.elapsed) + '). ' +
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Next Chamber Preview: Level 4 â€“ The Echoing Caverns descend beneath the sea-cliffs.';
+            'Next Chamber Preview: Level 4 Ã¢â‚¬â€œ The Echoing Caverns descend beneath the sea-cliffs.';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = '';
@@ -8678,11 +8727,11 @@
         uiElements.completeSummary.textContent =
           'You answered the Echo Totem, unsealed the Resonance Door, awakened the Central Crystal, and gathered ' +
           cavernState.relicsCollected + ' / ' + cavernState.totalRelics + ' Cavern Relics ' +
-          '(' + score.total + ' resonance Â· ' + formatTime(timer.elapsed) + '). ' +
+          '(' + score.total + ' resonance Ã‚Â· ' + formatTime(timer.elapsed) + '). ' +
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Next Chamber Preview: Level 5 â€“ The Final Resonance awaits inside the Celestial Sanctuary!';
+            'Next Chamber Preview: Level 5 Ã¢â‚¬â€œ The Final Resonance awaits inside the Celestial Sanctuary!';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = '';
@@ -8695,11 +8744,11 @@
         uiElements.completeHeading.textContent = 'LEVEL 5 COMPLETED';
         uiElements.completeSummary.textContent =
           'You awakened the Three Ancient Bells, harmonized the Chamber, opened the Resonance Gates, and ignited the Central Tower ' +
-          '(' + score.total + ' resonance Â· ' + formatTime(timer.elapsed) + '). ' +
+          '(' + score.total + ' resonance Ã‚Â· ' + formatTime(timer.elapsed) + '). ' +
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Next Chamber Preview: Level 6 â€“ The Shadow Realm lies swallowed in darkness beyond the resonance chambers!';
+            'Next Chamber Preview: Level 6 Ã¢â‚¬â€œ The Shadow Realm lies swallowed in darkness beyond the resonance chambers!';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = '';
@@ -8713,11 +8762,11 @@
         uiElements.completeSummary.textContent =
           'You bent starlight across the dark ruins, banished the creeping shadows, and restored all ' +
           shadowState.sealsRestored + ' / ' + shadowState.totalSeals + ' Light Seals ' +
-          '(' + score.total + ' resonance Â· ' + formatTime(timer.elapsed) + '). ' +
+          '(' + score.total + ' resonance Ã‚Â· ' + formatTime(timer.elapsed) + '). ' +
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Next Chamber Preview: Level 7 â€“ The Celestial Temple (unlocked for future milestone).';
+            'Next Chamber Preview: Level 7 Ã¢â‚¬â€œ The Celestial Temple (unlocked for future milestone).';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = 'none';
@@ -8730,9 +8779,9 @@
       uiElements.completeHeading.textContent = 'THE FINAL RESONANCE RESTORED';
       uiElements.completeSummary.textContent =
         'All five chambers sing as one living carillon across sea, harbor, cavern, and celestial spire ' +
-        '(' + score.total + ' resonance Â· ' + sanctuaryState.relicsCollected + '/' + sanctuaryState.totalRelics + ' Sanctuary Relics Â· ' + formatTime(timer.elapsed) + ').';
+        '(' + score.total + ' resonance Ã‚Â· ' + sanctuaryState.relicsCollected + '/' + sanctuaryState.totalRelics + ' Sanctuary Relics Ã‚Â· ' + formatTime(timer.elapsed) + ').';
       if (uiElements.completeTeaser) {
-        uiElements.completeTeaser.textContent = 'CAMPAIGN COMPLETED â€“ 5/5';
+        uiElements.completeTeaser.textContent = 'CAMPAIGN COMPLETED Ã¢â‚¬â€œ 5/5';
         uiElements.completeTeaser.style.display = '';
       }
       uiElements.nextLevelBtn.style.display = '';
@@ -9204,6 +9253,7 @@
         cavernState: cavernState,
         sanctuaryState: sanctuaryState,
         shadowState: shadowState,
+        celestialState: celestialState,
         movingPlatforms: runtime.movingPlatforms,
         collectibles: runtime.collectibles,
         puzzleProgress: puzzleProgress,
@@ -9222,4 +9272,6 @@
     initGame();
   }
 })();
+
+
 
