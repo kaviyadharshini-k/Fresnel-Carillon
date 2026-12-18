@@ -9300,6 +9300,7 @@
     clearInputs();
     runtime.gradientCache = {};
     runtime.textWidthCache = {};
+    runtime.lastFrameTime = 0;
     runtime.initialized = false;
   }
 
@@ -9332,6 +9333,8 @@
     bindInputs();
     runtime.listenersBound = true;
     resizeCanvas();
+    transitionGameMode('title', true);
+    timer.isRunning = false;
     loadLevel(0, false);
     syncOverlays();
     updateHud();
