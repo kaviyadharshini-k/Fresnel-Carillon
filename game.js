@@ -396,16 +396,17 @@
   ];
 
   const VALID_TRANSITIONS = {
-    title: ['playing', 'level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'level6_intro'],
+    title: ['playing', 'level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'level6_intro', 'level7_intro'],
     level2_intro: ['playing', 'title'],
     level3_intro: ['playing', 'title'],
     level4_intro: ['playing', 'title'],
     level5_intro: ['playing', 'title'],
     level6_intro: ['playing', 'title'],
+    level7_intro: ['playing', 'title'],
     playing: ['paused', 'completing', 'gameover', 'timeout', 'title'],
     paused: ['playing', 'title'],
     completing: ['complete', 'victory', 'title'],
-    complete: ['level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'level6_intro', 'playing', 'title'],
+    complete: ['level2_intro', 'level3_intro', 'level4_intro', 'level5_intro', 'level6_intro', 'level7_intro', 'playing', 'title'],
     gameover: ['playing', 'title'],
     timeout: ['playing', 'title'],
     victory: ['playing', 'title']
@@ -743,6 +744,7 @@
     level4IntroScreen: null,
     level5IntroScreen: null,
     level6IntroScreen: null,
+    level7IntroScreen: null,
     gameoverScreen: null,
     gameoverReplayBtn: null,
     gameoverTitleBtn: null,
@@ -761,6 +763,8 @@
     level5IntroTitleBtn: null,
     beginLevel6Btn: null,
     level6IntroTitleBtn: null,
+    beginLevel7Btn: null,
+    level7IntroTitleBtn: null,
     muteBtn: null,
     pauseBtn: null,
     resetBtn: null,
@@ -1580,7 +1584,8 @@
       gameStatus.mode === 'level3_intro' ||
       gameStatus.mode === 'level4_intro' ||
       gameStatus.mode === 'level5_intro' ||
-      gameStatus.mode === 'level6_intro'
+      gameStatus.mode === 'level6_intro' ||
+      gameStatus.mode === 'level7_intro'
     ) {
       gameStatus.phase = 'intro';
     } else if (gameStatus.mode === 'complete' || gameStatus.mode === 'victory') {
@@ -2272,12 +2277,14 @@
   function openLevel4Intro() { openLevelIntro(3); }
   function openLevel5Intro() { openLevelIntro(4); }
   function openLevel6Intro() { openLevelIntro(5); }
+  function openLevel7Intro() { openLevelIntro(6); }
 
   function beginLevel2() { beginLevel(1); }
   function beginLevel3() { beginLevel(2); }
   function beginLevel4() { beginLevel(3); }
   function beginLevel5() { beginLevel(4); }
   function beginLevel6() { beginLevel(5); }
+  function beginLevel7() { beginLevel(6); }
 
   function advanceToNextLevel() {
     if (gameStatus.mode === 'victory') {
@@ -2817,6 +2824,10 @@
     syncGamePhase();
 
     score.total += 650;
+    audioEngine.playMechanismUnlock();
+    spawnWave(celestialState.crystal.x, celestialState.crystal.y, PALETTE.goldBright);
+    spawnSparkles(celestialState.crystal.x, celestialState.crystal.y, '#8bdcff', 18);
+    spawnSparkles(celestialState.crystal.x, celestialState.crystal.y, PALETTE.goldBright, 16);
 
     addToast('Celestial Crystal Awakened! +650', celestialState.crystal.x, celestialState.crystal.y - 54, PALETTE.goldBright);
 
@@ -3360,7 +3371,9 @@
           ? 'Move near a Light Mirror or Light Seal to interact with E'
           : (cavernState.enabled
             ? 'Move near a Bell, Echo Totem, or Central Crystal (E)'
-            : (sanctuaryState.enabled ? 'Move near a Bell or Central Resonance Altar (E)' : 'Move closer to a bell to strike with E'))),
+            : (sanctuaryState.enabled
+              ? 'Move near a Bell or Central Resonance Altar (E)'
+              : (celestialState.enabled ? 'Move near the Celestial Crystal to awaken with E' : 'Move closer to a bell to strike with E')))),
       playerStatus.x + playerStatus.width * 0.5,
       playerStatus.y - 16,
       PALETTE.silverBright
@@ -3428,6 +3441,14 @@
       const clickedCrystal = findCrystalAtWorldPoint(worldX, worldY);
       if (clickedCrystal) {
         rotateCrystal(clickedCrystal);
+        return;
+      }
+    }
+
+    if (celestialState.enabled && celestialState.crystal) {
+      const cCrystal = celestialState.crystal;
+      if (distance(worldX, worldY, cCrystal.x, cCrystal.y) <= cCrystal.radius + 20) {
+        activateCelestialCrystal();
         return;
       }
     }
@@ -3714,6 +3735,10 @@
           }
         }
       }
+    }
+
+    if (celestialState.enabled && celestialState.crystal && celestialState.crystal.pulse > 0) {
+      celestialState.crystal.pulse = Math.max(0, celestialState.crystal.pulse - dt * 1.2);
     }
 
     // Update moving platforms (cargo hoists / ferries / cavern runestones)
@@ -4436,7 +4461,7 @@
       renderSanctuaryScenery(ctx);
     } else if (shadowState.enabled) {
       renderShadowScenery(ctx);
-    } else {
+    } else if (!celestialState.enabled) {
       renderFresnelTower(ctx);
       renderCoastalRocks(ctx);
     }
@@ -4473,6 +4498,9 @@
     }
     if (refractionState.enabled) {
       renderRefractionPuzzle(ctx);
+    }
+    if (celestialState.enabled && celestialState.crystal) {
+      celestialState.crystal.render(ctx);
     }
     renderCollectibles(ctx);
     renderBells(ctx);
@@ -4741,6 +4769,14 @@
         const color = this.activated ? '255, 220, 135' : '115, 205, 255';
         ctx.save();
         ctx.translate(this.x, this.y + Math.sin(t * 1.6) * 4);
+        if (this.activated || this.pulse > 0) {
+          const haloRadius = this.radius + 14 + (1 - this.pulse) * 18;
+          ctx.strokeStyle = 'rgba(255, 226, 148, ' + (0.28 + this.pulse * 0.55).toFixed(2) + ')';
+          ctx.lineWidth = 2 + this.pulse * 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, haloRadius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.shadowColor = 'rgba(' + color + ', 0.8)';
         ctx.shadowBlur = 14 + glow * 10;
         ctx.fillStyle = this.activated ? '#ffe8a5' : '#8bdcff';
@@ -4770,6 +4806,11 @@
     };
   }
   function renderBackdrop(ctx) {
+    if (celestialState.enabled) {
+      renderCelestialTempleBackground(ctx);
+      return;
+    }
+
     if (shadowState.enabled) {
       ctx.fillStyle = getCachedGradient(ctx, 'skyShadow', function (c) {
         const grad = c.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
@@ -5700,6 +5741,9 @@
       if (shadowState.enabled && shadowState.seals.length >= 3) {
         beamOriginX = shadowState.seals[2].x;
         beamOriginY = shadowState.seals[2].y - 12;
+      } else if (celestialState.enabled && celestialState.crystal) {
+        beamOriginX = celestialState.crystal.x;
+        beamOriginY = celestialState.crystal.y - 12;
       }
       const gx = gateStatus.x + gateStatus.width * 0.5;
       const gy = gateStatus.y + 18;
@@ -5984,7 +6028,7 @@
   function renderPlatforms(ctx) {
     const isHarbor = harborState.enabled;
     const isCavern = cavernState.enabled;
-    const isSanctuary = sanctuaryState.enabled;
+    const isSanctuary = sanctuaryState.enabled || celestialState.enabled;
     const isShadow = shadowState.enabled;
     for (let i = 0; i < currentLevel.platforms.length; i++) {
       const plat = currentLevel.platforms[i];
@@ -8120,9 +8164,10 @@
     } else if (celestialState.enabled && playerStatus.nearbyMechanismId === 'celestial-crystal') {
       label = celestialState.crystal.activated
         ? 'Celestial Crystal Awakened'
-        : 'Press E / Enter Â· Awaken Celestial Crystal';
+        : 'Press E / Enter · Awaken Celestial Crystal';
       bx = celestialState.crystal.x;
-      by = celestialState.crystal.y - 48;    } else if (refractionState.enabled && playerStatus.nearbyCrystalId) {
+      by = celestialState.crystal.y - 48;
+    } else if (refractionState.enabled && playerStatus.nearbyCrystalId) {
       const crystal = refractionState.crystals.find(function (c) {
         return c.id === playerStatus.nearbyCrystalId;
       });
@@ -8165,13 +8210,26 @@
   }
 
   function renderGuidanceBanner(ctx) {
-    if (gameStatus.mode !== 'playing' || currentLevelIndex > 5) return;
+    if (gameStatus.mode !== 'playing' || currentLevelIndex > 6) return;
 
     let hint = '';
     let borderColor = 'rgba(159, 178, 199, 0.3)';
     let textColor = PALETTE.silverBright;
 
-    if (currentLevelIndex === 5) {
+    if (currentLevelIndex === 6) {
+      if (gateStatus.lockState === 'unlocked') {
+        hint = 'Celestial Crystal Awakened! Step into the Lantern Gate to complete Level 7!';
+        borderColor = 'rgba(244, 195, 92, 0.85)';
+        textColor = PALETTE.goldBright;
+      } else if (gateStatus.lockState === 'resonating') {
+        hint = 'Celestial Light Radiates! Unsealing the Lantern Gate...';
+        borderColor = 'rgba(99, 216, 203, 0.85)';
+        textColor = '#8eeae0';
+      } else {
+        hint = 'Move near the Celestial Crystal & press E / Enter / Click to awaken it.';
+        borderColor = 'rgba(139, 220, 255, 0.72)';
+      }
+    } else if (currentLevelIndex === 5) {
       if (gateStatus.lockState === 'unlocked') {
         hint = 'All 3 Light Seals Restored! Step into the Shadow Gate to complete Level 6!';
         borderColor = 'rgba(244, 195, 92, 0.85)';
@@ -8327,6 +8385,7 @@
     if (gameStatus.mode === 'level4_intro') return 'Begin Level 4';
     if (gameStatus.mode === 'level5_intro') return 'Begin Level 5';
     if (gameStatus.mode === 'level6_intro') return 'Begin Level 6';
+    if (gameStatus.mode === 'level7_intro') return 'Begin Level 7';
     if (gameStatus.mode === 'paused') return 'Resume Game';
     if (gameStatus.mode === 'gameover') return 'Restart Level';
     if (gameStatus.mode === 'victory') return 'Final Resonance Restored';
@@ -8336,7 +8395,8 @@
       if (currentLevelIndex === 2) return 'Continue to Level 4';
       if (currentLevelIndex === 3) return 'Continue to Level 5';
       if (currentLevelIndex === 4) return 'Continue to Level 6';
-      return 'Level 6 Cleared';
+      if (currentLevelIndex === 5) return 'Continue to Level 7';
+      return 'Level 7 Cleared';
     }
     if (gateStatus.lockState === 'unlocked') {
       return shadowState.enabled ? 'Enter Shadow Gate' : 'Enter Lantern Gate';
@@ -8362,6 +8422,9 @@
       if (!shadowState.barrier1Open) return 'Align Mirror I & Restore Seal I';
       if (!shadowState.barrier2Open) return 'Align Mirror II & Restore Seal II';
       return 'Restore All 3 Light Seals';
+    }
+    if (celestialState.enabled) {
+      return 'Awaken Celestial Crystal';
     }
     return refractionState.enabled
       ? 'Align 3 Prism Crystals'
@@ -8494,6 +8557,13 @@
       setHudText(uiElements.hudPuzzle, 'puzzleVal', refractionState.isSolved
         ? refractionState.crystals.length + ' / ' + refractionState.crystals.length + ' Ã‚Â· Aligned Ã¢Å“â€œ'
         : refractionState.alignedCount + ' / ' + refractionState.crystals.length + ' Prisms');
+    } else if (celestialState.enabled) {
+      setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Celestial Crystal');
+      setHudText(
+        uiElements.hudPuzzle,
+        'puzzleVal',
+        celestialState.isSolved ? '1 / 1 · Awakened ✓' : '0 / 1 · Dormant'
+      );
     } else {
       setHudText(uiElements.hudPuzzleLabel, 'puzzleLabel', 'Puzzle');
       setHudText(uiElements.hudPuzzle, 'puzzleVal', puzzleProgress.currentStep + ' / ' + puzzleProgress.totalSteps);
@@ -8532,6 +8602,15 @@
           setHudText(uiElements.hudNote, 'noteVal', refractionState.isSolved ? 'Receiver Lit' : 'Refraction');
           setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', refractionState.isSolved);
         }
+      } else if (celestialState.enabled && celestialState.crystal) {
+        setHudText(uiElements.hudNoteLabel, 'noteLabel', 'Crystal State');
+        const cReady = playerStatus.nearbyMechanismId === 'celestial-crystal';
+        setHudText(
+          uiElements.hudNote,
+          'noteVal',
+          celestialState.crystal.activated ? 'Awakened · +650' : (cReady ? 'Ready (E)' : 'Dormant')
+        );
+        setHudClass(uiElements.hudNote, 'noteGold', 'is-gold', celestialState.crystal.activated || cReady);
       } else {
         setHudText(uiElements.hudNoteLabel, 'noteLabel', 'Active Note');
         const displayBell = bellStates.find(function (b) {
@@ -8593,6 +8672,8 @@
         touchLabel = 'Seal';
       } else if (shadowState.enabled) {
         touchLabel = 'Mirror';
+      } else if (celestialState.enabled) {
+        touchLabel = 'Crystal';
       }
       setHudText(uiElements.touchInteract, 'touchInteract', touchLabel);
     }
@@ -8611,6 +8692,8 @@
       uiElements.beginLevel5Btn.focus();
     } else if (gameStatus.mode === 'level6_intro' && uiElements.beginLevel6Btn) {
       uiElements.beginLevel6Btn.focus();
+    } else if (gameStatus.mode === 'level7_intro' && uiElements.beginLevel7Btn) {
+      uiElements.beginLevel7Btn.focus();
     } else if (gameStatus.mode === 'gameover' && uiElements.gameoverReplayBtn) {
       uiElements.gameoverReplayBtn.focus();
     } else if (gameStatus.mode === 'victory' && uiElements.nextLevelBtn) {
@@ -8643,6 +8726,9 @@
     }
     if (uiElements.level6IntroScreen) {
       uiElements.level6IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level6_intro');
+    }
+    if (uiElements.level7IntroScreen) {
+      uiElements.level7IntroScreen.classList.toggle('is-hidden', gameStatus.mode !== 'level7_intro');
     }
     if (uiElements.gameoverScreen) {
       uiElements.gameoverScreen.classList.toggle('is-hidden', gameStatus.mode !== 'gameover');
@@ -8756,22 +8842,39 @@
         uiElements.completeReplayBtn.style.display = '';
         uiElements.completeReplayBtn.textContent = 'Replay Level 5';
         uiElements.completeTitleBtn.textContent = 'Title Screen';
-      } else {
+      } else if (currentLevelIndex === 5) {
         uiElements.completeEyebrow.textContent = 'The Shadow Realm Awakens';
         uiElements.completeHeading.textContent = 'LEVEL 6 COMPLETED';
         uiElements.completeSummary.textContent =
           'You bent starlight across the dark ruins, banished the creeping shadows, and restored all ' +
           shadowState.sealsRestored + ' / ' + shadowState.totalSeals + ' Light Seals ' +
-          '(' + score.total + ' resonance Ã‚Â· ' + formatTime(timer.elapsed) + '). ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
           'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
         if (uiElements.completeTeaser) {
           uiElements.completeTeaser.textContent =
-            'Next Chamber Preview: Level 7 Ã¢â‚¬â€œ The Celestial Temple (unlocked for future milestone).';
+            'Next Chamber Preview: Level 7 – The Celestial Temple rises above golden clouds!';
+          uiElements.completeTeaser.style.display = '';
+        }
+        uiElements.nextLevelBtn.style.display = '';
+        uiElements.nextLevelBtn.textContent = 'Continue to Level 7';
+        uiElements.completeReplayBtn.style.display = '';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 6';
+        uiElements.completeTitleBtn.textContent = 'Title Screen';
+      } else {
+        uiElements.completeEyebrow.textContent = 'The Celestial Temple Awakens';
+        uiElements.completeHeading.textContent = 'LEVEL 7 COMPLETED';
+        uiElements.completeSummary.textContent =
+          'You awakened the Celestial Crystal and opened the Lantern Gate above the skyward spires ' +
+          '(' + score.total + ' resonance · ' + formatTime(timer.elapsed) + '). ' +
+          'Campaign Progress: ' + campaignProgress.completedLevels.length + ' / ' + TOTAL_PLANNED_LEVELS + ' chambers completed.';
+        if (uiElements.completeTeaser) {
+          uiElements.completeTeaser.textContent =
+            'Next Chamber Preview: Level 8 – The Final Resonance (unlocked for future milestone).';
           uiElements.completeTeaser.style.display = '';
         }
         uiElements.nextLevelBtn.style.display = 'none';
         uiElements.completeReplayBtn.style.display = '';
-        uiElements.completeReplayBtn.textContent = 'Replay Level 6';
+        uiElements.completeReplayBtn.textContent = 'Replay Level 7';
         uiElements.completeTitleBtn.textContent = 'Title Screen';
       }
     } else if (gameStatus.mode === 'victory') {
@@ -8951,8 +9054,13 @@
           }
         }
       }
+      const overCelestialCrystal = Boolean(
+        celestialState.enabled &&
+        celestialState.crystal &&
+        distance(pos.x, pos.y, celestialState.crystal.x, celestialState.crystal.y) <= celestialState.crystal.radius + 16
+      );
       runtime.canvas.style.cursor = (
-        hoveredBell || hoveredCrystal || hoveredMirror || hoveredSeal || overOpenGate || overCavernMech || overSanctuaryMech
+        hoveredBell || hoveredCrystal || hoveredMirror || hoveredSeal || overOpenGate || overCavernMech || overSanctuaryMech || overCelestialCrystal
       ) ? 'pointer' : 'default';
     });
 
@@ -9064,6 +9172,7 @@
     uiElements.level4IntroScreen = document.getElementById('level4-intro-screen');
     uiElements.level5IntroScreen = document.getElementById('level5-intro-screen');
     uiElements.level6IntroScreen = document.getElementById('level6-intro-screen');
+    uiElements.level7IntroScreen = document.getElementById('level7-intro-screen');
     uiElements.pauseScreen = document.getElementById('pause-screen');
     uiElements.pauseLevelInfo = document.getElementById('pause-level-info');
     uiElements.pauseMuteBtn = document.getElementById('pause-mute-btn');
@@ -9087,6 +9196,8 @@
     uiElements.level5IntroTitleBtn = document.getElementById('level5-intro-title-btn');
     uiElements.beginLevel6Btn = document.getElementById('begin-level6-btn');
     uiElements.level6IntroTitleBtn = document.getElementById('level6-intro-title-btn');
+    uiElements.beginLevel7Btn = document.getElementById('begin-level7-btn');
+    uiElements.level7IntroTitleBtn = document.getElementById('level7-intro-title-btn');
     uiElements.muteBtn = document.getElementById('mute-btn');
     uiElements.pauseBtn = document.getElementById('pause-btn');
     uiElements.resetBtn = document.getElementById('reset-btn');
@@ -9148,6 +9259,12 @@
     }
     if (uiElements.level6IntroTitleBtn) {
       uiElements.level6IntroTitleBtn.addEventListener('click', returnToTitle);
+    }
+    if (uiElements.beginLevel7Btn) {
+      uiElements.beginLevel7Btn.addEventListener('click', beginLevel7);
+    }
+    if (uiElements.level7IntroTitleBtn) {
+      uiElements.level7IntroTitleBtn.addEventListener('click', returnToTitle);
     }
     uiElements.muteBtn.addEventListener('click', toggleMute);
     if (uiElements.pauseMuteBtn) {

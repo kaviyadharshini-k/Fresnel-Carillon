@@ -87,7 +87,7 @@
             <button class="chapter-btn is-locked" type="button" data-level="4" disabled>4 · Echoing Caverns</button>
             <button class="chapter-btn is-locked" type="button" data-level="5" disabled>5 · Final Resonance</button>
             <button class="chapter-btn is-locked" type="button" data-level="6" disabled>6 · Shadow Realm</button>
-            <button class="chapter-btn is-locked is-future" type="button" data-level="7" disabled title="Chapter 7 is not yet implemented">7 · Celestial Temple (Locked)</button>
+            <button class="chapter-btn is-locked" type="button" data-level="7" disabled>7 · Celestial Temple</button>
             <button class="chapter-btn is-locked is-future" type="button" data-level="8" disabled title="Chapter 8 is not yet implemented">8 · Final Resonance (Locked)</button>
           </div>
           <div class="controls-grid" aria-label="Controls">
@@ -258,6 +258,26 @@
           <div class="overlay-actions">
             <button id="begin-level6-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 6</button>
             <button id="level6-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 7 Introduction Overlay -->
+      <section id="level7-intro-screen" class="overlay-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="level7-intro-heading">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">Level 7 · The Celestial Temple</p>
+          <h2 id="level7-intro-heading" class="overlay-title">THE CELESTIAL TEMPLE</h2>
+          <p class="overlay-subtitle">
+            Beyond the Shadow Realm drift golden temple spires suspended above a tranquil celestial sea.
+            Explore the skyward terraces and awaken the dormant <strong>Celestial Crystal</strong> to channel light into the Lantern Gate.
+          </p>
+          <div class="controls-grid" aria-label="Level 7 Objective">
+            <div class="control-item"><kbd>A</kbd> <kbd>D</kbd> / <kbd>W</kbd> <kbd>Space</kbd> <span>Explore Temple</span></div>
+            <div class="control-item"><kbd>E</kbd> / <kbd>Enter</kbd> / <kbd>Click</kbd> <span>Awaken Celestial Crystal</span></div>
+          </div>
+          <div class="overlay-actions">
+            <button id="begin-level7-btn" class="ui-btn ui-btn-primary" type="button">Begin Level 7</button>
+            <button id="level7-intro-title-btn" class="ui-btn ui-btn-ghost" type="button">Title Screen</button>
           </div>
         </div>
       </section>
