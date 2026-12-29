@@ -1,0 +1,871 @@
+/**
+ * The Fresnel Carillon — Phase 1 Foundation
+ * -----------------------------------------
+ * Sets up the HTML5 canvas, DPR-aware resizing, initialization,
+ * main animation loop, and a dark coastal lighthouse background scene.
+ *
+ * No gameplay systems, controls, or puzzle mechanics are implemented yet.
+ */
+
+(function () {
+  "use strict";
+
+  const CONFIG = {
+    maxDeltaSeconds: 0.05,
+    starCount: 115,
+    cloudCount: 9,
+    moteCount: 48,
+    horizonRatio: 0.64,
+    lighthouseXRatio: 0.76,
+    beamPeriodSeconds: 10.5,
+    statusUpdateInterval: 0.5,
+    palette: {
+      skyTop: "#040810",
+      skyUpper: "#081220",
+      skyMid: "#102033",
+      skyHorizon: "#1c3145",
+      moonCore: "#f0e8d4",
+      moonGlow: "rgba(190, 214, 238, 0.22)",
+      waterDeep: "#040911",
+      waterMid: "#091826",
+      waterSurface: "#142a3d",
+      cliffFar: "#0b141f",
+      cliffMid: "#081019",
+      cliffNear: "#04090f",
+      stoneLit: "#2d3b49",
+      stoneMid: "#1b2633",
+      stoneDark: "#0e1620",
+      copperDome: "#1d3a3a",
+      copperEdge: "#3e6b65",
+      amberCore: "#fff4cf",
+      amberMid: "#f6c86b",
+      amberGlow: "#d99234",
+    },
+  };
+
+  const state = {
+    canvas: null,
+    ctx: null,
+    statusEl: null,
+    width: 0,
+    height: 0,
+    dpr: 1,
+    elapsed: 0,
+    lastTimestamp: 0,
+    rafId: 0,
+    fpsAccumulator: 0,
+    fpsFrames: 0,
+    currentFps: 0,
+    statusTimer: 0,
+    stars: [],
+    clouds: [],
+    motes: [],
+  };
+
+  /**
+   * Deterministic-style random helper returning a float in [min, max).
+   */
+  function randRange(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  /**
+   * Pre-generate stars, cloud banks, and coastal mist motes using normalized coordinates
+   * so the scene adapts cleanly to any viewport resize.
+   */
+  function createSceneElements() {
+    state.stars = [];
+    for (let i = 0; i < CONFIG.starCount; i++) {
+      state.stars.push({
+        x: Math.random(),
+        y: randRange(0.02, CONFIG.horizonRatio - 0.06),
+        radius: randRange(0.55, 1.85),
+        alpha: randRange(0.22, 0.88),
+        twinkleSpeed: randRange(0.8, 2.8),
+        phase: randRange(0, Math.PI * 2),
+      });
+    }
+
+    state.clouds = [];
+    for (let i = 0; i < CONFIG.cloudCount; i++) {
+      const layer = i % 3;
+      state.clouds.push({
+        x: randRange(-0.2, 1.2),
+        y: randRange(0.08 + layer * 0.08, CONFIG.horizonRatio - 0.04),
+        width: randRange(0.22, 0.44),
+        height: randRange(0.045, 0.095),
+        speed: randRange(0.003, 0.0085) * (0.65 + layer * 0.35),
+        alpha: randRange(0.055, 0.13),
+        layer,
+      });
+    }
+
+    state.motes = [];
+    for (let i = 0; i < CONFIG.moteCount; i++) {
+      state.motes.push({
+        x: Math.random(),
+        y: randRange(CONFIG.horizonRatio - 0.28, 0.99),
+        radius: randRange(0.9, 2.6),
+        speedX: randRange(0.006, 0.018),
+        speedY: randRange(-0.004, 0.004),
+        alpha: randRange(0.08, 0.28),
+        phase: randRange(0, Math.PI * 2),
+      });
+    }
+  }
+
+  /**
+   * Resize the canvas backing store to match the viewport and devicePixelRatio.
+   */
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    state.dpr = dpr;
+    state.width = width;
+    state.height = height;
+
+    state.canvas.width = Math.max(1, Math.floor(width * dpr));
+    state.canvas.height = Math.max(1, Math.floor(height * dpr));
+    state.canvas.style.width = `${width}px`;
+    state.canvas.style.height = `${height}px`;
+
+    state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /**
+   * Compute key lighthouse anchor coordinates from the current viewport dimensions.
+   */
+  function getLighthouseMetrics() {
+    const w = state.width;
+    const h = state.height;
+    const horizonY = h * CONFIG.horizonRatio;
+    const scale = Math.max(0.62, Math.min(1.22, Math.min(w / 1280, h / 720)));
+
+    const cliffTopY = horizonY + 12 * scale;
+    const baseX = Math.min(w - 110 * scale, w * CONFIG.lighthouseXRatio);
+    const towerHeight = 265 * scale;
+    const towerBaseWidth = 66 * scale;
+    const towerTopWidth = 34 * scale;
+    const lanternY = cliffTopY - towerHeight - 24 * scale;
+
+    return {
+      horizonY,
+      scale,
+      cliffTopY,
+      baseX,
+      towerHeight,
+      towerBaseWidth,
+      towerTopWidth,
+      lanternX: baseX,
+      lanternY,
+    };
+  }
+
+  /**
+   * Advance ambient animations (time, clouds, mist motes, and FPS telemetry).
+   */
+  function update(dt) {
+    state.elapsed += dt;
+
+    for (let i = 0; i < state.clouds.length; i++) {
+      const cloud = state.clouds[i];
+      cloud.x += cloud.speed * dt;
+      if (cloud.x - cloud.width * 0.5 > 1.25) {
+        cloud.x = -cloud.width * 0.55;
+      }
+    }
+
+    for (let i = 0; i < state.motes.length; i++) {
+      const mote = state.motes[i];
+      mote.x += mote.speedX * dt;
+      mote.y += (mote.speedY + Math.sin(state.elapsed * 0.8 + mote.phase) * 0.0025) * dt;
+      if (mote.x > 1.05) {
+        mote.x = -0.05;
+        mote.y = randRange(CONFIG.horizonRatio - 0.25, 0.99);
+      }
+      if (mote.y < CONFIG.horizonRatio - 0.35) {
+        mote.y = 0.98;
+      } else if (mote.y > 1.02) {
+        mote.y = CONFIG.horizonRatio - 0.2;
+      }
+    }
+
+    state.fpsAccumulator += dt;
+    state.fpsFrames += 1;
+    state.statusTimer += dt;
+
+    if (state.statusTimer >= CONFIG.statusUpdateInterval) {
+      state.currentFps = Math.round(state.fpsFrames / Math.max(0.001, state.fpsAccumulator));
+      state.fpsAccumulator = 0;
+      state.fpsFrames = 0;
+      state.statusTimer = 0;
+      if (state.statusEl) {
+        state.statusEl.textContent = `Loop Active · ${state.currentFps} FPS`;
+      }
+    }
+  }
+
+  /**
+   * Draw the night sky gradient, veiled moon, stars, and drifting cloud banks.
+   */
+  function drawSky(ctx, w, h, horizonY) {
+    const p = CONFIG.palette;
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+    skyGrad.addColorStop(0, p.skyTop);
+    skyGrad.addColorStop(0.32, p.skyUpper);
+    skyGrad.addColorStop(0.72, p.skyMid);
+    skyGrad.addColorStop(1, p.skyHorizon);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, horizonY + 2);
+
+    // Subtle moon behind coastal haze
+    const moonX = w * 0.28;
+    const moonY = h * 0.24;
+    const moonRadius = Math.max(18, Math.min(34, Math.min(w, h) * 0.042));
+
+    const halo = ctx.createRadialGradient(
+      moonX,
+      moonY,
+      moonRadius * 0.4,
+      moonX,
+      moonY,
+      moonRadius * 6.5
+    );
+    halo.addColorStop(0, "rgba(220, 232, 246, 0.22)");
+    halo.addColorStop(0.28, p.moonGlow);
+    halo.addColorStop(1, "rgba(12, 24, 40, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonRadius * 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.fillStyle = p.moonCore;
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft crescent shadow overlay for atmospheric depth
+    ctx.fillStyle = p.skyUpper;
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath();
+    ctx.arc(moonX + moonRadius * 0.26, moonY - moonRadius * 0.14, moonRadius * 0.92, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Twinkling stars
+    for (let i = 0; i < state.stars.length; i++) {
+      const s = state.stars[i];
+      const twinkle = 0.65 + 0.35 * Math.sin(state.elapsed * s.twinkleSpeed + s.phase);
+      const sx = s.x * w;
+      const sy = s.y * h;
+      const fadeNearHorizon = Math.max(0, Math.min(1, (horizonY - sy) / (horizonY * 0.45)));
+      ctx.fillStyle = `rgba(228, 236, 248, ${(s.alpha * twinkle * fadeNearHorizon).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft drifting cloud strata
+    for (let i = 0; i < state.clouds.length; i++) {
+      const c = state.clouds[i];
+      const cx = c.x * w;
+      const cy = c.y * h;
+      const rx = c.width * w * 0.5;
+      const ry = c.height * h * 0.5;
+
+      const grad = ctx.createRadialGradient(cx, cy, ry * 0.15, cx, cy, rx);
+      grad.addColorStop(0, `rgba(116, 146, 176, ${c.alpha})`);
+      grad.addColorStop(0.55, `rgba(42, 66, 92, ${c.alpha * 0.55})`);
+      grad.addColorStop(1, "rgba(10, 20, 32, 0)");
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Draw far horizon haze and subtle distant coastal ridge on the opposite side.
+   */
+  function drawDistantHeadland(ctx, w, horizonY) {
+    // Horizon mist band
+    const mistGrad = ctx.createLinearGradient(0, horizonY - 68, 0, horizonY + 18);
+    mistGrad.addColorStop(0, "rgba(28, 49, 69, 0)");
+    mistGrad.addColorStop(0.6, "rgba(54, 82, 108, 0.22)");
+    mistGrad.addColorStop(1, "rgba(20, 38, 56, 0.35)");
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, horizonY - 68, w, 86);
+
+    // Distant headland silhouette across the bay
+    ctx.fillStyle = "#0a1522";
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 2);
+    ctx.lineTo(0, horizonY - 24);
+    ctx.quadraticCurveTo(w * 0.08, horizonY - 40, w * 0.16, horizonY - 28);
+    ctx.quadraticCurveTo(w * 0.26, horizonY - 12, w * 0.36, horizonY + 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /**
+   * Draw the rolling dark sea, moonlight track, and warm sweeping Fresnel reflections.
+   */
+  function drawOcean(ctx, w, h, horizonY, beamSweep, metrics) {
+    const p = CONFIG.palette;
+    const oceanHeight = h - horizonY;
+
+    const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+    waterGrad.addColorStop(0, p.waterSurface);
+    waterGrad.addColorStop(0.28, p.waterMid);
+    waterGrad.addColorStop(1, p.waterDeep);
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, horizonY, w, oceanHeight);
+
+    // Moonlight shimmer column on the left side of the bay
+    const moonX = w * 0.28;
+    const moonReflectCount = 26;
+    for (let i = 0; i < moonReflectCount; i++) {
+      const t = i / moonReflectCount;
+      const y = horizonY + t * oceanHeight * 0.92;
+      const wave = Math.sin(state.elapsed * 1.6 + i * 1.15);
+      const halfWidth = (18 + t * 90) * (0.7 + 0.3 * Math.abs(wave));
+      const x = moonX + wave * (10 + t * 24);
+      const alpha = (1 - t * 0.72) * (0.06 + 0.06 * Math.abs(Math.cos(state.elapsed * 1.2 + i)));
+      ctx.fillStyle = `rgba(195, 218, 240, ${alpha.toFixed(3)})`;
+      ctx.fillRect(x - halfWidth, y, halfWidth * 2, 1.5 + t * 2.2);
+    }
+
+    // Layered animated ocean swells
+    const bands = 7;
+    for (let b = 0; b < bands; b++) {
+      const t = b / (bands - 1);
+      const baseY = horizonY + 8 + Math.pow(t, 1.45) * (oceanHeight - 14);
+      const amplitude = 2.5 + t * 10;
+      const speed = 0.45 + b * 0.14;
+      const freq = 0.0085 - t * 0.003;
+
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w + 24; x += 24) {
+        const swell =
+          Math.sin(x * freq + state.elapsed * speed + b * 1.7) * amplitude +
+          Math.cos(x * freq * 1.9 - state.elapsed * speed * 0.7 + b) * (amplitude * 0.38);
+        ctx.lineTo(x, baseY + swell);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+
+      const shade = 8 + (bands - b) * 2;
+      ctx.fillStyle = `rgba(${shade}, ${shade + 12}, ${shade + 24}, ${(0.24 + t * 0.28).toFixed(2)})`;
+      ctx.fill();
+
+      // Subtle crest highlight along each swell
+      ctx.strokeStyle = `rgba(130, 168, 200, ${(0.05 + t * 0.06).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= w + 24; x += 24) {
+        const swell =
+          Math.sin(x * freq + state.elapsed * speed + b * 1.7) * amplitude +
+          Math.cos(x * freq * 1.9 - state.elapsed * speed * 0.7 + b) * (amplitude * 0.38);
+        if (x === 0) ctx.moveTo(x, baseY + swell);
+        else ctx.lineTo(x, baseY + swell);
+      }
+      ctx.stroke();
+    }
+
+    // Warm Fresnel beam reflection streaking across the water as the beam swings left
+    const beamStrength = Math.max(0, Math.sin(beamSweep));
+    if (beamStrength > 0.02) {
+      const targetX = metrics.lanternX - w * (0.14 + 0.56 * beamStrength);
+      const reflCount = 30;
+      for (let i = 0; i < reflCount; i++) {
+        const t = i / reflCount;
+        const y = horizonY + 4 + t * oceanHeight * 0.92;
+        const drift = Math.sin(state.elapsed * 2.1 + i * 0.9) * (6 + t * 18);
+        const rx = metrics.lanternX + (targetX - metrics.lanternX) * (0.3 + t * 0.7) + drift;
+        const width = (18 + t * 110) * (0.55 + 0.45 * beamStrength);
+        const alpha = beamStrength * (1 - t * 0.65) * (0.09 + 0.08 * Math.abs(Math.sin(state.elapsed * 2.7 + i)));
+        ctx.fillStyle = `rgba(246, 200, 107, ${alpha.toFixed(3)})`;
+        ctx.fillRect(rx - width * 0.5, y, width, 1.5 + t * 2.6);
+      }
+    }
+
+    // Soft sea-foam surge against the cliff base
+    const foamPulse = 0.5 + 0.5 * Math.sin(state.elapsed * 1.4);
+    const foamX = metrics.baseX - 108 * metrics.scale;
+    const foamY = horizonY + 46 * metrics.scale;
+    const foamGrad = ctx.createRadialGradient(
+      foamX,
+      foamY,
+      8 * metrics.scale,
+      foamX,
+      foamY,
+      95 * metrics.scale
+    );
+    foamGrad.addColorStop(0, `rgba(186, 212, 232, ${(0.12 + foamPulse * 0.08).toFixed(3)})`);
+    foamGrad.addColorStop(1, "rgba(186, 212, 232, 0)");
+    ctx.fillStyle = foamGrad;
+    ctx.beginPath();
+    ctx.ellipse(foamX, foamY, 105 * metrics.scale, 18 * metrics.scale, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /**
+   * Draw the basalt cliff headland anchoring the lighthouse.
+   */
+  function drawCliff(ctx, w, h, metrics) {
+    const { cliffTopY, baseX, scale } = metrics;
+    const p = CONFIG.palette;
+
+    // Far cliff ridge
+    ctx.fillStyle = p.cliffFar;
+    ctx.beginPath();
+    ctx.moveTo(w + 10, h + 10);
+    ctx.lineTo(baseX - 270 * scale, h + 10);
+    ctx.lineTo(baseX - 220 * scale, cliffTopY + 76 * scale);
+    ctx.lineTo(baseX - 140 * scale, cliffTopY + 26 * scale);
+    ctx.lineTo(baseX - 64 * scale, cliffTopY + 2 * scale);
+    ctx.lineTo(baseX + 78 * scale, cliffTopY - 8 * scale);
+    ctx.lineTo(baseX + 190 * scale, cliffTopY + 18 * scale);
+    ctx.lineTo(w + 10, cliffTopY + 42 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // Main rocky headland
+    ctx.fillStyle = p.cliffMid;
+    ctx.beginPath();
+    ctx.moveTo(w + 10, h + 10);
+    ctx.lineTo(baseX - 210 * scale, h + 10);
+    ctx.lineTo(baseX - 165 * scale, cliffTopY + 88 * scale);
+    ctx.lineTo(baseX - 112 * scale, cliffTopY + 34 * scale);
+    ctx.lineTo(baseX - 62 * scale, cliffTopY + 6 * scale);
+    ctx.lineTo(baseX - 20 * scale, cliffTopY - 2 * scale);
+    ctx.lineTo(baseX + 46 * scale, cliffTopY + 1 * scale);
+    ctx.lineTo(baseX + 135 * scale, cliffTopY + 22 * scale);
+    ctx.lineTo(w + 10, cliffTopY + 64 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle rim highlight along upper cliff face catching lighthouse glow
+    ctx.strokeStyle = "rgba(182, 166, 130, 0.14)";
+    ctx.lineWidth = 2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(baseX - 112 * scale, cliffTopY + 34 * scale);
+    ctx.lineTo(baseX - 62 * scale, cliffTopY + 6 * scale);
+    ctx.lineTo(baseX - 20 * scale, cliffTopY - 2 * scale);
+    ctx.lineTo(baseX + 46 * scale, cliffTopY + 1 * scale);
+    ctx.stroke();
+
+    // Foreground rock crag
+    ctx.fillStyle = p.cliffNear;
+    ctx.beginPath();
+    ctx.moveTo(w + 10, h + 10);
+    ctx.lineTo(baseX - 120 * scale, h + 10);
+    ctx.lineTo(baseX - 88 * scale, cliffTopY + 95 * scale);
+    ctx.lineTo(baseX - 30 * scale, cliffTopY + 48 * scale);
+    ctx.lineTo(baseX + 55 * scale, cliffTopY + 36 * scale);
+    ctx.lineTo(baseX + 150 * scale, cliffTopY + 66 * scale);
+    ctx.lineTo(w + 10, cliffTopY + 98 * scale);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /**
+   * Draw the lighthouse keeper's base, tapered stone tower, gallery deck,
+   * lantern glass cage, copper dome, and glowing Fresnel optic core.
+   */
+  function drawLighthouse(ctx, metrics, beamSweep) {
+    const {
+      baseX,
+      cliffTopY,
+      towerHeight,
+      towerBaseWidth,
+      towerTopWidth,
+      lanternX,
+      lanternY,
+      scale,
+    } = metrics;
+    const p = CONFIG.palette;
+
+    const topY = cliffTopY - towerHeight;
+    const pulse = 0.88 + 0.12 * Math.sin(beamSweep);
+
+    // Subtle keeper's cottage silhouette nestled right of the tower
+    const houseX = baseX + 26 * scale;
+    const houseY = cliffTopY - 34 * scale;
+    ctx.fillStyle = "#101a26";
+    ctx.fillRect(houseX, houseY, 54 * scale, 36 * scale);
+    ctx.beginPath();
+    ctx.moveTo(houseX - 6 * scale, houseY);
+    ctx.lineTo(houseX + 27 * scale, houseY - 18 * scale);
+    ctx.lineTo(houseX + 60 * scale, houseY);
+    ctx.closePath();
+    ctx.fillStyle = "#0b121c";
+    ctx.fill();
+
+    // Warm distant keeper's window
+    const winGrad = ctx.createRadialGradient(
+      houseX + 28 * scale,
+      houseY + 18 * scale,
+      1,
+      houseX + 28 * scale,
+      houseY + 18 * scale,
+      16 * scale
+    );
+    winGrad.addColorStop(0, "rgba(246, 200, 107, 0.45)");
+    winGrad.addColorStop(1, "rgba(246, 200, 107, 0)");
+    ctx.fillStyle = winGrad;
+    ctx.beginPath();
+    ctx.arc(houseX + 28 * scale, houseY + 18 * scale, 16 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(245, 198, 106, 0.78)";
+    ctx.fillRect(houseX + 24 * scale, houseY + 13 * scale, 8 * scale, 10 * scale);
+
+    // Tapered lighthouse tower body with cylindrical shading
+    const towerGrad = ctx.createLinearGradient(
+      baseX - towerBaseWidth * 0.5,
+      0,
+      baseX + towerBaseWidth * 0.5,
+      0
+    );
+    towerGrad.addColorStop(0, p.stoneDark);
+    towerGrad.addColorStop(0.28, p.stoneLit);
+    towerGrad.addColorStop(0.55, p.stoneMid);
+    towerGrad.addColorStop(1, p.stoneDark);
+
+    ctx.beginPath();
+    ctx.moveTo(baseX - towerBaseWidth * 0.5, cliffTopY + 4 * scale);
+    ctx.lineTo(baseX - towerTopWidth * 0.5, topY);
+    ctx.lineTo(baseX + towerTopWidth * 0.5, topY);
+    ctx.lineTo(baseX + towerBaseWidth * 0.5, cliffTopY + 4 * scale);
+    ctx.closePath();
+    ctx.fillStyle = towerGrad;
+    ctx.fill();
+
+    // Subtle weathered horizontal masonry bands
+    ctx.save();
+    ctx.clip();
+    const bandCount = 5;
+    for (let i = 0; i < bandCount; i++) {
+      if (i % 2 === 1) {
+        const y0 = topY + (i / bandCount) * towerHeight;
+        const bandH = (towerHeight / bandCount) * 0.92;
+        ctx.fillStyle = "rgba(182, 74, 58, 0.16)";
+        ctx.fillRect(baseX - towerBaseWidth * 0.6, y0, towerBaseWidth * 1.2, bandH);
+      }
+      const seamY = topY + (i / bandCount) * towerHeight;
+      ctx.strokeStyle = "rgba(6, 12, 18, 0.38)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(baseX - towerBaseWidth * 0.6, seamY);
+      ctx.lineTo(baseX + towerBaseWidth * 0.6, seamY);
+      ctx.stroke();
+    }
+
+    // Subtle recessed slit windows along the shaft
+    ctx.fillStyle = "rgba(244, 198, 109, 0.22)";
+    ctx.fillRect(baseX - 2.5 * scale, topY + towerHeight * 0.28, 5 * scale, 10 * scale);
+    ctx.fillRect(baseX - 2.5 * scale, topY + towerHeight * 0.58, 5 * scale, 10 * scale);
+    ctx.restore();
+
+    // Corbeled gallery deck & iron railing
+    const deckW = towerTopWidth + 24 * scale;
+    ctx.fillStyle = "#0e1722";
+    ctx.fillRect(baseX - deckW * 0.5, topY - 4 * scale, deckW, 9 * scale);
+    ctx.fillStyle = "#243444";
+    ctx.fillRect(baseX - (towerTopWidth + 14 * scale) * 0.5, topY + 5 * scale, towerTopWidth + 14 * scale, 5 * scale);
+
+    // Railing posts
+    ctx.strokeStyle = "#1f2e3c";
+    ctx.lineWidth = Math.max(1, 1.5 * scale);
+    ctx.beginPath();
+    ctx.moveTo(baseX - deckW * 0.5, topY - 12 * scale);
+    ctx.lineTo(baseX + deckW * 0.5, topY - 12 * scale);
+    for (let i = -3; i <= 3; i++) {
+      const rx = baseX + (i / 3) * (deckW * 0.46);
+      ctx.moveTo(rx, topY - 12 * scale);
+      ctx.lineTo(rx, topY - 4 * scale);
+    }
+    ctx.stroke();
+
+    // Lantern glass housing
+    const lanternW = 30 * scale;
+    const lanternH = 32 * scale;
+    ctx.fillStyle = "rgba(255, 224, 148, 0.2)";
+    ctx.fillRect(lanternX - lanternW * 0.5, topY - lanternH - 4 * scale, lanternW, lanternH);
+
+    // Glowing Fresnel lens core inside the lantern room
+    const coreGrad = ctx.createRadialGradient(
+      lanternX,
+      lanternY,
+      1,
+      lanternX,
+      lanternY,
+      58 * scale
+    );
+    coreGrad.addColorStop(0, `rgba(255, 248, 220, ${(0.95 * pulse).toFixed(3)})`);
+    coreGrad.addColorStop(0.2, `rgba(246, 200, 107, ${(0.62 * pulse).toFixed(3)})`);
+    coreGrad.addColorStop(0.55, `rgba(217, 146, 52, ${(0.18 * pulse).toFixed(3)})`);
+    coreGrad.addColorStop(1, "rgba(217, 146, 52, 0)");
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(lanternX, lanternY, 58 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp Fresnel concentric lens silhouette
+    ctx.fillStyle = p.amberCore;
+    ctx.beginPath();
+    ctx.arc(lanternX, lanternY, 6.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 232, 168, 0.85)";
+    ctx.lineWidth = Math.max(1, 1.3 * scale);
+    ctx.beginPath();
+    ctx.arc(lanternX, lanternY, 10.5 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Lantern vertical mullions
+    ctx.strokeStyle = "#101a24";
+    ctx.lineWidth = Math.max(1.2, 1.8 * scale);
+    ctx.strokeRect(lanternX - lanternW * 0.5, topY - lanternH - 4 * scale, lanternW, lanternH);
+    ctx.beginPath();
+    ctx.moveTo(lanternX - lanternW * 0.2, topY - lanternH - 4 * scale);
+    ctx.lineTo(lanternX - lanternW * 0.2, topY - 4 * scale);
+    ctx.moveTo(lanternX + lanternW * 0.2, topY - lanternH - 4 * scale);
+    ctx.lineTo(lanternX + lanternW * 0.2, topY - 4 * scale);
+    ctx.stroke();
+
+    // Copper domed roof & lightning finial
+    const domeBaseY = topY - lanternH - 4 * scale;
+    const domeGrad = ctx.createLinearGradient(lanternX - 18 * scale, 0, lanternX + 18 * scale, 0);
+    domeGrad.addColorStop(0, "#102224");
+    domeGrad.addColorStop(0.35, p.copperEdge);
+    domeGrad.addColorStop(1, p.copperDome);
+
+    ctx.fillStyle = domeGrad;
+    ctx.beginPath();
+    ctx.arc(lanternX, domeBaseY, 17 * scale, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ball ventilator & spire
+    ctx.fillStyle = "#1b3332";
+    ctx.beginPath();
+    ctx.arc(lanternX, domeBaseY - 19 * scale, 3.8 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#3e6b65";
+    ctx.lineWidth = Math.max(1, 1.4 * scale);
+    ctx.beginPath();
+    ctx.moveTo(lanternX, domeBaseY - 22 * scale);
+    ctx.lineTo(lanternX, domeBaseY - 34 * scale);
+    ctx.stroke();
+  }
+
+  /**
+   * Draw the iconic rotating volumetric Fresnel light beam sweeping through coastal fog.
+   */
+  function drawFresnelBeam(ctx, w, metrics, beamSweep) {
+    const { lanternX, lanternY, scale } = metrics;
+
+    // Sweeping horizontal direction oscillating smoothly left across the open sea
+    const mainVisibility = 0.22 + 0.78 * Math.max(0, Math.sin(beamSweep));
+    const backVisibility = 0.14 + 0.35 * Math.max(0, -Math.sin(beamSweep));
+    const length = Math.max(w * 0.92, 760);
+    const verticalTilt = Math.cos(beamSweep) * 0.045;
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+
+    // Primary forward beam cone sweeping left over the dark sea
+    const forwardAngle = Math.PI + verticalTilt;
+    const spread = 0.16 + (1 - mainVisibility) * 0.06;
+    drawBeamCone(ctx, lanternX, lanternY, forwardAngle, spread, length, 0.34 * mainVisibility);
+    drawBeamCone(ctx, lanternX, lanternY, forwardAngle, spread * 0.42, length * 0.85, 0.28 * mainVisibility);
+
+    // Fainter opposing Fresnel lobe projecting right toward the horizon
+    const rearAngle = -verticalTilt;
+    drawBeamCone(ctx, lanternX, lanternY, rearAngle, 0.18, length * 0.42, 0.2 * backVisibility);
+
+    // Ambient lantern aura bloom
+    const bloom = ctx.createRadialGradient(
+      lanternX,
+      lanternY,
+      2 * scale,
+      lanternX,
+      lanternY,
+      140 * scale
+    );
+    bloom.addColorStop(0, `rgba(255, 240, 188, ${(0.24 + 0.14 * mainVisibility).toFixed(3)})`);
+    bloom.addColorStop(0.35, `rgba(246, 198, 107, ${(0.09 + 0.07 * mainVisibility).toFixed(3)})`);
+    bloom.addColorStop(1, "rgba(246, 198, 107, 0)");
+    ctx.fillStyle = bloom;
+    ctx.beginPath();
+    ctx.arc(lanternX, lanternY, 140 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawBeamCone(ctx, originX, originY, angle, halfSpread, length, alpha) {
+    if (alpha <= 0.004) return;
+    const endX = originX + Math.cos(angle) * length;
+    const endY = originY + Math.sin(angle) * length;
+
+    const grad = ctx.createLinearGradient(originX, originY, endX, endY);
+    grad.addColorStop(0, `rgba(255, 244, 200, ${alpha.toFixed(3)})`);
+    grad.addColorStop(0.28, `rgba(246, 200, 107, ${(alpha * 0.56).toFixed(3)})`);
+    grad.addColorStop(0.7, `rgba(218, 152, 62, ${(alpha * 0.16).toFixed(3)})`);
+    grad.addColorStop(1, "rgba(218, 152, 62, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(
+      originX + Math.cos(angle - halfSpread) * length,
+      originY + Math.sin(angle - halfSpread) * length
+    );
+    ctx.lineTo(
+      originX + Math.cos(angle + halfSpread) * length,
+      originY + Math.sin(angle + halfSpread) * length
+    );
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /**
+   * Draw floating sea-spray / mist motes and a gentle coastal vignette.
+   */
+  function drawAtmosphere(ctx, w, h, horizonY, beamSweep, metrics) {
+    const beamStrength = Math.max(0, Math.sin(beamSweep));
+
+    for (let i = 0; i < state.motes.length; i++) {
+      const m = state.motes[i];
+      const mx = m.x * w;
+      const my = m.y * h;
+      const twinkle = 0.6 + 0.4 * Math.sin(state.elapsed * 1.5 + m.phase);
+      const inBeamZone =
+        mx < metrics.lanternX &&
+        Math.abs(my - metrics.lanternY) < 110 + (metrics.lanternX - mx) * 0.18;
+
+      if (inBeamZone && beamStrength > 0.25) {
+        ctx.fillStyle = `rgba(255, 224, 148, ${(m.alpha * twinkle * (0.8 + beamStrength)).toFixed(3)})`;
+      } else {
+        ctx.fillStyle = `rgba(186, 208, 228, ${(m.alpha * twinkle * 0.72).toFixed(3)})`;
+      }
+      ctx.beginPath();
+      ctx.arc(mx, my, m.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Drifting low-altitude horizon fog bank
+    const fogOffset = Math.sin(state.elapsed * 0.18) * w * 0.04;
+    const fogGrad = ctx.createLinearGradient(0, horizonY - 34, 0, horizonY + 52);
+    fogGrad.addColorStop(0, "rgba(18, 34, 52, 0)");
+    fogGrad.addColorStop(0.5, "rgba(38, 62, 86, 0.16)");
+    fogGrad.addColorStop(1, "rgba(8, 18, 30, 0)");
+    ctx.fillStyle = fogGrad;
+    ctx.fillRect(-50 + fogOffset, horizonY - 34, w + 100, 86);
+
+    // Subtle cinematic vignette framing the scene
+    const vignette = ctx.createRadialGradient(
+      w * 0.52,
+      h * 0.48,
+      Math.min(w, h) * 0.26,
+      w * 0.5,
+      h * 0.5,
+      Math.max(w, h) * 0.76
+    );
+    vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vignette.addColorStop(1, "rgba(2, 6, 12, 0.58)");
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  /**
+   * Render one full frame of the dark coastal lighthouse scene.
+   */
+  function render() {
+    const ctx = state.ctx;
+    const w = state.width;
+    const h = state.height;
+    if (w <= 0 || h <= 0) return;
+
+    const metrics = getLighthouseMetrics();
+    const beamSweep = (state.elapsed / CONFIG.beamPeriodSeconds) * Math.PI * 2 + 0.85;
+
+    ctx.clearRect(0, 0, w, h);
+    drawSky(ctx, w, h, metrics.horizonY);
+    drawDistantHeadland(ctx, w, metrics.horizonY);
+    drawOcean(ctx, w, h, metrics.horizonY, beamSweep, metrics);
+    drawCliff(ctx, w, h, metrics);
+    drawFresnelBeam(ctx, w, metrics, beamSweep);
+    drawLighthouse(ctx, metrics, beamSweep);
+    drawAtmosphere(ctx, w, h, metrics.horizonY, beamSweep, metrics);
+  }
+
+  /**
+   * Main requestAnimationFrame loop with clamped delta time.
+   */
+  function loop(timestamp) {
+    if (!state.lastTimestamp) {
+      state.lastTimestamp = timestamp;
+    }
+    const rawDt = (timestamp - state.lastTimestamp) / 1000;
+    const dt = Math.min(CONFIG.maxDeltaSeconds, Math.max(0, rawDt));
+    state.lastTimestamp = timestamp;
+
+    update(dt);
+    render();
+
+    state.rafId = window.requestAnimationFrame(loop);
+  }
+
+  /**
+   * Initialize canvas, event listeners, atmospheric scene, and start animation loop.
+   */
+  function init() {
+    state.canvas = document.getElementById("gameCanvas");
+    state.statusEl = document.getElementById("statusText");
+
+    if (!state.canvas || !state.canvas.getContext) {
+      if (state.statusEl) {
+        state.statusEl.textContent = "Canvas unavailable";
+      }
+      return;
+    }
+
+    state.ctx = state.canvas.getContext("2d");
+    createSceneElements();
+    resize();
+
+    window.addEventListener("resize", resize);
+
+    // Pause delta accumulation smoothly when tab visibility changes
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        state.lastTimestamp = performance.now();
+      }
+    });
+
+    if (state.statusEl) {
+      state.statusEl.textContent = "Loop Active";
+    }
+
+    state.rafId = window.requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
