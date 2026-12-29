@@ -80,17 +80,19 @@
       },
       {
         id: 2,
-        name: "The Fogged Causeway",
+        name: "The Refracted Storm",
         chordName: "G Major",
         notes: ["D4", "G4", "B4"],
         points: 150,
-        windowSeconds: 4.0,
+        windowSeconds: 3.8,
         fogEnabled: true,
-        fogIntensity: 0.38,
-        fogSpeed: 0.55,
+        fogIntensity: 0.42,
+        fogSpeed: 0.68,
         spotlightEnabled: true,
-        spotlightSpeed: 0.55,
-        spotlightSpread: 0.24,
+        spotlightSpeed: 0.62,
+        spotlightSpread: 0.23,
+        stormEnabled: true,
+        timeLimit: 45,
       },
       {
         id: 3,
@@ -150,6 +152,8 @@
     hudModeEl: null,
     hudBellEl: null,
     hudGateEl: null,
+    hudTimerWrapEl: null,
+    hudLevelTimerEl: null,
     chordNotesEl: null,
     chordTimerEl: null,
     chordBarEl: null,
@@ -181,6 +185,10 @@
     chordTimeLeft: 0,
     chordFeedbackTimer: 0,
     health: CONFIG.maxHealth,
+    levelElapsed: 0,
+    levelTimeLeft: 0,
+    lightningAlpha: 0,
+    rainDrops: [],
     unlockedLevel: 1,
     completedLevels: [],
     gate: {
@@ -273,6 +281,17 @@
         speedY: randRange(-0.004, 0.004),
         alpha: randRange(0.08, 0.28),
         phase: randRange(0, Math.PI * 2),
+      });
+    }
+
+    state.rainDrops = [];
+    for (let i = 0; i < 85; i++) {
+      state.rainDrops.push({
+        x: Math.random(),
+        y: Math.random(),
+        len: randRange(12, 24),
+        speed: randRange(0.85, 1.45),
+        alpha: randRange(0.14, 0.34),
       });
     }
   }
@@ -872,6 +891,15 @@
     state.chordBuffer = [];
     state.chordTimeLeft = 0;
     state.chordFeedbackTimer = 0;
+    state.levelElapsed = 0;
+    state.levelTimeLeft = lvl.timeLimit || 0;
+    state.lightningAlpha = 0;
+    if (state.hudTimerWrapEl) {
+      state.hudTimerWrapEl.hidden = !(lvl.timeLimit && lvl.timeLimit > 0);
+    }
+    if (state.hudLevelTimerEl && lvl.timeLimit) {
+      state.hudLevelTimerEl.textContent = `${Math.ceil(state.levelTimeLeft)}s`;
+    }
     state.ripples = [];
     state.keys = {};
     state.gate.status = "SEALED";
@@ -1037,6 +1065,39 @@
       }
     } else if (state.gate.status === "UNLOCKED" && state.gate.openProgress < 1) {
       state.gate.openProgress = Math.min(1, state.gate.openProgress + dt * 2.2);
+    }
+
+    // Storm effects & level countdown timer (Level 2+)
+    if (state.mode === "playing") {
+      const lvl = getCurrentLevelConfig();
+      state.levelElapsed += dt;
+
+      if (lvl.timeLimit && lvl.timeLimit > 0) {
+        state.levelTimeLeft = Math.max(0, state.levelTimeLeft - dt);
+        if (state.hudLevelTimerEl) {
+          state.hudLevelTimerEl.textContent = `${Math.ceil(state.levelTimeLeft)}s`;
+        }
+        if (state.levelTimeLeft <= 0) {
+          setMode("defeat");
+        }
+      }
+
+      if (lvl.stormEnabled) {
+        for (let i = 0; i < state.rainDrops.length; i++) {
+          const d = state.rainDrops[i];
+          d.x -= d.speed * 0.22 * dt;
+          d.y += d.speed * dt;
+          if (d.y > 1.04 || d.x < -0.05) {
+            d.x = Math.random() * 1.15;
+            d.y = -0.04;
+          }
+        }
+        if (state.lightningAlpha > 0) {
+          state.lightningAlpha = Math.max(0, state.lightningAlpha - dt * 2.4);
+        } else if (Math.random() < dt * 0.14) {
+          state.lightningAlpha = 0.28 + Math.random() * 0.2;
+        }
+      }
     }
 
     for (let i = 0; i < state.clouds.length; i++) {
@@ -1632,7 +1693,7 @@
     const lvl = getCurrentLevelConfig();
     if (!lvl.fogEnabled || lvl.fogIntensity <= 0) return;
 
-    const intensity = lvl.fogIntensity;
+    const intensity = Math.min(1, lvl.fogIntensity + state.levelElapsed * 0.012);
     const speed = lvl.fogSpeed || 0.6;
     const { horizonY, lanternX, lanternY } = metrics;
     const spotlightAngle = Math.PI + Math.sin(state.elapsed * lvl.spotlightSpeed) * 0.42;
@@ -1879,7 +1940,36 @@
     drawLevel1Nodes(ctx, metrics);
     drawAcousticGate(ctx, metrics);
     drawPlayer(ctx, metrics);
+    drawStormEffects(ctx, w, h);
     drawAtmosphere(ctx, w, h, metrics.horizonY, beamSweep, metrics);
+  }
+
+  /**
+   * Draw slanted coastal rain streaks and subtle lightning flashes on storm levels (Phase 12).
+   */
+  function drawStormEffects(ctx, w, h) {
+    if (state.mode !== "playing") return;
+    const lvl = getCurrentLevelConfig();
+    if (!lvl.stormEnabled) return;
+
+    ctx.save();
+    if (state.lightningAlpha > 0.01) {
+      ctx.fillStyle = `rgba(216, 232, 255, ${state.lightningAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    ctx.strokeStyle = "rgba(186, 212, 238, 0.24)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let i = 0; i < state.rainDrops.length; i++) {
+      const d = state.rainDrops[i];
+      const rx = d.x * w;
+      const ry = d.y * h;
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - d.len * 0.26, ry + d.len);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   /**
@@ -2411,6 +2501,8 @@
     state.hudModeEl = document.getElementById("hudMode");
     state.hudBellEl = document.getElementById("hudBell");
     state.hudGateEl = document.getElementById("hudGate");
+    state.hudTimerWrapEl = document.getElementById("hudTimerWrap");
+    state.hudLevelTimerEl = document.getElementById("hudLevelTimer");
     state.chordNotesEl = document.getElementById("chordNotes");
     state.chordTimerEl = document.getElementById("chordTimer");
     state.chordBarEl = document.getElementById("chordBar");
