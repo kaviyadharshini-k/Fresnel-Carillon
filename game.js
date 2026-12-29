@@ -70,6 +70,20 @@
     stars: [],
     clouds: [],
     motes: [],
+    keys: {},
+    player: {
+      // Normalized offsets relative to the cliff headland so resize keeps the keeper grounded
+      offsetX: -18,
+      offsetY: 22,
+      vx: 0,
+      vy: 0,
+      width: 20,
+      height: 36,
+      facing: 1, // 1 = right, -1 = left
+      walkPhase: 0,
+      isMoving: false,
+      colliding: false,
+    },
   };
 
   /**
@@ -174,10 +188,164 @@
   }
 
   /**
-   * Advance ambient animations (time, clouds, mist motes, and FPS telemetry).
+   * Compute walkable bounds and solid obstacle AABBs in cliff-local coordinates
+   * (relative to metrics.baseX, metrics.cliffTopY, divided by metrics.scale).
+   */
+  function getPlayfieldLocalBounds() {
+    return {
+      minX: -112,
+      maxX: 118,
+      minY: 6,
+      maxY: 46,
+      obstacles: [
+        // Keeper's cottage solid footprint (right of tower)
+        { x: 26, y: -12, w: 54, h: 28, label: "cottage" },
+        // Small weathered boulder on the far-left cliff terrace
+        { x: -102, y: 12, w: 22, h: 16, label: "boulder" },
+      ],
+    };
+  }
+
+  /**
+   * Axis-aligned bounding box overlap check.
+   */
+  function intersects(ax, ay, aw, ah, bx, by, bw, bh) {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+  }
+
+  /**
+   * Update player movement (WASD + Arrow keys), boundary clamping, and obstacle collisions.
+   * Only active when state.mode === "playing".
+   */
+  function updatePlayer(dt) {
+    const p = state.player;
+    const isPlaying = state.mode === "playing";
+
+    let inputX = 0;
+    let inputY = 0;
+    if (isPlaying) {
+      if (state.keys["ArrowLeft"] || state.keys["KeyA"]) inputX -= 1;
+      if (state.keys["ArrowRight"] || state.keys["KeyD"]) inputX += 1;
+      if (state.keys["ArrowUp"] || state.keys["KeyW"]) inputY -= 1;
+      if (state.keys["ArrowDown"] || state.keys["KeyS"]) inputY += 1;
+    }
+
+    // Normalize diagonal movement so speed stays consistent
+    if (inputX !== 0 && inputY !== 0) {
+      const inv = 1 / Math.SQRT2;
+      inputX *= inv;
+      inputY *= inv;
+    }
+
+    const maxSpeed = 120; // local cliff units/sec
+    const accel = 950;
+    const friction = 820;
+
+    if (inputX !== 0) {
+      p.vx += inputX * accel * dt;
+      if (Math.abs(p.vx) > maxSpeed) p.vx = Math.sign(p.vx) * maxSpeed;
+      p.facing = inputX > 0 ? 1 : -1;
+    } else {
+      const drop = friction * dt;
+      p.vx = Math.abs(p.vx) <= drop ? 0 : p.vx - Math.sign(p.vx) * drop;
+    }
+
+    if (inputY !== 0) {
+      p.vy += inputY * accel * dt;
+      if (Math.abs(p.vy) > maxSpeed * 0.72) p.vy = Math.sign(p.vy) * maxSpeed * 0.72;
+    } else {
+      const drop = friction * dt;
+      p.vy = Math.abs(p.vy) <= drop ? 0 : p.vy - Math.sign(p.vy) * drop;
+    }
+
+    const bounds = getPlayfieldLocalBounds();
+    const footW = p.width * 0.8;
+    const footH = 10;
+    p.colliding = false;
+
+    // Move & resolve collisions on X axis
+    let nextX = p.offsetX + p.vx * dt;
+    if (nextX < bounds.minX) {
+      nextX = bounds.minX;
+      p.vx = 0;
+      p.colliding = true;
+    } else if (nextX > bounds.maxX) {
+      nextX = bounds.maxX;
+      p.vx = 0;
+      p.colliding = true;
+    }
+
+    for (let i = 0; i < bounds.obstacles.length; i++) {
+      const obs = bounds.obstacles[i];
+      if (
+        intersects(
+          nextX - footW * 0.5,
+          p.offsetY - footH,
+          footW,
+          footH,
+          obs.x,
+          obs.y,
+          obs.w,
+          obs.h
+        )
+      ) {
+        if (p.vx > 0) nextX = obs.x - footW * 0.5;
+        else if (p.vx < 0) nextX = obs.x + obs.w + footW * 0.5;
+        p.vx = 0;
+        p.colliding = true;
+      }
+    }
+    p.offsetX = nextX;
+
+    // Move & resolve collisions on Y axis
+    let nextY = p.offsetY + p.vy * dt;
+    if (nextY < bounds.minY) {
+      nextY = bounds.minY;
+      p.vy = 0;
+      p.colliding = true;
+    } else if (nextY > bounds.maxY) {
+      nextY = bounds.maxY;
+      p.vy = 0;
+      p.colliding = true;
+    }
+
+    for (let i = 0; i < bounds.obstacles.length; i++) {
+      const obs = bounds.obstacles[i];
+      if (
+        intersects(
+          p.offsetX - footW * 0.5,
+          nextY - footH,
+          footW,
+          footH,
+          obs.x,
+          obs.y,
+          obs.w,
+          obs.h
+        )
+      ) {
+        if (p.vy > 0) nextY = obs.y;
+        else if (p.vy < 0) nextY = obs.y + obs.h + footH;
+        p.vy = 0;
+        p.colliding = true;
+      }
+    }
+    p.offsetY = nextY;
+
+    const speed = Math.hypot(p.vx, p.vy);
+    p.isMoving = speed > 6;
+    if (p.isMoving) {
+      p.walkPhase += dt * (6 + speed * 0.055);
+    } else {
+      p.walkPhase *= Math.max(0, 1 - dt * 8);
+    }
+  }
+
+  /**
+   * Advance ambient animations, player movement, and FPS telemetry.
    */
   function update(dt) {
     state.elapsed += dt;
+    updatePlayer(dt);
 
     for (let i = 0; i < state.clouds.length; i++) {
       const cloud = state.clouds[i];
@@ -902,7 +1070,134 @@
     drawCliff(ctx, w, h, metrics);
     drawFresnelBeam(ctx, w, metrics, beamSweep);
     drawLighthouse(ctx, metrics, beamSweep);
+    drawPlayer(ctx, metrics);
     drawAtmosphere(ctx, w, h, metrics.horizonY, beamSweep, metrics);
+  }
+
+  /**
+   * Draw the weathered cliff boulder obstacle and the animated lighthouse keeper character.
+   */
+  function drawPlayer(ctx, metrics) {
+    const { baseX, cliffTopY, scale } = metrics;
+    const p = state.player;
+
+    // Draw the collidable boulder on the left cliff ledge so the collision box is visible
+    const bx = baseX + -102 * scale;
+    const by = cliffTopY + 12 * scale;
+    ctx.fillStyle = "#141f2c";
+    ctx.beginPath();
+    ctx.moveTo(bx, by + 16 * scale);
+    ctx.lineTo(bx + 4 * scale, by + 3 * scale);
+    ctx.lineTo(bx + 14 * scale, by);
+    ctx.lineTo(bx + 22 * scale, by + 7 * scale);
+    ctx.lineTo(bx + 23 * scale, by + 16 * scale);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(182, 166, 130, 0.22)";
+    ctx.lineWidth = Math.max(1, scale);
+    ctx.beginPath();
+    ctx.moveTo(bx + 4 * scale, by + 3 * scale);
+    ctx.lineTo(bx + 14 * scale, by);
+    ctx.stroke();
+
+    // Player world coordinates (feet position)
+    const px = baseX + p.offsetX * scale;
+    const py = cliffTopY + p.offsetY * scale;
+
+    const bob = p.isMoving
+      ? Math.abs(Math.sin(p.walkPhase)) * 3.2 * scale
+      : Math.sin(state.elapsed * 2.4) * 1.1 * scale;
+    const legSwing = p.isMoving ? Math.sin(p.walkPhase) * 5.2 * scale : 0;
+    const coatSway = p.isMoving
+      ? -p.facing * 2.5 * scale
+      : Math.sin(state.elapsed * 1.8) * 1.2 * scale;
+
+    ctx.save();
+    ctx.translate(px, py);
+
+    // Ground contact shadow
+    ctx.fillStyle = "rgba(2, 6, 12, 0.55)";
+    ctx.beginPath();
+    ctx.ellipse(0, 1.5 * scale, 11 * scale, 3.6 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Warm hand-lantern glow pool around the keeper
+    const lanternX = p.facing * 12 * scale;
+    const lanternY = -16 * scale - bob;
+    const glowR = (p.isMoving ? 44 : 38) * scale;
+    const glow = ctx.createRadialGradient(lanternX, lanternY, 1, lanternX, lanternY, glowR);
+    glow.addColorStop(0, "rgba(255, 236, 176, 0.42)");
+    glow.addColorStop(0.38, "rgba(246, 198, 107, 0.16)");
+    glow.addColorStop(1, "rgba(246, 198, 107, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(lanternX, lanternY, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs (smooth walking stride)
+    ctx.strokeStyle = "#0e1722";
+    ctx.lineWidth = Math.max(2, 3.4 * scale);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-2.5 * scale, -10 * scale - bob * 0.4);
+    ctx.lineTo(-2.5 * scale + legSwing, 0);
+    ctx.moveTo(2.5 * scale, -10 * scale - bob * 0.4);
+    ctx.lineTo(2.5 * scale - legSwing, 0);
+    ctx.stroke();
+
+    // Long coastal oilskin coat
+    ctx.fillStyle = "#1c2d40";
+    ctx.beginPath();
+    ctx.moveTo(-6.5 * scale, -24 * scale - bob);
+    ctx.lineTo(6.5 * scale, -24 * scale - bob);
+    ctx.lineTo(8.5 * scale + coatSway, -8 * scale - bob * 0.5);
+    ctx.lineTo(-8.5 * scale + coatSway, -8 * scale - bob * 0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle amber scarf fluttering behind
+    ctx.strokeStyle = "#c98b3b";
+    ctx.lineWidth = Math.max(1.5, 2.4 * scale);
+    ctx.beginPath();
+    ctx.moveTo(0, -24 * scale - bob);
+    ctx.quadraticCurveTo(
+      -p.facing * 7 * scale + coatSway,
+      -21 * scale - bob,
+      -p.facing * 12 * scale + coatSway * 1.4,
+      -18 * scale - bob
+    );
+    ctx.stroke();
+
+    // Head & keeper's brimmed hat
+    ctx.fillStyle = "#d9c2a6";
+    ctx.beginPath();
+    ctx.arc(0, -28 * scale - bob, 4.6 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0c1520";
+    ctx.beginPath();
+    ctx.ellipse(0, -31.5 * scale - bob, 7.6 * scale, 2.1 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(-4.6 * scale, -35.5 * scale - bob, 9.2 * scale, 4.2 * scale);
+
+    // Arm extending toward the brass hand-lantern
+    ctx.strokeStyle = "#263c54";
+    ctx.lineWidth = Math.max(1.6, 2.6 * scale);
+    ctx.beginPath();
+    ctx.moveTo(p.facing * 4 * scale, -21 * scale - bob);
+    ctx.lineTo(lanternX, lanternY - 2 * scale);
+    ctx.stroke();
+
+    // Brass hand-lantern
+    ctx.fillStyle = "#ffe9ad";
+    ctx.beginPath();
+    ctx.arc(lanternX, lanternY, 2.8 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#9c7034";
+    ctx.lineWidth = Math.max(1, 1.2 * scale);
+    ctx.strokeRect(lanternX - 2.6 * scale, lanternY - 3 * scale, 5.2 * scale, 6 * scale);
+
+    ctx.restore();
   }
 
   /**
@@ -976,6 +1271,33 @@
     resize();
 
     window.addEventListener("resize", resize);
+
+    // Keyboard input tracking (WASD + Arrow keys)
+    window.addEventListener("keydown", function (event) {
+      if (
+        event.code === "ArrowUp" ||
+        event.code === "ArrowDown" ||
+        event.code === "ArrowLeft" ||
+        event.code === "ArrowRight" ||
+        event.code === "KeyW" ||
+        event.code === "KeyA" ||
+        event.code === "KeyS" ||
+        event.code === "KeyD"
+      ) {
+        if (state.mode === "playing") {
+          event.preventDefault();
+        }
+        state.keys[event.code] = true;
+      }
+    });
+
+    window.addEventListener("keyup", function (event) {
+      state.keys[event.code] = false;
+    });
+
+    window.addEventListener("blur", function () {
+      state.keys = {};
+    });
 
     if (state.startButtonEl) {
       state.startButtonEl.addEventListener("click", function () {

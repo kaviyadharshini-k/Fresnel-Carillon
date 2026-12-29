@@ -146,6 +146,11 @@ body {
   color: var(--accent-amber);
 }
 
+.hud-controls .hud-value {
+  font-size: 0.78rem;
+  color: var(--text-mist);
+}
+
 .hud-button {
   margin-left: 0.25rem;
   padding: 0.34rem 0.72rem;
