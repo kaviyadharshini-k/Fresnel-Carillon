@@ -72,6 +72,8 @@
         points: 100,
         windowSeconds: 4.0,
         fogEnabled: false,
+        fogIntensity: 0,
+        fogSpeed: 0,
         spotlightEnabled: false,
         spotlightSpeed: 0.45,
         spotlightSpread: 0.24,
@@ -84,6 +86,8 @@
         points: 150,
         windowSeconds: 4.0,
         fogEnabled: true,
+        fogIntensity: 0.38,
+        fogSpeed: 0.55,
         spotlightEnabled: true,
         spotlightSpeed: 0.55,
         spotlightSpread: 0.24,
@@ -96,6 +100,8 @@
         points: 200,
         windowSeconds: 4.0,
         fogEnabled: true,
+        fogIntensity: 0.54,
+        fogSpeed: 0.78,
         spotlightEnabled: true,
         spotlightSpeed: 0.72,
         spotlightSpread: 0.21,
@@ -108,6 +114,8 @@
         points: 250,
         windowSeconds: 4.0,
         fogEnabled: true,
+        fogIntensity: 0.72,
+        fogSpeed: 1.0,
         spotlightEnabled: true,
         spotlightSpeed: 0.88,
         spotlightSpread: 0.19,
@@ -120,6 +128,8 @@
         points: 350,
         windowSeconds: 4.5,
         fogEnabled: true,
+        fogIntensity: 0.88,
+        fogSpeed: 1.25,
         spotlightEnabled: true,
         spotlightSpeed: 1.05,
         spotlightSpread: 0.18,
@@ -1614,6 +1624,59 @@
   }
 
   /**
+   * Draw animated sea-fog refraction bands integrated with the rotating spotlight (Phase 11).
+   * Fog intensity and drift speed scale gradually per level while keeping key objects readable.
+   */
+  function drawSeaFogRefraction(ctx, w, h, metrics) {
+    if (state.mode !== "playing") return;
+    const lvl = getCurrentLevelConfig();
+    if (!lvl.fogEnabled || lvl.fogIntensity <= 0) return;
+
+    const intensity = lvl.fogIntensity;
+    const speed = lvl.fogSpeed || 0.6;
+    const { horizonY, lanternX, lanternY } = metrics;
+    const spotlightAngle = Math.PI + Math.sin(state.elapsed * lvl.spotlightSpeed) * 0.42;
+
+    const bands = 5;
+    ctx.save();
+    for (let i = 0; i < bands; i++) {
+      const t = i / (bands - 1);
+      const bandY = horizonY - 40 + t * (h * 0.44);
+      const bandH = 38 + t * 28;
+      const drift = Math.sin(state.elapsed * speed * (0.45 + t * 0.3) + i * 1.6) * w * 0.08;
+      const waveAmp = 8 + t * 10;
+
+      // Measure alignment with the active spotlight cone for warm refraction shimmer
+      const bandAngle = Math.atan2(bandY - lanternY, w * 0.42 - lanternX);
+      const align = Math.max(0, 1 - Math.abs(bandAngle - spotlightAngle) / 0.55);
+
+      const baseAlpha = (0.055 + t * 0.045) * intensity;
+      const grad = ctx.createLinearGradient(0, bandY - bandH * 0.5, 0, bandY + bandH * 0.5);
+      grad.addColorStop(0, "rgba(130, 168, 200, 0)");
+      if (align > 0.15 && lvl.spotlightEnabled) {
+        const refrAlpha = (baseAlpha + 0.085 * align * intensity).toFixed(3);
+        grad.addColorStop(0.5, `rgba(232, 204, 146, ${refrAlpha})`);
+      } else {
+        grad.addColorStop(0.5, `rgba(112, 152, 186, ${baseAlpha.toFixed(3)})`);
+      }
+      grad.addColorStop(1, "rgba(130, 168, 200, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(-120, bandY + bandH * 0.5);
+      for (let x = -120; x <= w + 120; x += 60) {
+        const yOff =
+          Math.sin((x + drift * 3) * 0.0065 + state.elapsed * speed * 0.9 + i) * waveAmp;
+        ctx.lineTo(x, bandY - bandH * 0.5 + yOff);
+      }
+      ctx.lineTo(w + 120, bandY + bandH * 0.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
    * Draw a realistic rotating lighthouse spotlight visibility mask (Phase 10).
    * Darkens areas outside the illuminated cone while keeping key gameplay objects identifiable.
    */
@@ -1809,6 +1872,7 @@
     drawOcean(ctx, w, h, metrics.horizonY, beamSweep, metrics);
     drawCliff(ctx, w, h, metrics);
     drawFresnelBeam(ctx, w, metrics, beamSweep);
+    drawSeaFogRefraction(ctx, w, h, metrics);
     drawSpotlightVisibility(ctx, w, h, metrics);
     drawCarillon(ctx, metrics);
     drawLighthouse(ctx, metrics, beamSweep);
