@@ -2978,6 +2978,13 @@
     loadProgress();
     renderLevelSelect();
     setMode("title");
+
+    // Prevent duplicate requestAnimationFrame loops if init is ever invoked again
+    if (state.rafId) {
+      window.cancelAnimationFrame(state.rafId);
+      state.rafId = 0;
+    }
+    state.lastTimestamp = 0;
     state.rafId = window.requestAnimationFrame(loop);
   }
 
