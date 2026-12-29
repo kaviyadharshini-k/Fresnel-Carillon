@@ -96,9 +96,13 @@
       },
       {
         id: 3,
-        name: "Prism Choir",
+        name: "The Forgotten Harbour",
         chordName: "E Minor",
         notes: ["E4", "G4", "B4"],
+        chordSequence: [
+          { name: "E Minor", notes: ["E4", "G4", "B4"], points: 150 },
+          { name: "C Major", notes: ["C4", "E4", "G4"], points: 200 },
+        ],
         points: 200,
         windowSeconds: 4.0,
         fogEnabled: true,
@@ -107,6 +111,10 @@
         spotlightEnabled: true,
         spotlightSpeed: 0.72,
         spotlightSpread: 0.21,
+        harborEnabled: true,
+        timeLimit: 60,
+        introText: "Unlock both harbour gates with E Minor then C Major while dodging the swaying buoy.",
+        victoryText: "The Forgotten Harbour beacons blaze once more across the abandoned pier.",
       },
       {
         id: 4,
@@ -189,6 +197,15 @@
     levelTimeLeft: 0,
     lightningAlpha: 0,
     rainDrops: [],
+    gateIndex: 0,
+    hurtCooldown: 0,
+    harborCrate: {
+      x: -48,
+      y: 26,
+      w: 16,
+      h: 16,
+      baseY: 26,
+    },
     unlockedLevel: 1,
     completedLevels: [],
     gate: {
@@ -894,6 +911,15 @@
     state.levelElapsed = 0;
     state.levelTimeLeft = lvl.timeLimit || 0;
     state.lightningAlpha = 0;
+    state.gateIndex = 0;
+    state.hurtCooldown = 0;
+    if (lvl.chordSequence && lvl.chordSequence.length > 0) {
+      CONFIG.targetChord = {
+        name: lvl.chordSequence[0].name,
+        notes: lvl.chordSequence[0].notes,
+        points: lvl.chordSequence[0].points,
+      };
+    }
     if (state.hudTimerWrapEl) {
       state.hudTimerWrapEl.hidden = !(lvl.timeLimit && lvl.timeLimit > 0);
     }
@@ -975,8 +1001,24 @@
       state.chordBuffer = [];
       state.chordTimeLeft = 0;
       playChordSuccessSound();
-      showChordFeedback(`Correct! ${CONFIG.targetChord.name} +${CONFIG.targetChord.points}`, true);
-      triggerGateUnlock();
+
+      const lvl = getCurrentLevelConfig();
+      if (lvl.chordSequence && state.gateIndex + 1 < lvl.chordSequence.length) {
+        state.gateIndex += 1;
+        const nextChord = lvl.chordSequence[state.gateIndex];
+        CONFIG.targetChord = {
+          name: nextChord.name,
+          notes: nextChord.notes,
+          points: nextChord.points,
+        };
+        showChordFeedback(
+          `Gate ${state.gateIndex} Cleared! Next: ${nextChord.name} (${nextChord.notes.join(", ")})`,
+          true
+        );
+      } else {
+        showChordFeedback(`Correct! ${CONFIG.targetChord.name} +${CONFIG.targetChord.points}`, true);
+        triggerGateUnlock();
+      }
 
       // Celebratory golden harmonic wave across the carillon
       const metrics = getLighthouseMetrics();
@@ -1096,6 +1138,36 @@
           state.lightningAlpha = Math.max(0, state.lightningAlpha - dt * 2.4);
         } else if (Math.random() < dt * 0.14) {
           state.lightningAlpha = 0.28 + Math.random() * 0.2;
+        }
+      }
+
+      if (state.hurtCooldown > 0) {
+        state.hurtCooldown = Math.max(0, state.hurtCooldown - dt);
+      }
+
+      // Moving obstacle (swaying harbour crate) on Level 3
+      if (lvl.harborEnabled) {
+        state.harborCrate.y =
+          state.harborCrate.baseY + Math.sin(state.elapsed * 2.1) * 14;
+        const c = state.harborCrate;
+        const p = state.player;
+        if (
+          state.hurtCooldown <= 0 &&
+          intersects(
+            p.offsetX - 8,
+            p.offsetY - 10,
+            16,
+            10,
+            c.x - c.w * 0.5,
+            c.y - c.h * 0.5,
+            c.w,
+            c.h
+          )
+        ) {
+          state.hurtCooldown = 1.4;
+          playChordErrorSound();
+          showChordFeedback("Hit by swaying harbour crate!", false);
+          applyMistakeDamage();
         }
       }
     }
@@ -1938,6 +2010,7 @@
     drawCarillon(ctx, metrics);
     drawLighthouse(ctx, metrics, beamSweep);
     drawLevel1Nodes(ctx, metrics);
+    drawHarborEnvironment(ctx, metrics);
     drawAcousticGate(ctx, metrics);
     drawPlayer(ctx, metrics);
     drawStormEffects(ctx, w, h);
@@ -2053,6 +2126,36 @@
       ctx.textAlign = "center";
       ctx.fillText("GOAL", goalX, goalY - 33 * scale);
     }
+  }
+
+  /**
+   * Draw abandoned harbour pier pilings, moored buoy, and moving crate obstacle (Level 3).
+   */
+  function drawHarborEnvironment(ctx, metrics) {
+    if (state.mode === "title") return;
+    const lvl = getCurrentLevelConfig();
+    if (!lvl.harborEnabled) return;
+    const { baseX, cliffTopY, horizonY, scale } = metrics;
+
+    ctx.save();
+    // Weathered wooden pier pilings along the shoreline
+    ctx.fillStyle = "#1a1815";
+    for (let i = 0; i < 4; i++) {
+      const px = baseX - (180 + i * 52) * scale;
+      ctx.fillRect(px, horizonY + 10 * scale, 8 * scale, 64 * scale);
+      ctx.fillRect(px - 8 * scale, horizonY + 18 * scale, 24 * scale, 4 * scale);
+    }
+
+    // Moving swaying harbour crate obstacle on the terrace
+    const c = state.harborCrate;
+    const cx = baseX + c.x * scale;
+    const cy = cliffTopY + c.y * scale;
+    ctx.fillStyle = "#3c2f24";
+    ctx.strokeStyle = "#d99234";
+    ctx.lineWidth = Math.max(1, 1.5 * scale);
+    ctx.fillRect(cx - (c.w * 0.5) * scale, cy - (c.h * 0.5) * scale, c.w * scale, c.h * scale);
+    ctx.strokeRect(cx - (c.w * 0.5) * scale, cy - (c.h * 0.5) * scale, c.w * scale, c.h * scale);
+    ctx.restore();
   }
 
   /**
@@ -2444,11 +2547,13 @@
           state.modalSummaryEl.textContent = "Press Resume or P to continue watching the beacon.";
         }
       } else if (nextMode === "victory") {
-        if (state.modalEyebrowEl) state.modalEyebrowEl.textContent = "Beacon Restored";
-        if (state.modalTitleEl) state.modalTitleEl.textContent = "Victory!";
+        const lvl = getCurrentLevelConfig();
+        if (state.modalEyebrowEl) state.modalEyebrowEl.textContent = `Level ${lvl.id} Cleared`;
+        if (state.modalTitleEl) state.modalTitleEl.textContent = `${lvl.name} Complete!`;
         if (state.modalSummaryEl) {
           state.modalSummaryEl.textContent =
-            "You resonated the C Major chord, unlocked the acoustic gate, and reached the cliff terrace.";
+            lvl.victoryText ||
+            "You resonated the harmonic chord, unlocked the acoustic gate, and reached the cliff terrace.";
         }
       } else if (nextMode === "defeat") {
         if (state.modalEyebrowEl) state.modalEyebrowEl.textContent = "Lantern Extinguished";
