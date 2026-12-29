@@ -40,6 +40,16 @@
         <span class="hud-label">Bell</span>
         <span id="hudBell" class="hud-value hud-accent">C4 &middot; 261.63 Hz</span>
       </div>
+      <div class="hud-item hud-chord">
+        <span class="hud-label">Chord Target: C Major (C4 E4 G4)</span>
+        <div class="chord-row">
+          <span id="chordNotes" class="hud-value">&mdash; &middot; &mdash; &middot; &mdash;</span>
+          <span id="chordTimer" class="chord-timer">4.0s</span>
+        </div>
+        <div class="chord-track" aria-hidden="true">
+          <div id="chordBar" class="chord-fill"></div>
+        </div>
+      </div>
       <div class="hud-item hud-controls">
         <span class="hud-label">Controls</span>
         <span class="hud-value">WASD/Arrows &middot; 1-5 &middot; Space</span>
@@ -48,6 +58,9 @@
         Title
       </button>
     </section>
+
+    <!-- Chord feedback banner (Phase 5) -->
+    <div id="chordFeedback" class="chord-feedback" aria-live="polite" hidden></div>
 
     <!-- Beacon Prism Carillon selector bar (Phase 4) -->
     <nav id="carillonBar" class="carillon-bar" aria-label="Beacon prism carillon bells" hidden>

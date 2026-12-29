@@ -48,6 +48,12 @@
       { note: "G4", freq: 392.00, key: "4", color: "#8abcf2" },
       { note: "B4", freq: 493.38, key: "5", color: "#c9a8f5" },
     ],
+    chordWindowSeconds: 4.0,
+    targetChord: {
+      name: "C Major",
+      notes: ["C4", "E4", "G4"],
+      points: 100,
+    },
   };
 
   const state = {
@@ -61,6 +67,10 @@
     hudScoreEl: null,
     hudModeEl: null,
     hudBellEl: null,
+    chordNotesEl: null,
+    chordTimerEl: null,
+    chordBarEl: null,
+    chordFeedbackEl: null,
     menuButtonEl: null,
     carillonBarEl: null,
     bellChipEls: [],
@@ -68,6 +78,9 @@
     selectedBell: 0,
     bellStates: CONFIG.bells.map(() => ({ ring: 0, swingPhase: 0 })),
     ripples: [],
+    chordBuffer: [],
+    chordTimeLeft: 0,
+    chordFeedbackTimer: 0,
     mode: "title", // "title" | "playing" (Phase 2: no player movement yet)
     stage: 1,
     score: 0,
@@ -458,6 +471,148 @@
         chip.classList.remove("is-ringing");
       }, 220);
     }
+
+    registerChordNote(bell.note);
+  }
+
+  /**
+   * Play a harmonic C Major flourish when the chord is solved.
+   */
+  function playChordSuccessSound() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + 0.06;
+    const freqs = [261.63, 329.63, 392.00, 523.25];
+    for (let i = 0; i < freqs.length; i++) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freqs[i], now + i * 0.055);
+      g.gain.setValueAtTime(0.0001, now + i * 0.055);
+      g.gain.exponentialRampToValueAtTime(0.11, now + i * 0.055 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 1.35);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + i * 0.055);
+      osc.stop(now + i * 0.055 + 1.4);
+    }
+  }
+
+  /**
+   * Play a subtle low muted tone when an incorrect note or expired window resets the chord.
+   */
+  function playChordErrorSound() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(148, now);
+    osc.frequency.exponentialRampToValueAtTime(112, now + 0.28);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.075, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  }
+
+  /**
+   * Display transient Correct / Incorrect chord feedback banner.
+   */
+  function showChordFeedback(text, isCorrect) {
+    if (!state.chordFeedbackEl) return;
+    state.chordFeedbackEl.textContent = text;
+    state.chordFeedbackEl.classList.toggle("is-correct", isCorrect);
+    state.chordFeedbackEl.classList.toggle("is-incorrect", !isCorrect);
+    state.chordFeedbackEl.hidden = false;
+    state.chordFeedbackTimer = 2.0;
+  }
+
+  /**
+   * Refresh the chord progress readout and 4-second countdown bar in the HUD.
+   */
+  function updateChordUI() {
+    if (state.chordNotesEl) {
+      const target = CONFIG.targetChord.notes;
+      const slots = target.map(function (note) {
+        return state.chordBuffer.indexOf(note) !== -1 ? note : "—";
+      });
+      state.chordNotesEl.textContent = slots.join(" · ");
+    }
+
+    const ratio = state.chordBuffer.length > 0
+      ? Math.max(0, Math.min(1, state.chordTimeLeft / CONFIG.chordWindowSeconds))
+      : 0;
+
+    if (state.chordBarEl) {
+      state.chordBarEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+    }
+    if (state.chordTimerEl) {
+      state.chordTimerEl.textContent =
+        state.chordBuffer.length > 0
+          ? `${state.chordTimeLeft.toFixed(1)}s`
+          : `${CONFIG.chordWindowSeconds.toFixed(1)}s`;
+    }
+  }
+
+  /**
+   * Track struck bells within the 4-second window and recognize C Major (C4, E4, G4).
+   */
+  function registerChordNote(note) {
+    const target = CONFIG.targetChord.notes;
+
+    // Start the 4-second window on the first note
+    if (state.chordBuffer.length === 0) {
+      state.chordTimeLeft = CONFIG.chordWindowSeconds;
+    }
+
+    // Wrong note outside C Major resets the chord buffer with incorrect feedback
+    if (target.indexOf(note) === -1) {
+      state.chordBuffer = [];
+      state.chordTimeLeft = 0;
+      playChordErrorSound();
+      showChordFeedback(`Incorrect (${note}) — Play C4, E4, G4`, false);
+      updateChordUI();
+      return;
+    }
+
+    if (state.chordBuffer.indexOf(note) === -1) {
+      state.chordBuffer.push(note);
+    }
+
+    const allMatched = target.every(function (t) {
+      return state.chordBuffer.indexOf(t) !== -1;
+    });
+
+    if (allMatched) {
+      state.score += CONFIG.targetChord.points;
+      if (state.hudScoreEl) {
+        state.hudScoreEl.textContent = String(state.score).padStart(4, "0");
+      }
+      state.chordBuffer = [];
+      state.chordTimeLeft = 0;
+      playChordSuccessSound();
+      showChordFeedback(`Correct! ${CONFIG.targetChord.name} +${CONFIG.targetChord.points}`, true);
+
+      // Celebratory golden harmonic wave across the carillon
+      const metrics = getLighthouseMetrics();
+      const center = getBellCanvasPosition(2, metrics);
+      state.ripples.push({
+        x: center.x,
+        y: center.y + 8 * metrics.scale,
+        radius: 16 * metrics.scale,
+        maxRadius: 210 * metrics.scale,
+        alpha: 0.95,
+        color: "#79d1c3",
+      });
+    }
+
+    updateChordUI();
   }
 
   /**
@@ -497,6 +652,25 @@
       r.alpha -= dt * 0.85;
       if (r.alpha <= 0.02 || r.radius >= r.maxRadius) {
         state.ripples.splice(i, 1);
+      }
+    }
+
+    // 4-second chord recognition window countdown
+    if (state.chordBuffer.length > 0 && state.mode === "playing") {
+      state.chordTimeLeft -= dt;
+      if (state.chordTimeLeft <= 0) {
+        state.chordBuffer = [];
+        state.chordTimeLeft = 0;
+        playChordErrorSound();
+        showChordFeedback("Time expired — Try C4, E4, G4", false);
+      }
+      updateChordUI();
+    }
+
+    if (state.chordFeedbackTimer > 0) {
+      state.chordFeedbackTimer -= dt;
+      if (state.chordFeedbackTimer <= 0 && state.chordFeedbackEl) {
+        state.chordFeedbackEl.hidden = true;
       }
     }
 
@@ -1507,6 +1681,7 @@
       state.hudModeEl.textContent = isPlaying ? "Lit" : "Standby";
     }
     updateBellUI();
+    updateChordUI();
     if (state.statusEl) {
       const fpsPart = state.currentFps > 0 ? ` · ${state.currentFps} FPS` : "";
       state.statusEl.textContent = `${isPlaying ? "HUD Active" : "Title Screen"}${fpsPart}`;
@@ -1526,6 +1701,10 @@
     state.hudScoreEl = document.getElementById("hudScore");
     state.hudModeEl = document.getElementById("hudMode");
     state.hudBellEl = document.getElementById("hudBell");
+    state.chordNotesEl = document.getElementById("chordNotes");
+    state.chordTimerEl = document.getElementById("chordTimer");
+    state.chordBarEl = document.getElementById("chordBar");
+    state.chordFeedbackEl = document.getElementById("chordFeedback");
     state.menuButtonEl = document.getElementById("menuButton");
     state.carillonBarEl = document.getElementById("carillonBar");
     state.bellChipEls = Array.prototype.slice.call(document.querySelectorAll(".bell-chip"));
