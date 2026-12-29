@@ -22,19 +22,19 @@
       </button>
     </header>
 
-    <!-- Basic HUD (shown when game starts; no player movement yet) -->
+    <!-- Basic HUD (Phase 7: Health, Level, Bell, Chord, Gate, Pause & Restart) -->
     <section id="hud" class="hud" aria-label="Game status HUD" hidden>
       <div class="hud-item">
-        <span class="hud-label">Stage</span>
+        <span class="hud-label">Health</span>
+        <span id="hudHealth" class="hud-value hud-health" aria-label="3 of 3 health">&hearts; &hearts; &hearts;</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Level</span>
         <span id="hudStage" class="hud-value">01</span>
       </div>
       <div class="hud-item">
         <span class="hud-label">Score</span>
         <span id="hudScore" class="hud-value">0000</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-label">Beacon</span>
-        <span id="hudMode" class="hud-value hud-accent">Standby</span>
       </div>
       <div class="hud-item">
         <span class="hud-label">Bell</span>
@@ -54,14 +54,52 @@
         <span class="hud-label">Gate</span>
         <span id="hudGate" class="hud-value hud-gate-sealed">SEALED</span>
       </div>
-      <div class="hud-item hud-controls">
-        <span class="hud-label">Controls</span>
-        <span class="hud-value">WASD/Arrows &middot; 1-5 &middot; Space</span>
+      <div class="hud-actions">
+        <button id="pauseButton" class="hud-button" type="button" title="Pause (P / Esc)">
+          Pause
+        </button>
+        <button id="restartButton" class="hud-button" type="button" title="Restart (R)">
+          Restart
+        </button>
+        <button id="menuButton" class="hud-button" type="button" title="Return to title">
+          Title
+        </button>
       </div>
-      <button id="menuButton" class="hud-button" type="button" title="Return to title">
-        Title
-      </button>
     </section>
+
+    <!-- Pause / Victory / Defeat overlay (Phase 7) -->
+    <div id="stateModal" class="state-modal" role="dialog" aria-modal="true" hidden>
+      <div class="state-card">
+        <p id="modalEyebrow" class="eyebrow">Game Paused</p>
+        <h2 id="modalTitle" class="modal-title">Paused</h2>
+        <p id="modalSummary" class="modal-summary">Press Resume or P to continue watching the beacon.</p>
+        <div class="modal-stats">
+          <div class="modal-stat">
+            <span class="hud-label">Level</span>
+            <span id="modalLevel" class="hud-value">01</span>
+          </div>
+          <div class="modal-stat">
+            <span class="hud-label">Score</span>
+            <span id="modalScore" class="hud-value">0000</span>
+          </div>
+          <div class="modal-stat">
+            <span class="hud-label">Health</span>
+            <span id="modalHealth" class="hud-value hud-health">3/3</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="resumeButton" class="start-button modal-btn" type="button">
+            Resume
+          </button>
+          <button id="modalRestartButton" class="hud-button modal-btn-secondary" type="button">
+            Restart
+          </button>
+          <button id="modalTitleButton" class="hud-button modal-btn-secondary" type="button">
+            Title
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Chord feedback banner (Phase 5) -->
     <div id="chordFeedback" class="chord-feedback" aria-live="polite" hidden></div>

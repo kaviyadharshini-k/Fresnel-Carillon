@@ -158,6 +158,98 @@ body {
   color: #79d1c3;
 }
 
+.hud-health {
+  color: #f4a492;
+  letter-spacing: 0.14em;
+}
+
+.hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.25rem;
+}
+
+.state-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(3, 8, 16, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.state-modal[hidden] {
+  display: none;
+}
+
+.state-card {
+  width: min(440px, 100%);
+  padding: 2rem 2.1rem;
+  border-radius: 20px;
+  border: 1px solid rgba(244, 198, 109, 0.32);
+  background: linear-gradient(165deg, rgba(12, 24, 38, 0.92), rgba(6, 12, 22, 0.95));
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 40px rgba(244, 198, 109, 0.08);
+  text-align: center;
+}
+
+.modal-title {
+  font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text-ivory);
+  margin-top: 0.2rem;
+}
+
+.modal-summary {
+  margin-top: 0.65rem;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-mist);
+}
+
+.modal-stats {
+  margin-top: 1.35rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(4, 10, 18, 0.55);
+  display: flex;
+  justify-content: space-around;
+  gap: 0.75rem;
+}
+
+.modal-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.modal-actions {
+  margin-top: 1.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.modal-btn {
+  margin-top: 0;
+  padding: 0.62rem 1.45rem;
+}
+
+.modal-btn-secondary {
+  margin-left: 0;
+  padding: 0.62rem 1.1rem;
+  font-size: 0.76rem;
+}
+
 .hud-controls .hud-value {
   font-size: 0.78rem;
   color: var(--text-mist);

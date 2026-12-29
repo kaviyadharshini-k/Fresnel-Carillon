@@ -55,6 +55,8 @@
       points: 100,
     },
     gateResonateDuration: 0.75,
+    maxHealth: 3,
+    victoryX: -84,
   };
 
   const state = {
@@ -64,6 +66,7 @@
     titleScreenEl: null,
     startButtonEl: null,
     hudEl: null,
+    hudHealthEl: null,
     hudStageEl: null,
     hudScoreEl: null,
     hudModeEl: null,
@@ -73,7 +76,19 @@
     chordTimerEl: null,
     chordBarEl: null,
     chordFeedbackEl: null,
+    pauseButtonEl: null,
+    restartButtonEl: null,
     menuButtonEl: null,
+    stateModalEl: null,
+    modalEyebrowEl: null,
+    modalTitleEl: null,
+    modalSummaryEl: null,
+    modalLevelEl: null,
+    modalScoreEl: null,
+    modalHealthEl: null,
+    resumeButtonEl: null,
+    modalRestartButtonEl: null,
+    modalTitleButtonEl: null,
     carillonBarEl: null,
     bellChipEls: [],
     audioCtx: null,
@@ -83,6 +98,7 @@
     chordBuffer: [],
     chordTimeLeft: 0,
     chordFeedbackTimer: 0,
+    health: CONFIG.maxHealth,
     gate: {
       // Positioned across the cliff terrace path left of the lighthouse keeper's spawn
       x: -58,
@@ -93,7 +109,7 @@
       resonateTimer: 0,
       openProgress: 0, // 0 = closed, 1 = fully open
     },
-    mode: "title", // "title" | "playing" (Phase 2: no player movement yet)
+    mode: "title", // "title" | "playing" | "paused" | "victory" | "defeat"
     stage: 1,
     score: 0,
     width: 0,
@@ -390,6 +406,16 @@
     } else {
       p.walkPhase *= Math.max(0, 1 - dt * 8);
     }
+
+    // Check if the keeper walked past the unlocked gate to trigger Victory
+    if (
+      isPlaying &&
+      state.gate.status === "UNLOCKED" &&
+      p.offsetX <= CONFIG.victoryX
+    ) {
+      setMode("victory");
+      playChordSuccessSound();
+    }
   }
 
   /**
@@ -616,6 +642,69 @@
   }
 
   /**
+   * Update the HUD health hearts display.
+   */
+  function updateHealthUI() {
+    if (!state.hudHealthEl) return;
+    const filled = "♥ ".repeat(Math.max(0, state.health));
+    const empty = "♡ ".repeat(Math.max(0, CONFIG.maxHealth - state.health));
+    state.hudHealthEl.textContent = (filled + empty).trim();
+    state.hudHealthEl.setAttribute(
+      "aria-label",
+      `${state.health} of ${CONFIG.maxHealth} health`
+    );
+  }
+
+  /**
+   * Damage the keeper by 1 health on an incorrect note or expired chord window.
+   */
+  function applyMistakeDamage() {
+    state.health = Math.max(0, state.health - 1);
+    updateHealthUI();
+    if (state.health <= 0 && state.mode === "playing") {
+      setMode("defeat");
+    }
+  }
+
+  /**
+   * Reset all gameplay progress for an instant restart.
+   */
+  function resetGame() {
+    state.health = CONFIG.maxHealth;
+    state.score = 0;
+    state.stage = 1;
+    state.selectedBell = 0;
+    state.chordBuffer = [];
+    state.chordTimeLeft = 0;
+    state.chordFeedbackTimer = 0;
+    state.ripples = [];
+    state.keys = {};
+    state.gate.status = "SEALED";
+    state.gate.resonateTimer = 0;
+    state.gate.openProgress = 0;
+    state.player.offsetX = -18;
+    state.player.offsetY = 22;
+    state.player.vx = 0;
+    state.player.vy = 0;
+    state.player.facing = 1;
+    state.player.walkPhase = 0;
+    state.player.isMoving = false;
+    if (state.chordFeedbackEl) {
+      state.chordFeedbackEl.hidden = true;
+    }
+    updateHealthUI();
+    updateBellUI();
+    updateChordUI();
+    updateGateUI();
+    if (state.hudStageEl) {
+      state.hudStageEl.textContent = String(state.stage).padStart(2, "0");
+    }
+    if (state.hudScoreEl) {
+      state.hudScoreEl.textContent = String(state.score).padStart(4, "0");
+    }
+  }
+
+  /**
    * Track struck bells within the 4-second window and recognize C Major (C4, E4, G4).
    */
   function registerChordNote(note) {
@@ -633,6 +722,7 @@
       playChordErrorSound();
       showChordFeedback(`Incorrect (${note}) — Play C4, E4, G4`, false);
       updateChordUI();
+      applyMistakeDamage();
       return;
     }
 
@@ -719,6 +809,7 @@
         state.chordTimeLeft = 0;
         playChordErrorSound();
         showChordFeedback("Time expired — Try C4, E4, G4", false);
+        applyMistakeDamage();
       }
       updateChordUI();
     }
@@ -1808,21 +1899,65 @@
   }
 
   /**
-   * Switch between the title screen and active HUD view (no gameplay/movement yet).
+   * Switch between title, playing, paused, victory, and defeat states.
    */
   function setMode(nextMode) {
     state.mode = nextMode;
+    const isTitle = nextMode === "title";
     const isPlaying = nextMode === "playing";
+    const isModal =
+      nextMode === "paused" || nextMode === "victory" || nextMode === "defeat";
 
     if (state.titleScreenEl) {
-      state.titleScreenEl.classList.toggle("is-hidden", isPlaying);
+      state.titleScreenEl.classList.toggle("is-hidden", !isTitle);
     }
     if (state.hudEl) {
-      state.hudEl.hidden = !isPlaying;
+      state.hudEl.hidden = isTitle;
     }
     if (state.carillonBarEl) {
       state.carillonBarEl.hidden = !isPlaying;
     }
+    if (state.stateModalEl) {
+      state.stateModalEl.hidden = !isModal;
+    }
+    if (state.resumeButtonEl) {
+      state.resumeButtonEl.hidden = nextMode !== "paused";
+    }
+
+    if (isModal) {
+      if (state.modalLevelEl) {
+        state.modalLevelEl.textContent = String(state.stage).padStart(2, "0");
+      }
+      if (state.modalScoreEl) {
+        state.modalScoreEl.textContent = String(state.score).padStart(4, "0");
+      }
+      if (state.modalHealthEl) {
+        state.modalHealthEl.textContent = `${state.health}/${CONFIG.maxHealth}`;
+      }
+
+      if (nextMode === "paused") {
+        if (state.modalEyebrowEl) state.modalEyebrowEl.textContent = "Game Paused";
+        if (state.modalTitleEl) state.modalTitleEl.textContent = "Paused";
+        if (state.modalSummaryEl) {
+          state.modalSummaryEl.textContent = "Press Resume or P to continue watching the beacon.";
+        }
+      } else if (nextMode === "victory") {
+        if (state.modalEyebrowEl) state.modalEyebrowEl.textContent = "Beacon Restored";
+        if (state.modalTitleEl) state.modalTitleEl.textContent = "Victory!";
+        if (state.modalSummaryEl) {
+          state.modalSummaryEl.textContent =
+            "You resonated the C Major chord, unlocked the acoustic gate, and reached the cliff terrace.";
+        }
+      } else if (nextMode === "defeat") {
+        if (state.modalEyebrowEl) state.modalEyebrowEl.textContent = "Lantern Extinguished";
+        if (state.modalTitleEl) state.modalTitleEl.textContent = "Defeat";
+        if (state.modalSummaryEl) {
+          state.modalSummaryEl.textContent =
+            "Your health ran out before unlocking the gate. Try playing C4, E4, and G4 within 4 seconds.";
+        }
+      }
+    }
+
     if (state.hudStageEl) {
       state.hudStageEl.textContent = String(state.stage).padStart(2, "0");
     }
@@ -1832,12 +1967,20 @@
     if (state.hudModeEl) {
       state.hudModeEl.textContent = isPlaying ? "Lit" : "Standby";
     }
+    updateHealthUI();
     updateBellUI();
     updateChordUI();
     updateGateUI();
     if (state.statusEl) {
       const fpsPart = state.currentFps > 0 ? ` · ${state.currentFps} FPS` : "";
-      state.statusEl.textContent = `${isPlaying ? "HUD Active" : "Title Screen"}${fpsPart}`;
+      const labels = {
+        title: "Title Screen",
+        playing: "Playing",
+        paused: "Paused",
+        victory: "Victory",
+        defeat: "Defeat",
+      };
+      state.statusEl.textContent = `${labels[nextMode] || "Active"}${fpsPart}`;
     }
   }
 
@@ -1850,6 +1993,7 @@
     state.titleScreenEl = document.getElementById("titleScreen");
     state.startButtonEl = document.getElementById("startButton");
     state.hudEl = document.getElementById("hud");
+    state.hudHealthEl = document.getElementById("hudHealth");
     state.hudStageEl = document.getElementById("hudStage");
     state.hudScoreEl = document.getElementById("hudScore");
     state.hudModeEl = document.getElementById("hudMode");
@@ -1859,7 +2003,19 @@
     state.chordTimerEl = document.getElementById("chordTimer");
     state.chordBarEl = document.getElementById("chordBar");
     state.chordFeedbackEl = document.getElementById("chordFeedback");
+    state.pauseButtonEl = document.getElementById("pauseButton");
+    state.restartButtonEl = document.getElementById("restartButton");
     state.menuButtonEl = document.getElementById("menuButton");
+    state.stateModalEl = document.getElementById("stateModal");
+    state.modalEyebrowEl = document.getElementById("modalEyebrow");
+    state.modalTitleEl = document.getElementById("modalTitle");
+    state.modalSummaryEl = document.getElementById("modalSummary");
+    state.modalLevelEl = document.getElementById("modalLevel");
+    state.modalScoreEl = document.getElementById("modalScore");
+    state.modalHealthEl = document.getElementById("modalHealth");
+    state.resumeButtonEl = document.getElementById("resumeButton");
+    state.modalRestartButtonEl = document.getElementById("modalRestartButton");
+    state.modalTitleButtonEl = document.getElementById("modalTitleButton");
     state.carillonBarEl = document.getElementById("carillonBar");
     state.bellChipEls = Array.prototype.slice.call(document.querySelectorAll(".bell-chip"));
 
@@ -1905,6 +2061,16 @@
           triggerBell(state.selectedBell, true);
         }
       }
+
+      if (!event.repeat) {
+        if (event.code === "KeyP" || event.code === "Escape") {
+          if (state.mode === "playing") setMode("paused");
+          else if (state.mode === "paused") setMode("playing");
+        } else if (event.code === "KeyR" && state.mode !== "title") {
+          resetGame();
+          setMode("playing");
+        }
+      }
     });
 
     for (let i = 0; i < state.bellChipEls.length; i++) {
@@ -1925,12 +2091,48 @@
 
     if (state.startButtonEl) {
       state.startButtonEl.addEventListener("click", function () {
+        resetGame();
+        setMode("playing");
+      });
+    }
+
+    if (state.pauseButtonEl) {
+      state.pauseButtonEl.addEventListener("click", function () {
+        if (state.mode === "playing") setMode("paused");
+        else if (state.mode === "paused") setMode("playing");
+      });
+    }
+
+    if (state.resumeButtonEl) {
+      state.resumeButtonEl.addEventListener("click", function () {
+        if (state.mode === "paused") setMode("playing");
+      });
+    }
+
+    if (state.restartButtonEl) {
+      state.restartButtonEl.addEventListener("click", function () {
+        resetGame();
+        setMode("playing");
+      });
+    }
+
+    if (state.modalRestartButtonEl) {
+      state.modalRestartButtonEl.addEventListener("click", function () {
+        resetGame();
         setMode("playing");
       });
     }
 
     if (state.menuButtonEl) {
       state.menuButtonEl.addEventListener("click", function () {
+        resetGame();
+        setMode("title");
+      });
+    }
+
+    if (state.modalTitleButtonEl) {
+      state.modalTitleButtonEl.addEventListener("click", function () {
+        resetGame();
         setMode("title");
       });
     }
