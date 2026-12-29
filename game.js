@@ -54,6 +54,7 @@
       notes: ["C4", "E4", "G4"],
       points: 100,
     },
+    gateResonateDuration: 0.75,
   };
 
   const state = {
@@ -67,6 +68,7 @@
     hudScoreEl: null,
     hudModeEl: null,
     hudBellEl: null,
+    hudGateEl: null,
     chordNotesEl: null,
     chordTimerEl: null,
     chordBarEl: null,
@@ -81,6 +83,16 @@
     chordBuffer: [],
     chordTimeLeft: 0,
     chordFeedbackTimer: 0,
+    gate: {
+      // Positioned across the cliff terrace path left of the lighthouse keeper's spawn
+      x: -58,
+      y: 4,
+      w: 14,
+      h: 44,
+      status: "SEALED", // "SEALED" | "RESONATING" | "UNLOCKED"
+      resonateTimer: 0,
+      openProgress: 0, // 0 = closed, 1 = fully open
+    },
     mode: "title", // "title" | "playing" (Phase 2: no player movement yet)
     stage: 1,
     score: 0,
@@ -219,17 +231,30 @@
    * (relative to metrics.baseX, metrics.cliffTopY, divided by metrics.scale).
    */
   function getPlayfieldLocalBounds() {
+    const obstacles = [
+      // Keeper's cottage solid footprint (right of tower)
+      { x: 26, y: -12, w: 54, h: 28, label: "cottage" },
+      // Small weathered boulder on the far-left cliff terrace
+      { x: -102, y: 12, w: 22, h: 16, label: "boulder" },
+    ];
+
+    // Acoustic gate blocks passage while SEALED or RESONATING; open when UNLOCKED
+    if (state.gate.status !== "UNLOCKED") {
+      obstacles.push({
+        x: state.gate.x,
+        y: state.gate.y,
+        w: state.gate.w,
+        h: state.gate.h,
+        label: "gate",
+      });
+    }
+
     return {
       minX: -112,
       maxX: 118,
       minY: 6,
       maxY: 46,
-      obstacles: [
-        // Keeper's cottage solid footprint (right of tower)
-        { x: 26, y: -12, w: 54, h: 28, label: "cottage" },
-        // Small weathered boulder on the far-left cliff terrace
-        { x: -102, y: 12, w: 22, h: 16, label: "boulder" },
-      ],
+      obstacles,
     };
   }
 
@@ -534,6 +559,36 @@
   }
 
   /**
+   * Update the HUD gate state badge.
+   */
+  function updateGateUI() {
+    if (!state.hudGateEl) return;
+    state.hudGateEl.textContent = state.gate.status;
+    state.hudGateEl.classList.remove(
+      "hud-gate-sealed",
+      "hud-gate-resonating",
+      "hud-gate-unlocked"
+    );
+    if (state.gate.status === "RESONATING") {
+      state.hudGateEl.classList.add("hud-gate-resonating");
+    } else if (state.gate.status === "UNLOCKED") {
+      state.hudGateEl.classList.add("hud-gate-unlocked");
+    } else {
+      state.hudGateEl.classList.add("hud-gate-sealed");
+    }
+  }
+
+  /**
+   * Trigger the 0.75s RESONATING state on the acoustic gate when C Major is played.
+   */
+  function triggerGateUnlock() {
+    if (state.gate.status !== "SEALED") return;
+    state.gate.status = "RESONATING";
+    state.gate.resonateTimer = CONFIG.gateResonateDuration;
+    updateGateUI();
+  }
+
+  /**
    * Refresh the chord progress readout and 4-second countdown bar in the HUD.
    */
   function updateChordUI() {
@@ -598,6 +653,7 @@
       state.chordTimeLeft = 0;
       playChordSuccessSound();
       showChordFeedback(`Correct! ${CONFIG.targetChord.name} +${CONFIG.targetChord.points}`, true);
+      triggerGateUnlock();
 
       // Celebratory golden harmonic wave across the carillon
       const metrics = getLighthouseMetrics();
@@ -672,6 +728,19 @@
       if (state.chordFeedbackTimer <= 0 && state.chordFeedbackEl) {
         state.chordFeedbackEl.hidden = true;
       }
+    }
+
+    // Acoustic gate 0.75s resonance animation -> UNLOCKED opening effect
+    if (state.gate.status === "RESONATING") {
+      state.gate.resonateTimer -= dt;
+      if (state.gate.resonateTimer <= 0) {
+        state.gate.resonateTimer = 0;
+        state.gate.status = "UNLOCKED";
+        updateGateUI();
+        showChordFeedback("Acoustic Gate UNLOCKED — Path Open!", true);
+      }
+    } else if (state.gate.status === "UNLOCKED" && state.gate.openProgress < 1) {
+      state.gate.openProgress = Math.min(1, state.gate.openProgress + dt * 2.2);
     }
 
     for (let i = 0; i < state.clouds.length; i++) {
@@ -1398,8 +1467,91 @@
     drawFresnelBeam(ctx, w, metrics, beamSweep);
     drawCarillon(ctx, metrics);
     drawLighthouse(ctx, metrics, beamSweep);
+    drawAcousticGate(ctx, metrics);
     drawPlayer(ctx, metrics);
     drawAtmosphere(ctx, w, h, metrics.horizonY, beamSweep, metrics);
+  }
+
+  /**
+   * Draw the Acoustic Gate on the cliff terrace (SEALED / RESONATING / UNLOCKED).
+   */
+  function drawAcousticGate(ctx, metrics) {
+    const { baseX, cliffTopY, scale } = metrics;
+    const g = state.gate;
+    const gx = baseX + g.x * scale;
+    const gy = cliffTopY + g.y * scale;
+    const gw = g.w * scale;
+    const gh = g.h * scale;
+
+    ctx.save();
+
+    // Stone & brass gate pillar posts
+    ctx.fillStyle = "#162433";
+    ctx.fillRect(gx, gy - 8 * scale, 4 * scale, gh + 8 * scale);
+    ctx.fillRect(gx + gw - 4 * scale, gy - 8 * scale, 4 * scale, gh + 8 * scale);
+
+    // Top lintel prism finial
+    ctx.fillStyle =
+      g.status === "UNLOCKED"
+        ? "#79d1c3"
+        : g.status === "RESONATING"
+        ? "#fff4cf"
+        : "#c98b3b";
+    ctx.beginPath();
+    ctx.arc(gx + gw * 0.5, gy - 10 * scale, 4.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (g.status === "SEALED") {
+      // Solid shimmering acoustic barrier preventing passage
+      const pulse = 0.65 + 0.35 * Math.sin(state.elapsed * 3.0);
+      const barrierGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy);
+      barrierGrad.addColorStop(0, `rgba(240, 138, 120, ${(0.18 * pulse).toFixed(3)})`);
+      barrierGrad.addColorStop(0.5, `rgba(240, 138, 120, ${(0.58 * pulse).toFixed(3)})`);
+      barrierGrad.addColorStop(1, `rgba(240, 138, 120, ${(0.18 * pulse).toFixed(3)})`);
+      ctx.fillStyle = barrierGrad;
+      ctx.fillRect(gx + 3 * scale, gy, gw - 6 * scale, gh);
+
+      ctx.strokeStyle = `rgba(255, 190, 168, ${(0.55 * pulse).toFixed(3)})`;
+      ctx.lineWidth = Math.max(1, 1.5 * scale);
+      ctx.beginPath();
+      ctx.moveTo(gx + gw * 0.5, gy);
+      ctx.lineTo(gx + gw * 0.5, gy + gh);
+      ctx.stroke();
+    } else if (g.status === "RESONATING") {
+      // Intense 0.75s vibration & golden harmonic glow
+      const prog = 1 - g.resonateTimer / CONFIG.gateResonateDuration;
+      const vib = Math.sin(state.elapsed * 55) * 2.4 * scale;
+
+      const glowR = (26 + prog * 36) * scale;
+      const glow = ctx.createRadialGradient(
+        gx + gw * 0.5,
+        gy + gh * 0.5,
+        2,
+        gx + gw * 0.5,
+        gy + gh * 0.5,
+        glowR
+      );
+      glow.addColorStop(0, "rgba(255, 248, 212, 0.85)");
+      glow.addColorStop(0.45, "rgba(246, 200, 107, 0.45)");
+      glow.addColorStop(1, "rgba(121, 209, 195, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(gx + gw * 0.5, gy + gh * 0.5, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255, 232, 168, 0.72)";
+      ctx.fillRect(gx + 3 * scale + vib, gy, gw - 6 * scale, gh);
+    } else {
+      // UNLOCKED: barrier lifts upward & fades cleanly so the keeper can walk through
+      const lift = g.openProgress * gh;
+      const remaining = Math.max(0, gh - lift);
+      if (remaining > 1) {
+        ctx.fillStyle = `rgba(121, 209, 195, ${(0.52 * (1 - g.openProgress)).toFixed(3)})`;
+        ctx.fillRect(gx + 3 * scale, gy, gw - 6 * scale, remaining);
+      }
+    }
+
+    ctx.restore();
   }
 
   /**
@@ -1682,6 +1834,7 @@
     }
     updateBellUI();
     updateChordUI();
+    updateGateUI();
     if (state.statusEl) {
       const fpsPart = state.currentFps > 0 ? ` · ${state.currentFps} FPS` : "";
       state.statusEl.textContent = `${isPlaying ? "HUD Active" : "Title Screen"}${fpsPart}`;
@@ -1701,6 +1854,7 @@
     state.hudScoreEl = document.getElementById("hudScore");
     state.hudModeEl = document.getElementById("hudMode");
     state.hudBellEl = document.getElementById("hudBell");
+    state.hudGateEl = document.getElementById("hudGate");
     state.chordNotesEl = document.getElementById("chordNotes");
     state.chordTimerEl = document.getElementById("chordTimer");
     state.chordBarEl = document.getElementById("chordBar");

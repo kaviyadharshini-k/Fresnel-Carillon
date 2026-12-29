@@ -146,6 +146,18 @@ body {
   color: var(--accent-amber);
 }
 
+.hud-gate-sealed {
+  color: #f08a78;
+}
+
+.hud-gate-resonating {
+  color: #f6c86b;
+}
+
+.hud-gate-unlocked {
+  color: #79d1c3;
+}
+
 .hud-controls .hud-value {
   font-size: 0.78rem;
   color: var(--text-mist);
