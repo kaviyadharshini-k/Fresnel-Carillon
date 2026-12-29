@@ -195,6 +195,18 @@ body {
   background: linear-gradient(165deg, rgba(12, 24, 38, 0.92), rgba(6, 12, 22, 0.95));
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 40px rgba(244, 198, 109, 0.08);
   text-align: center;
+  animation: modalFadeIn 0.28s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .modal-title {

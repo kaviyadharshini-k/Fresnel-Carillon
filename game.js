@@ -190,6 +190,10 @@
     envWarningEl: null,
     levelBriefEl: null,
     pauseButtonEl: null,
+    muteButtonEl: null,
+    isMuted: false,
+    ambientGain: null,
+    ambientStarted: false,
     restartButtonEl: null,
     menuButtonEl: null,
     stateModalEl: null,
@@ -569,6 +573,7 @@
    * Ensure Web Audio API AudioContext is created and resumed on user interaction.
    */
   function getAudioContext() {
+    if (state.isMuted) return null;
     if (!state.audioCtx) {
       const AudioCtor = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtor) return null;
@@ -578,6 +583,61 @@
       state.audioCtx.resume().catch(function () {});
     }
     return state.audioCtx;
+  }
+
+  /**
+   * Start a soft continuous coastal ocean surf bed using filtered Web Audio noise (Phase 18).
+   */
+  function startAmbientOcean() {
+    if (state.ambientStarted || state.isMuted) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const bufferSize = ctx.sampleRate * 2;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = data[i];
+      data[i] *= 0.85;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 340;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.045;
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+
+    state.ambientGain = gain;
+    state.ambientStarted = true;
+  }
+
+  function toggleMute() {
+    state.isMuted = !state.isMuted;
+    if (state.muteButtonEl) {
+      state.muteButtonEl.textContent = state.isMuted ? "Sound Off" : "Sound On";
+    }
+    if (state.ambientGain && state.audioCtx) {
+      state.ambientGain.gain.setTargetAtTime(
+        state.isMuted ? 0 : 0.045,
+        state.audioCtx.currentTime,
+        0.15
+      );
+    } else if (!state.isMuted && state.mode === "playing") {
+      startAmbientOcean();
+    }
   }
 
   /**
@@ -956,6 +1016,7 @@
     state.stage = safeId;
     resetGame(safeId);
     setMode("playing");
+    startAmbientOcean();
   }
 
   /**
@@ -2756,6 +2817,7 @@
     state.envWarningEl = document.getElementById("envWarning");
     state.levelBriefEl = document.getElementById("levelBrief");
     state.pauseButtonEl = document.getElementById("pauseButton");
+    state.muteButtonEl = document.getElementById("muteButton");
     state.restartButtonEl = document.getElementById("restartButton");
     state.menuButtonEl = document.getElementById("menuButton");
     state.stateModalEl = document.getElementById("stateModal");
@@ -2863,6 +2925,12 @@
       state.pauseButtonEl.addEventListener("click", function () {
         if (state.mode === "playing") setMode("paused");
         else if (state.mode === "paused") setMode("playing");
+      });
+    }
+
+    if (state.muteButtonEl) {
+      state.muteButtonEl.addEventListener("click", function () {
+        toggleMute();
       });
     }
 
