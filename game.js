@@ -72,6 +72,9 @@
         points: 100,
         windowSeconds: 4.0,
         fogEnabled: false,
+        spotlightEnabled: false,
+        spotlightSpeed: 0.45,
+        spotlightSpread: 0.24,
       },
       {
         id: 2,
@@ -81,6 +84,9 @@
         points: 150,
         windowSeconds: 4.0,
         fogEnabled: true,
+        spotlightEnabled: true,
+        spotlightSpeed: 0.55,
+        spotlightSpread: 0.24,
       },
       {
         id: 3,
@@ -90,6 +96,9 @@
         points: 200,
         windowSeconds: 4.0,
         fogEnabled: true,
+        spotlightEnabled: true,
+        spotlightSpeed: 0.72,
+        spotlightSpread: 0.21,
       },
       {
         id: 4,
@@ -99,6 +108,9 @@
         points: 250,
         windowSeconds: 4.0,
         fogEnabled: true,
+        spotlightEnabled: true,
+        spotlightSpeed: 0.88,
+        spotlightSpread: 0.19,
       },
       {
         id: 5,
@@ -108,6 +120,9 @@
         points: 350,
         windowSeconds: 4.5,
         fogEnabled: true,
+        spotlightEnabled: true,
+        spotlightSpeed: 1.05,
+        spotlightSpread: 0.18,
       },
     ],
   };
@@ -1599,6 +1614,62 @@
   }
 
   /**
+   * Draw a realistic rotating lighthouse spotlight visibility mask (Phase 10).
+   * Darkens areas outside the illuminated cone while keeping key gameplay objects identifiable.
+   */
+  function drawSpotlightVisibility(ctx, w, h, metrics) {
+    if (state.mode !== "playing") return;
+    const lvl = getCurrentLevelConfig();
+    if (!lvl.spotlightEnabled) return;
+
+    const { lanternX, lanternY, scale } = metrics;
+    const angle = Math.PI + Math.sin(state.elapsed * lvl.spotlightSpeed) * 0.42;
+    const spread = lvl.spotlightSpread || 0.22;
+    const coneLength = Math.max(w, h) * 1.15;
+
+    ctx.save();
+    // Build an even-odd path covering the whole screen minus the illuminated cone
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.moveTo(lanternX, lanternY);
+    ctx.lineTo(
+      lanternX + Math.cos(angle - spread) * coneLength,
+      lanternY + Math.sin(angle - spread) * coneLength
+    );
+    ctx.lineTo(
+      lanternX + Math.cos(angle + spread) * coneLength,
+      lanternY + Math.sin(angle + spread) * coneLength
+    );
+    ctx.closePath();
+
+    ctx.fillStyle = "rgba(3, 8, 16, 0.44)";
+    ctx.fill("evenodd");
+
+    // Soft additive beam tint inside the active spotlight cone
+    ctx.globalCompositeOperation = "screen";
+    drawBeamCone(ctx, lanternX, lanternY, angle, spread, coneLength, 0.16);
+    drawBeamCone(ctx, lanternX, lanternY, angle, spread * 0.45, coneLength * 0.85, 0.14);
+
+    // Warm edge glow around the lantern room so the source stays crisp
+    const coreGlow = ctx.createRadialGradient(
+      lanternX,
+      lanternY,
+      4 * scale,
+      lanternX,
+      lanternY,
+      90 * scale
+    );
+    coreGlow.addColorStop(0, "rgba(255, 244, 200, 0.24)");
+    coreGlow.addColorStop(1, "rgba(255, 244, 200, 0)");
+    ctx.fillStyle = coreGlow;
+    ctx.beginPath();
+    ctx.arc(lanternX, lanternY, 90 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /**
    * Draw the iconic rotating volumetric Fresnel light beam sweeping through coastal fog.
    */
   function drawFresnelBeam(ctx, w, metrics, beamSweep) {
@@ -1738,6 +1809,7 @@
     drawOcean(ctx, w, h, metrics.horizonY, beamSweep, metrics);
     drawCliff(ctx, w, h, metrics);
     drawFresnelBeam(ctx, w, metrics, beamSweep);
+    drawSpotlightVisibility(ctx, w, h, metrics);
     drawCarillon(ctx, metrics);
     drawLighthouse(ctx, metrics, beamSweep);
     drawLevel1Nodes(ctx, metrics);
