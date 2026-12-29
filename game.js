@@ -57,6 +57,11 @@
     gateResonateDuration: 0.75,
     maxHealth: 3,
     victoryX: -84,
+    level1: {
+      name: "The Silent Beacon",
+      fogEnabled: false,
+      spotlightRestriction: false,
+    },
   };
 
   const state = {
@@ -76,6 +81,7 @@
     chordTimerEl: null,
     chordBarEl: null,
     chordFeedbackEl: null,
+    levelBriefEl: null,
     pauseButtonEl: null,
     restartButtonEl: null,
     menuButtonEl: null,
@@ -1514,14 +1520,16 @@
       ctx.fill();
     }
 
-    // Drifting low-altitude horizon fog bank
-    const fogOffset = Math.sin(state.elapsed * 0.18) * w * 0.04;
-    const fogGrad = ctx.createLinearGradient(0, horizonY - 34, 0, horizonY + 52);
-    fogGrad.addColorStop(0, "rgba(18, 34, 52, 0)");
-    fogGrad.addColorStop(0.5, "rgba(38, 62, 86, 0.16)");
-    fogGrad.addColorStop(1, "rgba(8, 18, 30, 0)");
-    ctx.fillStyle = fogGrad;
-    ctx.fillRect(-50 + fogOffset, horizonY - 34, w + 100, 86);
+    // Drifting low-altitude horizon fog bank (kept disabled in Level 1)
+    if (CONFIG.level1.fogEnabled) {
+      const fogOffset = Math.sin(state.elapsed * 0.18) * w * 0.04;
+      const fogGrad = ctx.createLinearGradient(0, horizonY - 34, 0, horizonY + 52);
+      fogGrad.addColorStop(0, "rgba(18, 34, 52, 0)");
+      fogGrad.addColorStop(0.5, "rgba(38, 62, 86, 0.16)");
+      fogGrad.addColorStop(1, "rgba(8, 18, 30, 0)");
+      ctx.fillStyle = fogGrad;
+      ctx.fillRect(-50 + fogOffset, horizonY - 34, w + 100, 86);
+    }
 
     // Subtle cinematic vignette framing the scene
     const vignette = ctx.createRadialGradient(
@@ -1558,9 +1566,93 @@
     drawFresnelBeam(ctx, w, metrics, beamSweep);
     drawCarillon(ctx, metrics);
     drawLighthouse(ctx, metrics, beamSweep);
+    drawLevel1Nodes(ctx, metrics);
     drawAcousticGate(ctx, metrics);
     drawPlayer(ctx, metrics);
     drawAtmosphere(ctx, w, h, metrics.horizonY, beamSweep, metrics);
+  }
+
+  /**
+   * Draw Level 1's two-node carillon anchors and the glowing Silent Beacon goal marker.
+   * Fog and rotating spotlight restrictions remain disabled for Level 1.
+   */
+  function drawLevel1Nodes(ctx, metrics) {
+    if (state.mode === "title") return;
+    const { baseX, cliffTopY, scale } = metrics;
+
+    const first = getBellCanvasPosition(0, metrics);
+    const last = getBellCanvasPosition(CONFIG.bells.length - 1, metrics);
+    const nodeColor =
+      state.gate.status === "UNLOCKED"
+        ? "#79d1c3"
+        : state.gate.status === "RESONATING"
+        ? "#fff4cf"
+        : "#f6c86b";
+
+    // Two-node brass prism terminals anchoring the carillon arc
+    const nodes = [
+      { x: first.x - 16 * scale, y: first.y - 10 * scale },
+      { x: last.x + 16 * scale, y: last.y - 10 * scale },
+    ];
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const pulse = 0.72 + 0.28 * Math.sin(state.elapsed * 3.0 + i * Math.PI);
+      const glow = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, 18 * scale);
+      glow.addColorStop(0, nodeColor);
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.save();
+      ctx.globalAlpha = 0.48 * pulse;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 18 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = nodeColor;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 4.2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Silent Beacon Victory Shrine at CONFIG.victoryX on the left cliff terrace
+    const goalX = baseX + CONFIG.victoryX * scale;
+    const goalY = cliffTopY + 26 * scale;
+    const unlocked = state.gate.status === "UNLOCKED";
+    const beaconPulse = 0.65 + 0.35 * Math.sin(state.elapsed * (unlocked ? 4.2 : 1.6));
+
+    const goalGlow = ctx.createRadialGradient(
+      goalX,
+      goalY - 12 * scale,
+      2,
+      goalX,
+      goalY - 12 * scale,
+      (unlocked ? 38 : 20) * scale
+    );
+    goalGlow.addColorStop(
+      0,
+      unlocked
+        ? `rgba(121, 209, 195, ${(0.62 * beaconPulse).toFixed(3)})`
+        : "rgba(201, 214, 228, 0.16)"
+    );
+    goalGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = goalGlow;
+    ctx.beginPath();
+    ctx.arc(goalX, goalY - 12 * scale, (unlocked ? 38 : 20) * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Small stone beacon post
+    ctx.fillStyle = unlocked ? "#79d1c3" : "#43586e";
+    ctx.fillRect(goalX - 2.5 * scale, goalY - 22 * scale, 5 * scale, 22 * scale);
+    ctx.beginPath();
+    ctx.arc(goalX, goalY - 24 * scale, 4.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (unlocked) {
+      ctx.fillStyle = "#d9fff8";
+      ctx.font = `600 ${Math.round(9.5 * scale)}px "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("GOAL", goalX, goalY - 33 * scale);
+    }
   }
 
   /**
@@ -1917,6 +2009,9 @@
     if (state.carillonBarEl) {
       state.carillonBarEl.hidden = !isPlaying;
     }
+    if (state.levelBriefEl) {
+      state.levelBriefEl.hidden = !isPlaying;
+    }
     if (state.stateModalEl) {
       state.stateModalEl.hidden = !isModal;
     }
@@ -2003,6 +2098,7 @@
     state.chordTimerEl = document.getElementById("chordTimer");
     state.chordBarEl = document.getElementById("chordBar");
     state.chordFeedbackEl = document.getElementById("chordFeedback");
+    state.levelBriefEl = document.getElementById("levelBrief");
     state.pauseButtonEl = document.getElementById("pauseButton");
     state.restartButtonEl = document.getElementById("restartButton");
     state.menuButtonEl = document.getElementById("menuButton");

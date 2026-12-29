@@ -12,13 +12,13 @@
       Your browser does not support the HTML5 canvas element.
     </canvas>
 
-    <!-- Title screen overlay (Phase 2: Start Game button & title) -->
+    <!-- Title screen overlay (Phase 8: Level 1 - The Silent Beacon) -->
     <header id="titleScreen" class="title-overlay">
-      <p class="eyebrow">Phase II &middot; Coastal Environment</p>
+      <p class="eyebrow">Level 1 &middot; The Silent Beacon</p>
       <h1 class="game-title">The Fresnel Carillon</h1>
-      <p class="subtitle">Dark Coastal Lighthouse &mdash; Ready to Begin</p>
+      <p class="subtitle">Restore the silent lighthouse with the C Major chord</p>
       <button id="startButton" class="start-button" type="button">
-        Start Game
+        Play Level 1
       </button>
     </header>
 
@@ -103,6 +103,16 @@
 
     <!-- Chord feedback banner (Phase 5) -->
     <div id="chordFeedback" class="chord-feedback" aria-live="polite" hidden></div>
+
+    <!-- Level 1 Instructions strip (Phase 8) -->
+    <aside id="levelBrief" class="level-brief" aria-label="Level 1 instructions" hidden>
+      <span class="brief-title">Level 1: The Silent Beacon</span>
+      <span class="brief-steps">
+        1. Strike <strong>C4 (1)</strong>, <strong>E4 (3)</strong>, <strong>G4 (4)</strong> within 4s &rarr;
+        2. Gate unlocks &rarr;
+        3. Move left (<strong>A / &larr;</strong>) to the Beacon Goal
+      </span>
+    </aside>
 
     <!-- Beacon Prism Carillon selector bar (Phase 4) -->
     <nav id="carillonBar" class="carillon-bar" aria-label="Beacon prism carillon bells" hidden>
