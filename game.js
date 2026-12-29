@@ -118,7 +118,7 @@
       },
       {
         id: 4,
-        name: "Tidebreaker Arch",
+        name: "The Echoing Caverns",
         chordName: "C sus2",
         notes: ["C4", "D4", "G4"],
         chordSequence: [
@@ -133,10 +133,11 @@
         spotlightEnabled: true,
         spotlightSpeed: 0.88,
         spotlightSpread: 0.19,
-        stormEnabled: true,
+        cavernEnabled: true,
         harborEnabled: true,
         timeLimit: 55,
-        victoryText: "The Tidebreaker Arch resonates in harmony against the rising sea.",
+        introText: "Play C sus2 then G Major inside the echoing caverns while avoiding moving hazards.",
+        victoryText: "Your echoes awaken the cavern crystals and clear the subterranean passage!",
       },
       {
         id: 5,
@@ -606,6 +607,28 @@
       g.connect(master);
       osc.start(now);
       osc.stop(now + partial.decay + 0.05);
+    }
+
+    // Echo-based sound effect inside Level 4: The Echoing Caverns (Phase 15)
+    const lvl = getCurrentLevelConfig();
+    if (state.mode === "playing" && lvl && lvl.cavernEnabled) {
+      const echoes = [
+        { delay: 0.24, gain: 0.09 },
+        { delay: 0.48, gain: 0.045 },
+      ];
+      for (let e = 0; e < echoes.length; e++) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(bell.freq, now + echoes[e].delay);
+        g.gain.setValueAtTime(0.0001, now + echoes[e].delay);
+        g.gain.exponentialRampToValueAtTime(echoes[e].gain, now + echoes[e].delay + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + echoes[e].delay + 1.1);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + echoes[e].delay);
+        osc.stop(now + echoes[e].delay + 1.15);
+      }
     }
   }
 
@@ -2028,6 +2051,7 @@
     drawLighthouse(ctx, metrics, beamSweep);
     drawLevel1Nodes(ctx, metrics);
     drawHarborEnvironment(ctx, metrics);
+    drawCavernEnvironment(ctx, w, h);
     drawAcousticGate(ctx, metrics);
     drawPlayer(ctx, metrics);
     drawStormEffects(ctx, w, h);
@@ -2172,6 +2196,46 @@
     ctx.lineWidth = Math.max(1, 1.5 * scale);
     ctx.fillRect(cx - (c.w * 0.5) * scale, cy - (c.h * 0.5) * scale, c.w * scale, c.h * scale);
     ctx.strokeRect(cx - (c.w * 0.5) * scale, cy - (c.h * 0.5) * scale, c.w * scale, c.h * scale);
+    ctx.restore();
+  }
+
+  /**
+   * Draw mysterious underground cavern stalactites and bioluminescent prism crystals (Level 4).
+   */
+  function drawCavernEnvironment(ctx, w, h) {
+    if (state.mode === "title") return;
+    const lvl = getCurrentLevelConfig();
+    if (!lvl.cavernEnabled) return;
+
+    ctx.save();
+    // Subterranean rock ceiling arch & stalactites
+    ctx.fillStyle = "rgba(4, 9, 18, 0.86)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    const teeth = 14;
+    for (let i = teeth; i >= 0; i--) {
+      const tx = (i / teeth) * w;
+      const tipY = i % 2 === 0 ? 48 + Math.sin(i * 1.9) * 26 : 18 + Math.cos(i * 1.4) * 10;
+      ctx.lineTo(tx, tipY);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle bioluminescent teal crystal glints hanging from stalactites
+    for (let i = 0; i < 6; i++) {
+      const cx = w * (0.12 + i * 0.16);
+      const cy = 36 + (i % 2) * 16;
+      const pulse = 0.4 + 0.6 * Math.sin(state.elapsed * 2.2 + i * 1.3);
+      ctx.fillStyle = `rgba(121, 209, 195, ${(0.22 + 0.32 * pulse).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle deep indigo ambient tint
+    ctx.fillStyle = "rgba(12, 18, 38, 0.18)";
+    ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
 
