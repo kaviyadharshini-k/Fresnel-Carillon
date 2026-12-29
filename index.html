@@ -12,12 +12,34 @@
       Your browser does not support the HTML5 canvas element.
     </canvas>
 
-    <!-- Non-interactive atmospheric title overlay (no gameplay yet) -->
-    <header class="title-overlay" aria-hidden="true">
-      <p class="eyebrow">Phase I &middot; Foundation</p>
+    <!-- Title screen overlay (Phase 2: Start Game button & title) -->
+    <header id="titleScreen" class="title-overlay">
+      <p class="eyebrow">Phase II &middot; Coastal Environment</p>
       <h1 class="game-title">The Fresnel Carillon</h1>
-      <p class="subtitle">Dark Coastal Lighthouse &mdash; Canvas Ready</p>
+      <p class="subtitle">Dark Coastal Lighthouse &mdash; Ready to Begin</p>
+      <button id="startButton" class="start-button" type="button">
+        Start Game
+      </button>
     </header>
+
+    <!-- Basic HUD (shown when game starts; no player movement yet) -->
+    <section id="hud" class="hud" aria-label="Game status HUD" hidden>
+      <div class="hud-item">
+        <span class="hud-label">Stage</span>
+        <span id="hudStage" class="hud-value">01</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <span id="hudScore" class="hud-value">0000</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Beacon</span>
+        <span id="hudMode" class="hud-value hud-accent">Standby</span>
+      </div>
+      <button id="menuButton" class="hud-button" type="button" title="Return to title">
+        Title
+      </button>
+    </section>
 
     <footer class="status-bar" aria-live="polite">
       <span class="status-dot" aria-hidden="true"></span>

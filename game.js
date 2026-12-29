@@ -47,6 +47,16 @@
     canvas: null,
     ctx: null,
     statusEl: null,
+    titleScreenEl: null,
+    startButtonEl: null,
+    hudEl: null,
+    hudStageEl: null,
+    hudScoreEl: null,
+    hudModeEl: null,
+    menuButtonEl: null,
+    mode: "title", // "title" | "playing" (Phase 2: no player movement yet)
+    stage: 1,
+    score: 0,
     width: 0,
     height: 0,
     dpr: 1,
@@ -202,7 +212,8 @@
       state.fpsFrames = 0;
       state.statusTimer = 0;
       if (state.statusEl) {
-        state.statusEl.textContent = `Loop Active · ${state.currentFps} FPS`;
+        const modeLabel = state.mode === "playing" ? "HUD Active" : "Title Screen";
+        state.statusEl.textContent = `${modeLabel} · ${state.currentFps} FPS`;
       }
     }
   }
@@ -314,6 +325,52 @@
     ctx.quadraticCurveTo(w * 0.26, horizonY - 12, w * 0.36, horizonY + 2);
     ctx.closePath();
     ctx.fill();
+
+    // Distant beacon tower on the far headland (Phase 2)
+    const beaconX = w * 0.115;
+    const beaconBaseY = horizonY - 30;
+    const beaconTopY = beaconBaseY - 18;
+    const beaconPulse = Math.pow(0.5 + 0.5 * Math.sin(state.elapsed * 1.35 - 0.8), 4);
+
+    ctx.fillStyle = "#0e1c2b";
+    ctx.beginPath();
+    ctx.moveTo(beaconX - 3.5, beaconBaseY + 2);
+    ctx.lineTo(beaconX - 2, beaconTopY);
+    ctx.lineTo(beaconX + 2, beaconTopY);
+    ctx.lineTo(beaconX + 3.5, beaconBaseY + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant pulsing beacon glow
+    const glowRadius = 18 + beaconPulse * 24;
+    const beaconGlow = ctx.createRadialGradient(
+      beaconX,
+      beaconTopY,
+      0.5,
+      beaconX,
+      beaconTopY,
+      glowRadius
+    );
+    beaconGlow.addColorStop(0, `rgba(255, 224, 150, ${(0.55 + beaconPulse * 0.4).toFixed(3)})`);
+    beaconGlow.addColorStop(0.3, `rgba(244, 180, 92, ${(0.18 + beaconPulse * 0.28).toFixed(3)})`);
+    beaconGlow.addColorStop(1, "rgba(244, 180, 92, 0)");
+    ctx.fillStyle = beaconGlow;
+    ctx.beginPath();
+    ctx.arc(beaconX, beaconTopY, glowRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(255, 245, 212, ${(0.65 + beaconPulse * 0.35).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(beaconX, beaconTopY, 1.8 + beaconPulse * 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Faint reflection of the distant beacon on the horizon water
+    const reflAlpha = 0.06 + beaconPulse * 0.12;
+    const reflGrad = ctx.createLinearGradient(beaconX, horizonY, beaconX, horizonY + 58);
+    reflGrad.addColorStop(0, `rgba(246, 200, 107, ${reflAlpha.toFixed(3)})`);
+    reflGrad.addColorStop(1, "rgba(246, 200, 107, 0)");
+    ctx.fillStyle = reflGrad;
+    ctx.fillRect(beaconX - 5, horizonY + 2, 10, 56);
   }
 
   /**
@@ -477,6 +534,42 @@
     ctx.lineTo(w + 10, cliffTopY + 98 * scale);
     ctx.closePath();
     ctx.fill();
+
+    // Offshore coastal sea stacks / rocks with subtle foam rings (Phase 2)
+    drawSeaStack(ctx, w * 0.18, metrics.horizonY + 88 * scale, 48 * scale, 34 * scale, scale);
+    drawSeaStack(ctx, w * 0.43, metrics.horizonY + 46 * scale, 30 * scale, 22 * scale, scale * 0.85);
+    drawSeaStack(ctx, baseX - 248 * scale, metrics.horizonY + 112 * scale, 56 * scale, 30 * scale, scale);
+  }
+
+  /**
+   * Draw a silhouetted offshore rock formation with animated base foam.
+   */
+  function drawSeaStack(ctx, x, y, width, height, scale) {
+    const foamPulse = 0.5 + 0.5 * Math.sin(state.elapsed * 1.5 + x * 0.02);
+
+    ctx.fillStyle = `rgba(176, 206, 228, ${(0.08 + foamPulse * 0.07).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 3 * scale, width * 0.68, 7 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#060d16";
+    ctx.beginPath();
+    ctx.moveTo(x - width * 0.5, y + 4 * scale);
+    ctx.lineTo(x - width * 0.32, y - height * 0.65);
+    ctx.lineTo(x - width * 0.04, y - height);
+    ctx.lineTo(x + width * 0.28, y - height * 0.58);
+    ctx.lineTo(x + width * 0.5, y + 4 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // Faint moonlight rim on the left rock edge
+    ctx.strokeStyle = "rgba(162, 192, 218, 0.16)";
+    ctx.lineWidth = Math.max(1, 1.3 * scale);
+    ctx.beginPath();
+    ctx.moveTo(x - width * 0.5, y + 2 * scale);
+    ctx.lineTo(x - width * 0.32, y - height * 0.65);
+    ctx.lineTo(x - width * 0.04, y - height);
+    ctx.stroke();
   }
 
   /**
@@ -830,11 +923,46 @@
   }
 
   /**
-   * Initialize canvas, event listeners, atmospheric scene, and start animation loop.
+   * Switch between the title screen and active HUD view (no gameplay/movement yet).
+   */
+  function setMode(nextMode) {
+    state.mode = nextMode;
+    const isPlaying = nextMode === "playing";
+
+    if (state.titleScreenEl) {
+      state.titleScreenEl.classList.toggle("is-hidden", isPlaying);
+    }
+    if (state.hudEl) {
+      state.hudEl.hidden = !isPlaying;
+    }
+    if (state.hudStageEl) {
+      state.hudStageEl.textContent = String(state.stage).padStart(2, "0");
+    }
+    if (state.hudScoreEl) {
+      state.hudScoreEl.textContent = String(state.score).padStart(4, "0");
+    }
+    if (state.hudModeEl) {
+      state.hudModeEl.textContent = isPlaying ? "Lit" : "Standby";
+    }
+    if (state.statusEl) {
+      const fpsPart = state.currentFps > 0 ? ` · ${state.currentFps} FPS` : "";
+      state.statusEl.textContent = `${isPlaying ? "HUD Active" : "Title Screen"}${fpsPart}`;
+    }
+  }
+
+  /**
+   * Initialize canvas, UI buttons, event listeners, atmospheric scene, and start animation loop.
    */
   function init() {
     state.canvas = document.getElementById("gameCanvas");
     state.statusEl = document.getElementById("statusText");
+    state.titleScreenEl = document.getElementById("titleScreen");
+    state.startButtonEl = document.getElementById("startButton");
+    state.hudEl = document.getElementById("hud");
+    state.hudStageEl = document.getElementById("hudStage");
+    state.hudScoreEl = document.getElementById("hudScore");
+    state.hudModeEl = document.getElementById("hudMode");
+    state.menuButtonEl = document.getElementById("menuButton");
 
     if (!state.canvas || !state.canvas.getContext) {
       if (state.statusEl) {
@@ -849,6 +977,18 @@
 
     window.addEventListener("resize", resize);
 
+    if (state.startButtonEl) {
+      state.startButtonEl.addEventListener("click", function () {
+        setMode("playing");
+      });
+    }
+
+    if (state.menuButtonEl) {
+      state.menuButtonEl.addEventListener("click", function () {
+        setMode("title");
+      });
+    }
+
     // Pause delta accumulation smoothly when tab visibility changes
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
@@ -856,10 +996,7 @@
       }
     });
 
-    if (state.statusEl) {
-      state.statusEl.textContent = "Loop Active";
-    }
-
+    setMode("title");
     state.rafId = window.requestAnimationFrame(loop);
   }
 
