@@ -41,6 +41,13 @@
       amberMid: "#f6c86b",
       amberGlow: "#d99234",
     },
+    bells: [
+      { note: "C4", freq: 261.63, key: "1", color: "#f6c86b" },
+      { note: "D4", freq: 293.66, key: "2", color: "#f4b362" },
+      { note: "E4", freq: 329.63, key: "3", color: "#79d1c3" },
+      { note: "G4", freq: 392.00, key: "4", color: "#8abcf2" },
+      { note: "B4", freq: 493.38, key: "5", color: "#c9a8f5" },
+    ],
   };
 
   const state = {
@@ -53,7 +60,14 @@
     hudStageEl: null,
     hudScoreEl: null,
     hudModeEl: null,
+    hudBellEl: null,
     menuButtonEl: null,
+    carillonBarEl: null,
+    bellChipEls: [],
+    audioCtx: null,
+    selectedBell: 0,
+    bellStates: CONFIG.bells.map(() => ({ ring: 0, swingPhase: 0 })),
+    ripples: [],
     mode: "title", // "title" | "playing" (Phase 2: no player movement yet)
     stage: 1,
     score: 0,
@@ -341,11 +355,150 @@
   }
 
   /**
-   * Advance ambient animations, player movement, and FPS telemetry.
+   * Ensure Web Audio API AudioContext is created and resumed on user interaction.
+   */
+  function getAudioContext() {
+    if (!state.audioCtx) {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return null;
+      state.audioCtx = new AudioCtor();
+    }
+    if (state.audioCtx.state === "suspended") {
+      state.audioCtx.resume().catch(function () {});
+    }
+    return state.audioCtx;
+  }
+
+  /**
+   * Synthesize a warm tubular carillon bell tone using the Web Audio API.
+   */
+  function playBellTone(bell) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.24, now + 0.015);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+    master.connect(ctx.destination);
+
+    // Fundamental + harmonic prism overtones for a coastal brass bell timbre
+    const partials = [
+      { ratio: 1.0, gain: 0.72, decay: 2.3 },
+      { ratio: 2.0, gain: 0.24, decay: 1.45 },
+      { ratio: 3.01, gain: 0.11, decay: 0.9 },
+    ];
+
+    for (let i = 0; i < partials.length; i++) {
+      const partial = partials[i];
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(bell.freq * partial.ratio, now);
+
+      g.gain.setValueAtTime(partial.gain, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + partial.decay);
+
+      osc.connect(g);
+      g.connect(master);
+      osc.start(now);
+      osc.stop(now + partial.decay + 0.05);
+    }
+  }
+
+  /**
+   * Update the HUD readout and carillon chip highlights for the selected bell.
+   */
+  function updateBellUI() {
+    const bell = CONFIG.bells[state.selectedBell];
+    if (state.hudBellEl && bell) {
+      state.hudBellEl.textContent = `${bell.note} · ${bell.freq.toFixed(2)} Hz`;
+    }
+    for (let i = 0; i < state.bellChipEls.length; i++) {
+      state.bellChipEls[i].classList.toggle("is-selected", i === state.selectedBell);
+    }
+  }
+
+  /**
+   * Select a bell (0..4) and optionally strike it with sound + visual animation.
+   */
+  function triggerBell(index, shouldRing) {
+    if (index < 0 || index >= CONFIG.bells.length) return;
+    state.selectedBell = index;
+    updateBellUI();
+
+    if (!shouldRing) return;
+
+    const bell = CONFIG.bells[index];
+    const bellState = state.bellStates[index];
+    bellState.ring = 1;
+    bellState.swingPhase = 0;
+
+    playBellTone(bell);
+
+    // Emit an expanding harmonic prism ring from the struck bell on canvas
+    const metrics = getLighthouseMetrics();
+    const pos = getBellCanvasPosition(index, metrics);
+    state.ripples.push({
+      x: pos.x,
+      y: pos.y + 10 * metrics.scale,
+      radius: 8 * metrics.scale,
+      maxRadius: 96 * metrics.scale,
+      alpha: 0.85,
+      color: bell.color,
+    });
+
+    const chip = state.bellChipEls[index];
+    if (chip) {
+      chip.classList.remove("is-ringing");
+      void chip.offsetWidth;
+      chip.classList.add("is-ringing");
+      window.setTimeout(function () {
+        chip.classList.remove("is-ringing");
+      }, 220);
+    }
+  }
+
+  /**
+   * Compute the canvas position for bell index (0..4) suspended beside the lighthouse lantern.
+   */
+  function getBellCanvasPosition(index, metrics) {
+    const { lanternX, lanternY, scale } = metrics;
+    const spacing = 42 * scale;
+    const startX = lanternX - 245 * scale;
+    const arcLift = Math.sin((index / 4) * Math.PI) * 16 * scale;
+    return {
+      x: startX + index * spacing,
+      y: lanternY + 42 * scale - arcLift,
+    };
+  }
+
+  /**
+   * Advance ambient animations, player movement, bell decays, ripples, and FPS telemetry.
    */
   function update(dt) {
     state.elapsed += dt;
     updatePlayer(dt);
+
+    for (let i = 0; i < state.bellStates.length; i++) {
+      const b = state.bellStates[i];
+      if (b.ring > 0.001) {
+        b.ring = Math.max(0, b.ring - dt * 0.72);
+        b.swingPhase += dt * 15;
+      } else {
+        b.ring = 0;
+      }
+    }
+
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const r = state.ripples[i];
+      r.radius += (r.maxRadius - r.radius) * Math.min(1, dt * 4.2) + dt * 28;
+      r.alpha -= dt * 0.85;
+      if (r.alpha <= 0.02 || r.radius >= r.maxRadius) {
+        state.ripples.splice(i, 1);
+      }
+    }
 
     for (let i = 0; i < state.clouds.length; i++) {
       const cloud = state.clouds[i];
@@ -1069,9 +1222,120 @@
     drawOcean(ctx, w, h, metrics.horizonY, beamSweep, metrics);
     drawCliff(ctx, w, h, metrics);
     drawFresnelBeam(ctx, w, metrics, beamSweep);
+    drawCarillon(ctx, metrics);
     drawLighthouse(ctx, metrics, beamSweep);
     drawPlayer(ctx, metrics);
     drawAtmosphere(ctx, w, h, metrics.horizonY, beamSweep, metrics);
+  }
+
+  /**
+   * Draw the Beacon Prism Carillon: a brass arc suspending 5 tuned prism bells.
+   */
+  function drawCarillon(ctx, metrics) {
+    if (state.mode !== "playing") return;
+    const { scale } = metrics;
+
+    const first = getBellCanvasPosition(0, metrics);
+    const last = getBellCanvasPosition(CONFIG.bells.length - 1, metrics);
+
+    // Subtle arched brass suspension frame
+    ctx.save();
+    ctx.strokeStyle = "rgba(218, 178, 102, 0.36)";
+    ctx.lineWidth = Math.max(1.2, 2 * scale);
+    ctx.beginPath();
+    ctx.moveTo(first.x - 16 * scale, first.y - 10 * scale);
+    ctx.quadraticCurveTo(
+      (first.x + last.x) * 0.5,
+      first.y - 44 * scale,
+      last.x + 16 * scale,
+      last.y - 10 * scale
+    );
+    ctx.stroke();
+
+    // Expanding harmonic sound-wave ripples
+    for (let i = 0; i < state.ripples.length; i++) {
+      const r = state.ripples[i];
+      ctx.save();
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = Math.max(0, r.alpha);
+      ctx.lineWidth = Math.max(1, 2.2 * scale);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Five selectable tuned bells
+    for (let i = 0; i < CONFIG.bells.length; i++) {
+      const bell = CONFIG.bells[i];
+      const bState = state.bellStates[i];
+      const pos = getBellCanvasPosition(i, metrics);
+      const isSelected = i === state.selectedBell;
+      const swing =
+        bState.ring > 0
+          ? Math.sin(bState.swingPhase) * 0.32 * bState.ring
+          : Math.sin(state.elapsed * 1.1 + i * 0.9) * 0.03;
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y - 10 * scale);
+
+      // Vertical hanger cord
+      ctx.strokeStyle = isSelected ? bell.color : "rgba(182, 200, 218, 0.42)";
+      ctx.lineWidth = Math.max(1, 1.3 * scale);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 8 * scale);
+      ctx.stroke();
+
+      ctx.translate(0, 8 * scale);
+      ctx.rotate(swing);
+
+      // Selection / strike halo
+      if (isSelected || bState.ring > 0.01) {
+        const glowR = (18 + bState.ring * 24) * scale;
+        const glow = ctx.createRadialGradient(0, 8 * scale, 1, 0, 8 * scale, glowR);
+        glow.addColorStop(0, bell.color);
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.save();
+        ctx.globalAlpha = (isSelected ? 0.24 : 0) + bState.ring * 0.58;
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 8 * scale, glowR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Prism bell silhouette
+      const bw = 11 * scale;
+      const bh = 16 * scale;
+      ctx.fillStyle = isSelected ? "#e8c474" : "#223446";
+      ctx.strokeStyle = isSelected ? bell.color : "rgba(218, 178, 102, 0.55)";
+      ctx.lineWidth = Math.max(1, 1.4 * scale);
+      ctx.beginPath();
+      ctx.moveTo(-bw * 0.42, 0);
+      ctx.quadraticCurveTo(0, -3 * scale, bw * 0.42, 0);
+      ctx.lineTo(bw * 0.78, bh);
+      ctx.lineTo(-bw * 0.78, bh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Clapper bead
+      ctx.fillStyle = bState.ring > 0.1 ? "#fff4cf" : "#b8904a";
+      ctx.beginPath();
+      ctx.arc(0, bh + 2.5 * scale, 2.2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Note label beneath each bell
+      ctx.fillStyle = isSelected ? "#fff4cf" : "rgba(201, 214, 228, 0.72)";
+      ctx.font = `600 ${Math.round(9.5 * scale)}px "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(bell.note, 0, bh + 15 * scale);
+
+      ctx.restore();
+    }
+
+    ctx.restore();
   }
 
   /**
@@ -1230,6 +1494,9 @@
     if (state.hudEl) {
       state.hudEl.hidden = !isPlaying;
     }
+    if (state.carillonBarEl) {
+      state.carillonBarEl.hidden = !isPlaying;
+    }
     if (state.hudStageEl) {
       state.hudStageEl.textContent = String(state.stage).padStart(2, "0");
     }
@@ -1239,6 +1506,7 @@
     if (state.hudModeEl) {
       state.hudModeEl.textContent = isPlaying ? "Lit" : "Standby";
     }
+    updateBellUI();
     if (state.statusEl) {
       const fpsPart = state.currentFps > 0 ? ` · ${state.currentFps} FPS` : "";
       state.statusEl.textContent = `${isPlaying ? "HUD Active" : "Title Screen"}${fpsPart}`;
@@ -1257,7 +1525,10 @@
     state.hudStageEl = document.getElementById("hudStage");
     state.hudScoreEl = document.getElementById("hudScore");
     state.hudModeEl = document.getElementById("hudMode");
+    state.hudBellEl = document.getElementById("hudBell");
     state.menuButtonEl = document.getElementById("menuButton");
+    state.carillonBarEl = document.getElementById("carillonBar");
+    state.bellChipEls = Array.prototype.slice.call(document.querySelectorAll(".bell-chip"));
 
     if (!state.canvas || !state.canvas.getContext) {
       if (state.statusEl) {
@@ -1272,7 +1543,7 @@
 
     window.addEventListener("resize", resize);
 
-    // Keyboard input tracking (WASD + Arrow keys)
+    // Keyboard input tracking (WASD + Arrow keys + Carillon bell keys 1-5 / Space)
     window.addEventListener("keydown", function (event) {
       if (
         event.code === "ArrowUp" ||
@@ -1289,7 +1560,27 @@
         }
         state.keys[event.code] = true;
       }
+
+      if (state.mode === "playing" && !event.repeat) {
+        if (event.code === "Digit1") triggerBell(0, true);
+        else if (event.code === "Digit2") triggerBell(1, true);
+        else if (event.code === "Digit3") triggerBell(2, true);
+        else if (event.code === "Digit4") triggerBell(3, true);
+        else if (event.code === "Digit5") triggerBell(4, true);
+        else if (event.code === "Space") {
+          event.preventDefault();
+          triggerBell(state.selectedBell, true);
+        }
+      }
     });
+
+    for (let i = 0; i < state.bellChipEls.length; i++) {
+      (function (bellIndex) {
+        state.bellChipEls[bellIndex].addEventListener("click", function () {
+          triggerBell(bellIndex, true);
+        });
+      })(i);
+    }
 
     window.addEventListener("keyup", function (event) {
       state.keys[event.code] = false;

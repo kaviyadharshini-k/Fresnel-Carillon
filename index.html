@@ -36,14 +36,47 @@
         <span class="hud-label">Beacon</span>
         <span id="hudMode" class="hud-value hud-accent">Standby</span>
       </div>
+      <div class="hud-item">
+        <span class="hud-label">Bell</span>
+        <span id="hudBell" class="hud-value hud-accent">C4 &middot; 261.63 Hz</span>
+      </div>
       <div class="hud-item hud-controls">
-        <span class="hud-label">Move</span>
-        <span class="hud-value">WASD / Arrows</span>
+        <span class="hud-label">Controls</span>
+        <span class="hud-value">WASD/Arrows &middot; 1-5 &middot; Space</span>
       </div>
       <button id="menuButton" class="hud-button" type="button" title="Return to title">
         Title
       </button>
     </section>
+
+    <!-- Beacon Prism Carillon selector bar (Phase 4) -->
+    <nav id="carillonBar" class="carillon-bar" aria-label="Beacon prism carillon bells" hidden>
+      <button class="bell-chip is-selected" type="button" data-bell-index="0">
+        <span class="bell-key">1</span>
+        <span class="bell-note">C4</span>
+        <span class="bell-freq">261.63 Hz</span>
+      </button>
+      <button class="bell-chip" type="button" data-bell-index="1">
+        <span class="bell-key">2</span>
+        <span class="bell-note">D4</span>
+        <span class="bell-freq">293.66 Hz</span>
+      </button>
+      <button class="bell-chip" type="button" data-bell-index="2">
+        <span class="bell-key">3</span>
+        <span class="bell-note">E4</span>
+        <span class="bell-freq">329.63 Hz</span>
+      </button>
+      <button class="bell-chip" type="button" data-bell-index="3">
+        <span class="bell-key">4</span>
+        <span class="bell-note">G4</span>
+        <span class="bell-freq">392.00 Hz</span>
+      </button>
+      <button class="bell-chip" type="button" data-bell-index="4">
+        <span class="bell-key">5</span>
+        <span class="bell-note">B4</span>
+        <span class="bell-freq">493.38 Hz</span>
+      </button>
+    </nav>
 
     <footer class="status-bar" aria-live="polite">
       <span class="status-dot" aria-hidden="true"></span>
