@@ -293,6 +293,92 @@ body {
   color: var(--text-ivory);
 }
 
+.title-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.title-actions .start-button {
+  margin-top: 0;
+}
+
+.progress-summary {
+  font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-mist);
+}
+
+.level-select {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: min(560px, 100%);
+}
+
+.level-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  min-width: 102px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text-ivory);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.level-chip:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(244, 198, 109, 0.75);
+  background: rgba(244, 198, 109, 0.14);
+}
+
+.level-chip.is-completed {
+  border-color: rgba(121, 209, 195, 0.68);
+}
+
+.level-chip.is-locked,
+.level-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.level-chip-num {
+  font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.level-chip.is-completed .level-chip-num {
+  color: #79d1c3;
+}
+
+.level-chip-name {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-ivory);
+}
+
+.level-chip-status {
+  font-size: 0.62rem;
+  color: var(--text-mist);
+}
+
 .hud-controls .hud-value {
   font-size: 0.78rem;
   color: var(--text-mist);

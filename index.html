@@ -12,14 +12,18 @@
       Your browser does not support the HTML5 canvas element.
     </canvas>
 
-    <!-- Title screen overlay (Phase 8: Level 1 - The Silent Beacon) -->
+    <!-- Title screen overlay (Phase 9: 5-Level Selection & Progress) -->
     <header id="titleScreen" class="title-overlay">
-      <p class="eyebrow">Level 1 &middot; The Silent Beacon</p>
+      <p class="eyebrow">5-Level Coastal Campaign</p>
       <h1 class="game-title">The Fresnel Carillon</h1>
-      <p class="subtitle">Restore the silent lighthouse with the C Major chord</p>
-      <button id="startButton" class="start-button" type="button">
-        Play Level 1
-      </button>
+      <p class="subtitle">Restore all five coastal beacons through harmonic chords</p>
+      <div class="title-actions">
+        <button id="startButton" class="start-button" type="button">
+          Play Level 1
+        </button>
+        <span id="progressSummary" class="progress-summary">0 / 5 Completed</span>
+      </div>
+      <nav id="levelSelect" class="level-select" aria-label="Level selection"></nav>
     </header>
 
     <!-- Basic HUD (Phase 7: Health, Level, Bell, Chord, Gate, Pause & Restart) -->
@@ -88,6 +92,9 @@
           </div>
         </div>
         <div class="modal-actions">
+          <button id="continueButton" class="start-button modal-btn" type="button" hidden>
+            Continue
+          </button>
           <button id="resumeButton" class="start-button modal-btn" type="button">
             Resume
           </button>

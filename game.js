@@ -62,6 +62,54 @@
       fogEnabled: false,
       spotlightRestriction: false,
     },
+    progressStorageKey: "fresnel_carillon_progress_v1",
+    levels: [
+      {
+        id: 1,
+        name: "The Silent Beacon",
+        chordName: "C Major",
+        notes: ["C4", "E4", "G4"],
+        points: 100,
+        windowSeconds: 4.0,
+        fogEnabled: false,
+      },
+      {
+        id: 2,
+        name: "The Fogged Causeway",
+        chordName: "G Major",
+        notes: ["D4", "G4", "B4"],
+        points: 150,
+        windowSeconds: 4.0,
+        fogEnabled: true,
+      },
+      {
+        id: 3,
+        name: "Prism Choir",
+        chordName: "E Minor",
+        notes: ["E4", "G4", "B4"],
+        points: 200,
+        windowSeconds: 4.0,
+        fogEnabled: true,
+      },
+      {
+        id: 4,
+        name: "Tidebreaker Arch",
+        chordName: "C sus2",
+        notes: ["C4", "D4", "G4"],
+        points: 250,
+        windowSeconds: 4.0,
+        fogEnabled: true,
+      },
+      {
+        id: 5,
+        name: "The Grand Carillon",
+        chordName: "C maj7",
+        notes: ["C4", "E4", "G4", "B4"],
+        points: 350,
+        windowSeconds: 4.5,
+        fogEnabled: true,
+      },
+    ],
   };
 
   const state = {
@@ -93,6 +141,9 @@
     modalScoreEl: null,
     modalHealthEl: null,
     resumeButtonEl: null,
+    continueButtonEl: null,
+    levelSelectEl: null,
+    progressSummaryEl: null,
     modalRestartButtonEl: null,
     modalTitleButtonEl: null,
     carillonBarEl: null,
@@ -105,6 +156,8 @@
     chordTimeLeft: 0,
     chordFeedbackTimer: 0,
     health: CONFIG.maxHealth,
+    unlockedLevel: 1,
+    completedLevels: [],
     gate: {
       // Positioned across the cliff terrace path left of the lighthouse keeper's spawn
       x: -58,
@@ -419,6 +472,7 @@
       state.gate.status === "UNLOCKED" &&
       p.offsetX <= CONFIG.victoryX
     ) {
+      markLevelCompleted(state.stage);
       setMode("victory");
       playChordSuccessSound();
     }
@@ -673,12 +727,122 @@
   }
 
   /**
-   * Reset all gameplay progress for an instant restart.
+   * Load / save 5-level campaign progression in localStorage.
    */
-  function resetGame() {
+  function loadProgress() {
+    try {
+      const raw = window.localStorage.getItem(CONFIG.progressStorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.unlockedLevel === "number") {
+        state.unlockedLevel = Math.max(1, Math.min(CONFIG.levels.length, parsed.unlockedLevel));
+      }
+      if (parsed && Array.isArray(parsed.completedLevels)) {
+        state.completedLevels = parsed.completedLevels.filter(function (id) {
+          return id >= 1 && id <= CONFIG.levels.length;
+        });
+      }
+    } catch (_err) {
+      // Ignore storage restrictions
+    }
+  }
+
+  function saveProgress() {
+    try {
+      window.localStorage.setItem(
+        CONFIG.progressStorageKey,
+        JSON.stringify({
+          unlockedLevel: state.unlockedLevel,
+          completedLevels: state.completedLevels,
+        })
+      );
+    } catch (_err) {
+      // Ignore storage restrictions
+    }
+  }
+
+  function getCurrentLevelConfig() {
+    const idx = Math.max(0, Math.min(CONFIG.levels.length - 1, state.stage - 1));
+    return CONFIG.levels[idx];
+  }
+
+  function markLevelCompleted(levelId) {
+    if (state.completedLevels.indexOf(levelId) === -1) {
+      state.completedLevels.push(levelId);
+    }
+    if (levelId < CONFIG.levels.length && state.unlockedLevel < levelId + 1) {
+      state.unlockedLevel = levelId + 1;
+    }
+    saveProgress();
+    renderLevelSelect();
+  }
+
+  function renderLevelSelect() {
+    if (state.progressSummaryEl) {
+      state.progressSummaryEl.textContent = `${state.completedLevels.length} / ${CONFIG.levels.length} Completed`;
+    }
+    if (state.startButtonEl) {
+      const nextPlay = Math.min(state.unlockedLevel, CONFIG.levels.length);
+      state.startButtonEl.textContent =
+        state.completedLevels.length > 0 ? `Continue Level ${nextPlay}` : "Play Level 1";
+    }
+    if (!state.levelSelectEl) return;
+
+    state.levelSelectEl.innerHTML = "";
+    for (let i = 0; i < CONFIG.levels.length; i++) {
+      const lvl = CONFIG.levels[i];
+      const unlocked = lvl.id <= state.unlockedLevel;
+      const completed = state.completedLevels.indexOf(lvl.id) !== -1;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "level-chip";
+      if (completed) btn.classList.add("is-completed");
+      if (!unlocked) btn.classList.add("is-locked");
+      btn.disabled = !unlocked;
+
+      const statusText = completed ? "Completed ✓" : unlocked ? "Unlocked" : "Locked";
+      btn.innerHTML =
+        `<span class="level-chip-num">Level ${lvl.id}</span>` +
+        `<span class="level-chip-name">${lvl.name}</span>` +
+        `<span class="level-chip-status">${statusText}</span>`;
+
+      if (unlocked) {
+        (function (targetId) {
+          btn.addEventListener("click", function () {
+            startLevel(targetId);
+          });
+        })(lvl.id);
+      }
+
+      state.levelSelectEl.appendChild(btn);
+    }
+  }
+
+  function startLevel(levelId) {
+    const safeId = Math.max(1, Math.min(CONFIG.levels.length, levelId));
+    state.stage = safeId;
+    resetGame(safeId);
+    setMode("playing");
+  }
+
+  /**
+   * Reset all gameplay progress for the active (or specified) level.
+   */
+  function resetGame(levelId) {
+    if (typeof levelId === "number") {
+      state.stage = Math.max(1, Math.min(CONFIG.levels.length, levelId));
+    }
+    const lvl = getCurrentLevelConfig();
+    CONFIG.targetChord = {
+      name: lvl.chordName,
+      notes: lvl.notes,
+      points: lvl.points,
+    };
+    CONFIG.chordWindowSeconds = lvl.windowSeconds;
+
     state.health = CONFIG.maxHealth;
     state.score = 0;
-    state.stage = 1;
     state.selectedBell = 0;
     state.chordBuffer = [];
     state.chordTimeLeft = 0;
@@ -697,6 +861,16 @@
     state.player.isMoving = false;
     if (state.chordFeedbackEl) {
       state.chordFeedbackEl.hidden = true;
+    }
+    if (state.levelBriefEl) {
+      const titleEl = state.levelBriefEl.querySelector(".brief-title");
+      const stepsEl = state.levelBriefEl.querySelector(".brief-steps");
+      if (titleEl) titleEl.textContent = `Level ${lvl.id}: ${lvl.name}`;
+      if (stepsEl) {
+        stepsEl.innerHTML =
+          `1. Play <strong>${lvl.chordName} (${lvl.notes.join(", ")})</strong> in ${lvl.windowSeconds.toFixed(1)}s &rarr; ` +
+          `2. Gate unlocks &rarr; 3. Move left (<strong>A / &larr;</strong>) to <strong>GOAL</strong>`;
+      }
     }
     updateHealthUI();
     updateBellUI();
@@ -2018,6 +2192,13 @@
     if (state.resumeButtonEl) {
       state.resumeButtonEl.hidden = nextMode !== "paused";
     }
+    if (state.continueButtonEl) {
+      const canContinue = nextMode === "victory" && state.stage < CONFIG.levels.length;
+      state.continueButtonEl.hidden = !canContinue;
+      if (canContinue) {
+        state.continueButtonEl.textContent = `Continue to Level ${state.stage + 1}`;
+      }
+    }
 
     if (isModal) {
       if (state.modalLevelEl) {
@@ -2110,6 +2291,9 @@
     state.modalScoreEl = document.getElementById("modalScore");
     state.modalHealthEl = document.getElementById("modalHealth");
     state.resumeButtonEl = document.getElementById("resumeButton");
+    state.continueButtonEl = document.getElementById("continueButton");
+    state.levelSelectEl = document.getElementById("levelSelect");
+    state.progressSummaryEl = document.getElementById("progressSummary");
     state.modalRestartButtonEl = document.getElementById("modalRestartButton");
     state.modalTitleButtonEl = document.getElementById("modalTitleButton");
     state.carillonBarEl = document.getElementById("carillonBar");
@@ -2187,8 +2371,16 @@
 
     if (state.startButtonEl) {
       state.startButtonEl.addEventListener("click", function () {
-        resetGame();
-        setMode("playing");
+        const target = Math.min(state.unlockedLevel, CONFIG.levels.length);
+        startLevel(target);
+      });
+    }
+
+    if (state.continueButtonEl) {
+      state.continueButtonEl.addEventListener("click", function () {
+        if (state.stage < CONFIG.levels.length) {
+          startLevel(state.stage + 1);
+        }
       });
     }
 
@@ -2240,6 +2432,8 @@
       }
     });
 
+    loadProgress();
+    renderLevelSelect();
     setMode("title");
     state.rafId = window.requestAnimationFrame(loop);
   }
