@@ -141,7 +141,7 @@
       },
       {
         id: 5,
-        name: "The Grand Carillon",
+        name: "The Final Resonance",
         chordName: "C Major",
         notes: ["C4", "E4", "G4"],
         chordSequence: [
@@ -163,7 +163,7 @@
         harborEnabled: true,
         cavernEnabled: false,
         timeLimit: 70,
-        victoryText: "You mastered the Grand Carillon and restored every coastal beacon!",
+        victoryText: "All five beacons shine as one! The Final Resonance is complete.",
       },
     ],
   };
@@ -557,7 +557,11 @@
     ) {
       markLevelCompleted(state.stage);
       setMode("victory");
-      playChordSuccessSound();
+      if (state.stage === CONFIG.levels.length) {
+        playFinalVictoryFanfare();
+      } else {
+        playChordSuccessSound();
+      }
     }
   }
 
@@ -689,6 +693,29 @@
     }
 
     registerChordNote(bell.note);
+  }
+
+  /**
+   * Play a grand harmonic fanfare when completing Level 5: The Final Resonance.
+   */
+  function playFinalVictoryFanfare() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.05;
+    const notes = [261.63, 329.63, 392.00, 493.38, 523.25, 659.25];
+    for (let i = 0; i < notes.length; i++) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i % 2 === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(notes[i], now + i * 0.09);
+      g.gain.setValueAtTime(0.0001, now + i * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.12, now + i * 0.09 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 2.2);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 2.25);
+    }
   }
 
   /**
@@ -2654,8 +2681,16 @@
         }
       } else if (nextMode === "victory") {
         const lvl = getCurrentLevelConfig();
-        if (state.modalEyebrowEl) state.modalEyebrowEl.textContent = `Level ${lvl.id} Cleared`;
-        if (state.modalTitleEl) state.modalTitleEl.textContent = `${lvl.name} Complete!`;
+        if (state.modalEyebrowEl) {
+          state.modalEyebrowEl.textContent =
+            lvl.id === CONFIG.levels.length ? "Campaign Complete" : `Level ${lvl.id} Cleared`;
+        }
+        if (state.modalTitleEl) {
+          state.modalTitleEl.textContent =
+            lvl.id === CONFIG.levels.length
+              ? "The Final Resonance Complete!"
+              : `${lvl.name} Complete!`;
+        }
         if (state.modalSummaryEl) {
           state.modalSummaryEl.textContent =
             lvl.victoryText ||
