@@ -455,6 +455,31 @@ body {
   box-shadow: 0 0 24px rgba(232, 108, 92, 0.28);
 }
 
+.env-warning {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(5.2rem, 11vh, 6.2rem);
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 0.44rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 200, 107, 0.72);
+  background: rgba(28, 18, 8, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd98a;
+  pointer-events: none;
+  box-shadow: 0 0 22px rgba(246, 200, 107, 0.26);
+}
+
+.env-warning[hidden] {
+  display: none;
+}
+
 .carillon-bar {
   position: absolute;
   left: clamp(1rem, 3vw, 2.25rem);

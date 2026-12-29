@@ -154,11 +154,14 @@
         fogEnabled: true,
         fogIntensity: 0.88,
         fogSpeed: 1.25,
+        dynamicFog: true,
+        fogBands: 8,
         spotlightEnabled: true,
-        spotlightSpeed: 1.05,
-        spotlightSpread: 0.18,
+        spotlightSpeed: 1.18,
+        spotlightSpread: 0.17,
         stormEnabled: true,
         harborEnabled: true,
+        cavernEnabled: false,
         timeLimit: 70,
         victoryText: "You mastered the Grand Carillon and restored every coastal beacon!",
       },
@@ -184,6 +187,7 @@
     chordTimerEl: null,
     chordBarEl: null,
     chordFeedbackEl: null,
+    envWarningEl: null,
     levelBriefEl: null,
     pauseButtonEl: null,
     restartButtonEl: null,
@@ -980,6 +984,9 @@
     state.player.isMoving = false;
     if (state.chordFeedbackEl) {
       state.chordFeedbackEl.hidden = true;
+    }
+    if (state.envWarningEl) {
+      state.envWarningEl.hidden = true;
     }
     if (state.levelBriefEl) {
       const titleEl = state.levelBriefEl.querySelector(".brief-title");
@@ -1805,12 +1812,30 @@
     const lvl = getCurrentLevelConfig();
     if (!lvl.fogEnabled || lvl.fogIntensity <= 0) return;
 
-    const intensity = Math.min(1, lvl.fogIntensity + state.levelElapsed * 0.012);
+    const surgeCycle = state.levelElapsed % 14;
+    const isWarning = Boolean(lvl.dynamicFog && surgeCycle >= 8.5 && surgeCycle < 11.0);
+    const isSurge = Boolean(lvl.dynamicFog && surgeCycle >= 11.0);
+    if (state.envWarningEl) {
+      if (isWarning) {
+        state.envWarningEl.textContent = "Warning: Dense Fog Surge Incoming";
+        state.envWarningEl.hidden = false;
+      } else if (isSurge) {
+        state.envWarningEl.textContent = "Fog Surge Active — Watch the Beacon";
+        state.envWarningEl.hidden = false;
+      } else {
+        state.envWarningEl.hidden = true;
+      }
+    }
+
+    const dynamicBoost = lvl.dynamicFog
+      ? (isSurge ? 0.22 : Math.sin(state.elapsed * 0.65) * 0.12)
+      : 0;
+    const intensity = Math.min(1, Math.max(0.15, lvl.fogIntensity + state.levelElapsed * 0.012 + dynamicBoost));
     const speed = lvl.fogSpeed || 0.6;
     const { horizonY, lanternX, lanternY } = metrics;
     const spotlightAngle = Math.PI + Math.sin(state.elapsed * lvl.spotlightSpeed) * 0.42;
 
-    const bands = 5;
+    const bands = lvl.fogBands || 5;
     ctx.save();
     for (let i = 0; i < bands; i++) {
       const t = i / (bands - 1);
@@ -2693,6 +2718,7 @@
     state.chordTimerEl = document.getElementById("chordTimer");
     state.chordBarEl = document.getElementById("chordBar");
     state.chordFeedbackEl = document.getElementById("chordFeedback");
+    state.envWarningEl = document.getElementById("envWarning");
     state.levelBriefEl = document.getElementById("levelBrief");
     state.pauseButtonEl = document.getElementById("pauseButton");
     state.restartButtonEl = document.getElementById("restartButton");
